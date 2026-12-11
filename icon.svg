@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#059669"/>
+  <text x="256" y="300" font-family="sans-serif" font-size="230" font-weight="700" fill="#FAF8F5" text-anchor="middle">查</text>
+  <circle cx="352" cy="352" r="62" fill="none" stroke="#FAF8F5" stroke-width="26"/>
+  <line x1="396" y1="396" x2="452" y2="452" stroke="#FAF8F5" stroke-width="30" stroke-linecap="round"/>
+</svg>

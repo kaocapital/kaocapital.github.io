@@ -1,0 +1,21 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "tw.xiaosheng.chazi",
+      "sha256_cert_fingerprints": ["97:29:EC:33:25:A8:9C:19:E0:1A:9F:66:14:49:39:56:14:52:E4:0F:B0:77:E3:AF:4D:E6:21:B8:99:FC:FE:ED"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.askzi.tw",
+      "sha256_cert_fingerprints": [
+        "3D:0D:E8:CB:FA:EA:43:42:17:DE:34:CB:DE:77:1D:3B:C5:0A:82:B6:63:9C:3D:D2:3C:EE:A1:4B:DA:8E:D6:C0",
+        "57:70:C2:B1:C3:C3:11:C4:C8:53:F6:E2:AC:34:C7:DA:45:E0:2F:5F:9F:61:69:A6:4D:D4:77:80:84:26:36:53"
+      ]
+    }
+  }
+]

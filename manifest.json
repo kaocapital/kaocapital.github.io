@@ -1,0 +1,20 @@
+{
+  "name": "小聲查字｜語音國語字典",
+  "short_name": "小聲查字",
+  "description": "專為台灣國小學生與家長設計的離線語音國語字典，含破音字、田字格描紅、生字本與考前聽寫。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF8F5",
+  "theme_color": "#059669",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
