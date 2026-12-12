@@ -123,6 +123,18 @@
           <button id="btn-voice-stop" class="text-emerald-700 font-semibold underline">停止</button>
         </div>
 
+        <!-- 你是不是要查：本機猜出最可能的正確詞，點一下就查 -->
+        <div id="didyoumean" class="hidden rounded-xl bg-emerald-50 border-2 border-emerald-300 px-3 py-3">
+          <div class="flex items-start gap-2">
+            <button id="btn-didyoumean" class="flex-1 text-left active:scale-[0.98] transition">
+              <span class="block text-xs font-semibold text-emerald-700">你是不是要查</span>
+              <span id="didyoumean-word" class="text-2xl font-bold text-emerald-800 leading-tight"></span>
+              <span class="block text-[11px] font-medium text-emerald-600 mt-0.5">點一下就查這個詞</span>
+            </button>
+            <button id="btn-didyoumean-close" class="text-xs font-semibold text-emerald-700 underline shrink-0 pt-1">先不要</button>
+          </div>
+        </div>
+
         <!-- 同音字／多候選選字區：有多個可能時讓小朋友自己點 -->
         <div id="char-picker" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-3 space-y-2">
           <div class="flex items-center justify-between">
@@ -130,6 +142,12 @@
             <button id="btn-picker-close" class="text-xs font-semibold text-amber-700 underline">先不要</button>
           </div>
           <div id="char-picker-buttons" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- AI 聰明查字思考中提示 -->
+        <div id="ai-status" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span>AI 幫忙想一想…</span>
         </div>
 
         <!-- 快捷易錯字 / 熱門查詢 -->
@@ -238,6 +256,64 @@
             寫作業常搞混！注意區分
           </h3>
           <p id="display-confusing" class="text-xs sm:text-sm text-stone-700 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- 家長設定：AI 聰明查字（自帶 Gemini 金鑰，選用） -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 overflow-hidden">
+        <button id="btn-ai-settings-toggle" class="w-full flex items-center justify-between px-4 py-3 text-left">
+          <span class="flex items-center gap-2 text-sm font-bold text-stone-700">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+            AI 聰明查字（家長設定・選用）
+          </span>
+          <span class="flex items-center gap-2 shrink-0">
+            <span id="ai-status-text" class="text-[11px] font-semibold text-stone-400">未設定</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400"></i>
+          </span>
+        </button>
+        <div id="ai-settings-panel" class="hidden px-4 pb-4 pt-3 space-y-3 border-t border-stone-100">
+          <p class="text-xs text-stone-600 leading-relaxed">
+            小朋友用講的查字時，語音常把同音字聽錯（例如「斗篷」聽成「抖蓬」）。開啟這個功能後，App 會請 AI 依照整句話的意思幫忙選字，比較不會查錯字。作法是貼上你自己申請的<strong>免費 Gemini API 金鑰</strong>：金鑰只存在這支手機裡，查詢會用你自己的免費額度送到 Google；沒有設定金鑰，App 也照常使用原本的查字方式，不受影響。
+          </p>
+          <div id="ai-builtin-note" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800 leading-relaxed">
+            這支裝置有內建 AI 可以使用，不用申請金鑰，打開下面的開關就能啟用。
+          </div>
+          <ol class="text-xs text-stone-600 space-y-1">
+            <li>① 按下面「到 Google 申請免費金鑰」，在 Google 頁面建立金鑰並複製起來</li>
+            <li>② 回到這裡</li>
+            <li>③ 按「一鍵貼上並啟用」就完成了</li>
+          </ol>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-sm">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+            到 Google 申請免費金鑰
+          </a>
+          <button id="btn-ai-paste-key" class="flex items-center justify-center gap-1.5 w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-bold transition shadow">
+            <i data-lucide="clipboard-paste" class="w-5 h-5"></i>
+            一鍵貼上並啟用
+          </button>
+          <div class="space-y-1.5 pt-1">
+            <label for="ai-key-input" class="text-xs font-medium text-stone-400">手動貼上（備用方式）：你的 Gemini API 金鑰</label>
+            <input
+              id="ai-key-input"
+              type="password"
+              placeholder="把金鑰貼在這裡"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm"
+            />
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-ai-save-key" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-sm">儲存</button>
+            <button id="btn-ai-test-key" class="flex-1 py-2.5 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-sm font-bold transition">測試連線</button>
+            <button id="btn-ai-clear-key" class="px-4 py-2.5 rounded-xl border border-stone-200 text-stone-500 hover:bg-stone-50 text-sm font-medium transition">清除</button>
+          </div>
+          <p id="ai-test-result" class="hidden text-xs font-semibold"></p>
+          <label class="flex items-center justify-between rounded-xl bg-stone-50 border border-stone-200 px-3.5 py-3 cursor-pointer">
+            <span class="text-sm font-bold text-stone-700">啟用 AI 聰明查字</span>
+            <input id="ai-enabled-toggle" type="checkbox" class="w-5 h-5 accent-emerald-600" />
+          </label>
+          <p class="text-[11px] text-stone-400 leading-relaxed">提醒：金鑰只會用來連線 Google 的 Gemini 服務（generativelanguage.googleapis.com），不會傳到我們或任何其他地方；查詢的句子會送到 Google 用你的額度處理。</p>
         </div>
       </div>
     </section>
@@ -823,7 +899,7 @@
     // 解析一句話，回傳 { candidates, target, matchedWord, explicit }
     // target 有值 = 可以直接查；candidates 超過 1 個 = 要讓小朋友自己選
     function resolveCandidates(raw) {
-      const empty = { candidates: [], target: null, matchedWord: null, explicit: false };
+      const empty = { candidates: [], target: null, matchedWord: null, explicit: false, via: null, confident: false };
       const text = (raw || "").trim();
       if (!text) return empty;
       const cleaned = cleanQueryText(text);
@@ -856,22 +932,22 @@
               return c === xyChar || a.some((z) => stripTone(z) && b.map(stripTone).includes(stripTone(z)));
             });
             if (pos >= 0 && pWord[pos]) {
-              return { candidates: [pWord[pos]], target: pWord[pos], matchedWord: pWord, explicit: true };
+              return { candidates: [pWord[pos]], target: pWord[pos], matchedWord: pWord, explicit: true, via: "phonetic", confident: false };
             }
           }
         }
         if (!matchedWord || wordChars.includes(xyChar)) {
-          return { candidates: [xyChar], target: xyChar, matchedWord, explicit: true };
+          return { candidates: [xyChar], target: xyChar, matchedWord, explicit: true, via: "xy", confident: true };
         }
         // 「的」後面的字不在詞裡面：兩個可能都列出來讓小朋友選
         const cands = [xyChar, ...wordChars.filter((c) => c !== xyChar)];
-        return { candidates: cands.slice(0, 6), target: null, matchedWord, explicit: false };
+        return { candidates: cands.slice(0, 6), target: null, matchedWord, explicit: false, via: "xy", confident: false };
       }
       if (matchedWord) {
         if (wordChars.length === 1) {
-          return { candidates: wordChars, target: wordChars[0], matchedWord, explicit: false };
+          return { candidates: wordChars, target: wordChars[0], matchedWord, explicit: false, via: "word", confident: true };
         }
-        return { candidates: wordChars.slice(0, 6), target: null, matchedWord, explicit: false };
+        return { candidates: wordChars.slice(0, 6), target: null, matchedWord, explicit: false, via: "word", confident: false };
       }
       // 3) 以音找字：整詞被聽成同音錯字（斗篷->抖蓬）時，用注音對回真詞，跳大按鈕讓小朋友點
       const pMatches = phoneticWordMatches(cleaned).filter((m) => m.w !== cleaned);
@@ -882,12 +958,12 @@
         if (!near.length) near = [pMatches[0]];
         const pChars = [...new Set(near.flatMap((m) => [...m.w]).filter((c) => isKnownChar(c)))];
         if (pChars.length) {
-          return { candidates: pChars.slice(0, 6), target: pChars.length === 1 ? pChars[0] : null, matchedWord: near[0].w, explicit: false };
+          return { candidates: pChars.slice(0, 6), target: pChars.length === 1 ? pChars[0] : null, matchedWord: near[0].w, explicit: false, via: "phonetic", confident: false };
         }
       }
       // 4) 單字或查不到詞：沿用舊行為，取第一個中文字
       const m = cleaned.match(/[一-鿿]/) || text.match(/[一-鿿]/);
-      if (m) return { candidates: [m[0]], target: m[0], matchedWord: null, explicit: false };
+      if (m) return { candidates: [m[0]], target: m[0], matchedWord: null, explicit: false, via: "fallback", confident: false };
       return empty;
     }
 
@@ -897,8 +973,10 @@
       const contextChars = new Set();
       let matchedWord = null;
       let anyExplicit = false;
+      const allRes = [];
       (transcripts || []).forEach((t) => {
         const res = resolveCandidates(t);
+        allRes.push(res);
         if (res.matchedWord) {
           if (!matchedWord) matchedWord = res.matchedWord;
           [...res.matchedWord].forEach((c) => contextChars.add(c));
@@ -909,11 +987,17 @@
           if (!merged.includes(c)) merged.push(c);
         });
       });
-      if (!merged.length) return { candidates: [], target: null, matchedWord, explicit: false };
+      if (!merged.length) return { candidates: [], target: null, matchedWord, explicit: false, via: null, confident: false };
       // 優先用詞庫有收錄的字；全部都沒收錄時，沿用舊行為取第一個 alternative 的字
       const known = merged.filter((c) => isKnownChar(c));
       if (known.length) merged = known;
-      else return { candidates: [merged[0]], target: merged[0], matchedWord, explicit: anyExplicit };
+      else return { candidates: [merged[0]], target: merged[0], matchedWord, explicit: anyExplicit, via: "fallback", confident: false };
+      // 合併後只剩一個字時：有任一辨識結果是「有把握」命中這個字、且沒有其他有把握的結果指向別的字，才算有把握
+      const singleVia = merged.length === 1 ? (allRes.find((r) => r.target === merged[0]) || {}).via || null : null;
+      const singleConfident =
+        merged.length === 1 &&
+        allRes.some((r) => r.target === merged[0] && r.confident) &&
+        !allRes.some((r) => r.confident && r.target && r.target !== merged[0]);
       if (merged.length === 1) {
         const only = merged[0];
         // 沒有明確說「X的Y」時，若同音字也出現在上下文裡，一起列出來讓小朋友選
@@ -921,12 +1005,119 @@
           const homos = homophonesOf(only);
           const extra = [...contextChars].filter((c) => c !== only && homos.has(c) && isKnownChar(c));
           if (extra.length) {
-            return { candidates: [only, ...extra].slice(0, 6), target: null, matchedWord, explicit: false };
+            return { candidates: [only, ...extra].slice(0, 6), target: null, matchedWord, explicit: false, via: singleVia, confident: false };
           }
         }
-        return { candidates: [only], target: only, matchedWord, explicit: anyExplicit };
+        return { candidates: [only], target: only, matchedWord, explicit: anyExplicit, via: singleVia, confident: singleConfident };
       }
-      return { candidates: merged.slice(0, 6), target: null, matchedWord, explicit: false };
+      return { candidates: merged.slice(0, 6), target: null, matchedWord, explicit: false, via: null, confident: false };
+    }
+    // 規則解析是否有把握：有唯一 target，且是「X的Y」句型或組詞精確命中（不是靠注音或舊規則猜出來的）
+    function isConfidentResolution(res) {
+      return !!(res && res.target && res.candidates.length === 1 && res.confident);
+    }
+
+    // ===== 你是不是要查（本機版 did-you-mean）=====
+    // 語音把詞聽成同音錯字時，用「注音相同＋常用程度＋前後文」猜最可能的正確詞，
+    // 跳一顆「你是不是要查『斗篷』？」的鈕。全部在本機算，不連網、不用任何帳號或額度。
+    const _commonWordSet = new Set(COMMON_WORDS);
+    let _curatedWordSet = null;
+    // 常用程度分級：0=國小常用詞補充清單，1=精選詳解庫 CHAR_DB 的組詞，2=只有教育部詞庫有收的詞
+    function buildCuratedWordSet() {
+      if (_curatedWordSet) return _curatedWordSet;
+      const s = new Set();
+      Object.values(CHAR_DB).forEach((e) => e.readings.forEach((r) => (r.words || []).forEach((w) => s.add(w))));
+      _curatedWordSet = s;
+      return s;
+    }
+    function wordTier(w) {
+      if (_commonWordSet.has(w)) return 0;
+      if (buildCuratedWordSet().has(w)) return 1;
+      return 2;
+    }
+    // 這個詞裡面「已知字」的清單（照詞裡的順序，疊字去重）
+    function wordKnownChars(w) {
+      const { map } = buildWordIndex();
+      const set = map.get(w);
+      if (!set) return [];
+      return [...new Set([...w].filter((c) => set.has(c)))];
+    }
+    // 從一句辨識結果取出要拿去比對發音的片段：處理「X的Y」句型、口語前綴與長句結尾
+    function dymSoundSources(text) {
+      const cleaned = cleanQueryText(text);
+      const sources = [];
+      const push = (s) => { if (s && !sources.includes(s)) sources.push(s); };
+      const xy = cleaned.match(/^(.*)的([一-鿿])(?:這個字|字)?$/);
+      if (xy && xy[1]) {
+        push(xy[1]);
+        return { sources, xyChar: xy[2], head: xy[1] };
+      }
+      const t = cleaned.replace(/^(我想查|想查|要查|查)/, "");
+      if (/^[一-鿿]{2,4}$/.test(t)) push(t);
+      else if (t.length > 4) {
+        // 句子比較長時，想查的詞多半在最後面，取結尾 2~4 字試試
+        for (let n = 2; n <= 4; n++) push(t.slice(-n));
+      }
+      return { sources, xyChar: "", head: "" };
+    }
+    // 本機版「你是不是要查」：回傳 { word, targetChar, wordChars, score, margin }，不建議時回 null
+    // targetChar 有值 = 點下去可以直接查那個字；null = 點下去開選字介面（只列這個詞的字）
+    function didYouMeanSuggestion(transcripts, res) {
+      const list = (transcripts || []).filter(Boolean);
+      if (!list.length) return null;
+      // 規則解析已經有把握（句型或組詞精確命中且唯一答案）就不多事
+      if (res && res.confident && res.target) return null;
+      const primaryCleaned = cleanQueryText(list[0]);
+      const altCleaned = list.slice(1).map(cleanQueryText);
+      const perTranscript = list.map(dymSoundSources);
+      // 本來就講對的詞不去「更正」它：主要辨識結果裡的片段若本身就是詞庫裡的真詞，直接不建議
+      const { map: wordMap } = buildWordIndex();
+      if (perTranscript[0].sources.some((s) => wordMap.has(s))) return null;
+      const xyChar = perTranscript[0].xyChar || "";
+      const byWord = new Map();
+      perTranscript.forEach((pt) => {
+        pt.sources.forEach((src) => {
+          if (!/^[一-鿿]{2,4}$/.test(src)) return;
+          phoneticWordMatches(src).forEach((m) => {
+            if (m.w === src) return; // 跟聽到的一模一樣，那不是「更正」
+            const tier = wordTier(m.w);
+            // 評分：聲調全對最重要，其次常用程度；靠冷門讀音才對上的詞扣分
+            // diff 只扣 1：聲音全對時字不同本來就是「聽錯」的本質，扣太重會把冷門一點的真詞壓到跳不出來
+            let score = m.exactTone * 4 - m.diff * 1 - m.obscure * 5 + (tier === 0 ? 7 : tier === 1 ? 3 : 0);
+            // 前後文加分：這個詞原封不動出現在別的辨識結果裡，八成就是它
+            if (altCleaned.some((t) => t.includes(m.w))) score += 8;
+            // 「X的Y」加分：Y 那個字（或它的同音字）剛好是這個詞裡的字，位置也對得上
+            let fitPos = -1;
+            if (xyChar) {
+              [...m.w].forEach((c, i) => {
+                if (fitPos >= 0) return;
+                if (c === xyChar) { fitPos = i; return; }
+                const a = readingsOf(c).map(stripTone);
+                const b = readingsOf(xyChar).map(stripTone);
+                if (a.some((z) => z && b.includes(z))) fitPos = i;
+              });
+              if (fitPos >= 0) score += 5;
+            }
+            const prev = byWord.get(m.w);
+            if (!prev || score > prev.score) byWord.set(m.w, { word: m.w, score, fitPos, tier });
+          });
+        });
+      });
+      if (!byWord.size) return null;
+      const ranked = [...byWord.values()].sort((a, b) => b.score - a.score);
+      const top = ranked[0];
+      const second = ranked[1];
+      const margin = second ? top.score - second.score : top.score;
+      // 第一名要夠強、而且明顯贏過第二名才跳建議，免得亂猜嚇到小朋友
+      if (top.score < 6 || margin < 3) return null;
+      // 主要辨識結果裡已經有這個詞了，表示人家本來就講對，不去更正
+      if (primaryCleaned.includes(top.word)) return null;
+      const wordChars = wordKnownChars(top.word);
+      if (!wordChars.length) return null;
+      let targetChar = null;
+      if (top.fitPos >= 0 && wordChars.includes(top.word[top.fitPos])) targetChar = top.word[top.fitPos];
+      else if (wordChars.length === 1) targetChar = wordChars[0];
+      return { word: top.word, targetChar, wordChars, score: top.score, margin };
     }
     // ===== 智慧選字 RESOLVER END =====
 
@@ -1272,6 +1463,7 @@
     function hideCharPicker() {
       const picker = document.getElementById("char-picker");
       if (picker) picker.classList.add("hidden");
+      hideDidYouMean();
     }
 
     function chooseChar(ch) {
@@ -1319,9 +1511,438 @@
       return true;
     }
 
+    // ===== 你是不是要查：建議鈕 UI =====
+    let currentSuggestion = null;
+    function hideDidYouMean() {
+      currentSuggestion = null;
+      const el = document.getElementById("didyoumean");
+      if (el) el.classList.add("hidden");
+    }
+    function showDidYouMean(sug) {
+      const el = document.getElementById("didyoumean");
+      const wordEl = document.getElementById("didyoumean-word");
+      if (!el || !wordEl || !sug) {
+        hideDidYouMean();
+        return;
+      }
+      currentSuggestion = sug;
+      wordEl.textContent = "『" + sug.word + "』？";
+      el.classList.remove("hidden");
+    }
+    // 點了建議鈕：能定到單一字就直接查，定不到就開選字介面、只列這個詞的字
+    function applyDidYouMean() {
+      const sug = currentSuggestion;
+      hideDidYouMean();
+      if (!sug) return;
+      if (sug.targetChar) {
+        chooseChar(sug.targetChar);
+        return;
+      }
+      showCharPicker(sug.wordChars, sug.word);
+    }
+    // 查字進入點：先算「你是不是要查」建議（在本機算），再走原本的智慧流程（AI 路徑不變）
+    function applyLookup(res, transcripts) {
+      let sug = null;
+      try {
+        sug = didYouMeanSuggestion(transcripts, res);
+      } catch (e) {
+        sug = null;
+      }
+      if (sug) showDidYouMean(sug);
+      else hideDidYouMean();
+      return applyResolutionSmart(res, transcripts);
+    }
+
+    // ===== AI 聰明查字 BYOK START =====
+    // 家長自帶 Gemini API 金鑰（BYOK）：規則解析沒把握時，才請 AI 依整句語意幫忙選字。
+    // 金鑰只存在這支裝置的 localStorage，只會送到 Google 的 Gemini API，不經任何其他伺服器。
+    const AI_KEY_LS = "xiaosheng_gemini_api_key_v1";
+    const AI_ENABLED_LS = "xiaosheng_ai_assist_enabled_v1";
+    const AI_CACHE_LS = "xiaosheng_ai_cache_v1";
+    const AI_MODEL = "gemini-2.5-flash";
+    const AI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/" + AI_MODEL + ":generateContent";
+    let AI_TIMEOUT_MS = 6000;
+    const AI_SYSTEM_PROMPT = "你是一位熟悉台灣國小國語課的老師，正在幫小朋友用語音查國字。小朋友用講的查字，語音辨識常把同音字聽錯（例如想查「斗篷」的「斗」，辨識結果卻變成「抖蓬」）。請根據整句話的語意與前後文，推測小朋友真正想查的詞，以及詞裡面他想查的那個字。優先從提供的候選字清單裡選一個；如果真正想查的字不在清單裡，也請直接回傳你判斷的那個字。只回傳 JSON，不要加任何說明文字。";
+
+    function getAiApiKey() {
+      try { return (localStorage.getItem(AI_KEY_LS) || "").trim(); } catch (e) { return ""; }
+    }
+    function saveAiApiKey(key) {
+      try { localStorage.setItem(AI_KEY_LS, (key || "").trim()); } catch (e) {}
+    }
+    function clearAiApiKey() {
+      try { localStorage.removeItem(AI_KEY_LS); } catch (e) {}
+    }
+    // 從剪貼簿文字裡找出 Gemini API 金鑰：容忍前後夾雜其他文字、空白與換行，抓到就算數
+    function extractGeminiApiKey(text) {
+      if (!text) return "";
+      const m = String(text).match(/AIza[0-9A-Za-z_-]{20,}/);
+      return m ? m[0] : "";
+    }
+    function isAiAssistEnabled() {
+      try {
+        const v = localStorage.getItem(AI_ENABLED_LS);
+        return v === null ? true : v === "true";
+      } catch (e) { return true; }
+    }
+    function setAiAssistEnabled(on) {
+      try { localStorage.setItem(AI_ENABLED_LS, on ? "true" : "false"); } catch (e) {}
+    }
+
+    // 此裝置內建 AI（Chrome Gemini Nano）偵測：只有真的回報 available 才用，不偷偷觸發下載模型
+    let _builtinAiState = "unknown"; // unknown | available | unavailable
+    function builtinAiApi() {
+      try {
+        if (typeof window === "undefined") return null;
+        return window.LanguageModel || (window.ai && window.ai.languageModel) || null;
+      } catch (e) { return null; }
+    }
+    async function detectBuiltinAi() {
+      if (_builtinAiState !== "unknown") return _builtinAiState === "available";
+      try {
+        const LM = builtinAiApi();
+        if (!LM || typeof LM.availability !== "function") { _builtinAiState = "unavailable"; return false; }
+        const a = await LM.availability();
+        _builtinAiState = a === "available" ? "available" : "unavailable";
+      } catch (e) { _builtinAiState = "unavailable"; }
+      return _builtinAiState === "available";
+    }
+    // 有金鑰就能用；沒金鑰時，只要內建 AI 還沒確認不可用，也先放行讓 askBuiltinAi 去偵測
+    function aiProviderAvailable() {
+      if (!isAiAssistEnabled()) return false;
+      return !!getAiApiKey() || _builtinAiState !== "unavailable";
+    }
+
+    // 候選字資訊（注音＋組詞），給 AI 當判斷材料
+    function aiCandidateInfo(ch) {
+      const zhuyins = readingsOf(ch);
+      let word = "";
+      const e1 = CHAR_DB[ch];
+      if (e1 && e1.readings && e1.readings[0] && e1.readings[0].words && e1.readings[0].words[0]) word = e1.readings[0].words[0];
+      if (!word) {
+        const e2 = OFFLINE_MOE_DB[ch];
+        if (e2 && e2.p && e2.p[0] && e2.p[0].w && e2.p[0].w[0]) word = e2.p[0].w[0];
+      }
+      return { char: ch, zhuyin: zhuyins[0] || "", word };
+    }
+
+    function buildAiPromptText(transcripts, res) {
+      const lines = [];
+      lines.push("小朋友說的話（語音辨識結果，可能有同音錯字；有多個版本時，是同一次發話的不同辨識候選）：");
+      (transcripts || []).filter(Boolean).forEach((t, i) => lines.push((i + 1) + ". 「" + t + "」"));
+      const infos = (res.candidates || []).map(aiCandidateInfo);
+      if (infos.length) {
+        lines.push("");
+        lines.push("目前猜測的候選字（附注音與組詞）：");
+        infos.forEach((info) => lines.push("- " + info.char + (info.zhuyin ? "（" + info.zhuyin + (info.word ? "，組詞：" + info.word : "") + "）" : "")));
+      }
+      if (res.matchedWord) lines.push("\n句子裡比對到的詞：" + res.matchedWord);
+      lines.push("");
+      lines.push("請判斷小朋友最想查哪一個字，只回傳這個 JSON 格式：{\"char\":\"一個國字\",\"word\":\"那個字所在的詞\",\"sure\":true 或 false}。sure 表示你對這個判斷有沒有把握。");
+      return lines.join("\n");
+    }
+
+    function buildAiPayload(transcripts, res) {
+      return {
+        systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
+        contents: [{ role: "user", parts: [{ text: buildAiPromptText(transcripts, res) }] }],
+        generationConfig: { temperature: 0.1, responseMimeType: "application/json" },
+      };
+    }
+
+    // 把 AI 回的文字（可能帶 ```json 圍欄）解析成 { char, word, sure }；不合格回 null
+    function parseAiJsonText(text) {
+      if (!text || typeof text !== "string") return null;
+      const t = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+      const start = t.indexOf("{");
+      const end = t.lastIndexOf("}");
+      if (start < 0 || end <= start) return null;
+      let obj;
+      try { obj = JSON.parse(t.slice(start, end + 1)); } catch (e) { return null; }
+      if (!obj || typeof obj.char !== "string") return null;
+      const ch = obj.char.trim();
+      if (!/^[一-鿿]$/.test(ch)) return null;
+      return { char: ch, word: typeof obj.word === "string" ? obj.word.trim() : "", sure: obj.sure === true };
+    }
+
+    function parseAiResponse(data) {
+      try {
+        const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+        if (!Array.isArray(parts)) return null;
+        const text = parts.map((p) => (p && p.text ? p.text : "")).join("");
+        return parseAiJsonText(text);
+      } catch (e) { return null; }
+    }
+
+    async function askGemini(apiKey, transcripts, res) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS);
+      try {
+        const resp = await fetch(AI_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify(buildAiPayload(transcripts, res)),
+          signal: ctrl.signal,
+        });
+        if (!resp || !resp.ok) return null;
+        const data = await resp.json();
+        return parseAiResponse(data);
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function askBuiltinAi(transcripts, res) {
+      const ok = await detectBuiltinAi();
+      if (!ok) return null;
+      const LM = builtinAiApi();
+      if (!LM || typeof LM.create !== "function") return null;
+      let session = null;
+      try {
+        session = await LM.create();
+        const text = await session.prompt(AI_SYSTEM_PROMPT + "\n\n" + buildAiPromptText(transcripts, res));
+        return parseAiJsonText(text);
+      } catch (e) {
+        return null;
+      } finally {
+        try { if (session && session.destroy) session.destroy(); } catch (e) {}
+      }
+    }
+
+    // 查詢結果快取：同一句話不要重複問 AI，省家長的免費額度
+    const _aiCache = new Map();
+    function aiCacheKey(transcripts, res) {
+      return (transcripts || []).filter(Boolean).join("␟") + "|" + (res.candidates || []).join("");
+    }
+    function aiCacheGet(key) {
+      if (_aiCache.has(key)) return _aiCache.get(key);
+      try {
+        const all = JSON.parse(localStorage.getItem(AI_CACHE_LS) || "{}");
+        if (all && all[key]) { _aiCache.set(key, all[key]); return all[key]; }
+      } catch (e) {}
+      return null;
+    }
+    function aiCacheSet(key, val) {
+      _aiCache.set(key, val);
+      try {
+        const all = JSON.parse(localStorage.getItem(AI_CACHE_LS) || "{}");
+        all[key] = val;
+        const keys = Object.keys(all);
+        while (keys.length > 50) { const k = keys.shift(); delete all[k]; }
+        localStorage.setItem(AI_CACHE_LS, JSON.stringify(all));
+      } catch (e) {}
+    }
+
+    async function askAiToResolve(transcripts, res) {
+      const cacheKey = aiCacheKey(transcripts, res);
+      const cached = aiCacheGet(cacheKey);
+      if (cached) return cached;
+      let out = null;
+      const key = getAiApiKey();
+      if (key) out = await askGemini(key, transcripts, res);
+      else out = await askBuiltinAi(transcripts, res);
+      if (out) aiCacheSet(cacheKey, out);
+      return out;
+    }
+
+    function showAiStatus() {
+      const el = document.getElementById("ai-status");
+      if (el) el.classList.remove("hidden");
+    }
+    function hideAiStatus() {
+      const el = document.getElementById("ai-status");
+      if (el) el.classList.add("hidden");
+    }
+
+    function chooseCharFromAi(ch, word) {
+      hideCharPicker();
+      selectCharacter(ch);
+      showToast(word ? `AI 幫忙選了「${ch}」（${word}）` : `AI 幫忙選了「${ch}」`);
+      const entry = getCharEntry(ch);
+      const say = word && [...word].includes(ch) ? word : entry.readings[0].words[0] || "";
+      speakText(`${entry.char}，${say}`);
+    }
+
+    // 智慧進入點：規則有把握就直接照舊；沒把握且有 AI 可用才問 AI，AI 失敗一律回到原本行為，絕不卡住查字
+    function applyResolutionSmart(res, transcripts) {
+      if (!res || !res.candidates.length) return false;
+      if (isConfidentResolution(res) || !aiProviderAvailable()) {
+        return applyResolution(res);
+      }
+      showAiStatus();
+      askAiToResolve(transcripts && transcripts.length ? transcripts : [""], res)
+        .then((ai) => {
+          hideAiStatus();
+          if (ai && ai.char && ai.sure && isKnownChar(ai.char)) {
+            chooseCharFromAi(ai.char, ai.word);
+            return;
+          }
+          if (ai && ai.char && res.candidates.includes(ai.char)) {
+            const ordered = [ai.char, ...res.candidates.filter((c) => c !== ai.char)];
+            const w = ai.word && [...ai.word].includes(ai.char) ? ai.word : res.matchedWord;
+            showCharPicker(ordered, w);
+            return;
+          }
+          applyResolution(res);
+        })
+        .catch(() => {
+          hideAiStatus();
+          applyResolution(res);
+        });
+      return true;
+    }
+    // ===== AI 聰明查字 BYOK END =====
+
+    // ===== 家長設定：AI 金鑰管理介面 =====
+    function refreshAiSettingsUi() {
+      const key = getAiApiKey();
+      const enabled = isAiAssistEnabled();
+      const statusEl = document.getElementById("ai-status-text");
+      const noteEl = document.getElementById("ai-builtin-note");
+      const toggle = document.getElementById("ai-enabled-toggle");
+      const input = document.getElementById("ai-key-input");
+      if (toggle) toggle.checked = enabled;
+      if (noteEl) noteEl.classList.toggle("hidden", !(_builtinAiState === "available" && !key));
+      if (statusEl) {
+        if (!enabled && (key || _builtinAiState === "available")) statusEl.textContent = "已關閉";
+        else if (key) statusEl.textContent = "已啟用";
+        else if (_builtinAiState === "available") statusEl.textContent = "已啟用（內建 AI）";
+        else statusEl.textContent = "未設定";
+        statusEl.className =
+          "text-[11px] font-semibold " +
+          (statusEl.textContent.indexOf("已啟用") === 0 ? "text-emerald-600" : "text-stone-400");
+      }
+      if (input && key && document.activeElement !== input) input.value = key;
+    }
+
+    async function testAiConnection(opts) {
+      opts = opts || {};
+      const input = document.getElementById("ai-key-input");
+      const resultEl = document.getElementById("ai-test-result");
+      const btn = document.getElementById("btn-ai-test-key");
+      const key = ((input && input.value) || "").trim() || getAiApiKey();
+      const show = (msg, ok) => {
+        if (!resultEl) return;
+        resultEl.textContent = msg;
+        resultEl.className = "text-xs font-semibold " + (ok ? "text-emerald-700" : "text-rose-600");
+        resultEl.classList.remove("hidden");
+      };
+      if (!key) {
+        show("請先貼上你的 Gemini 金鑰，再測試連線。", false);
+        return false;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = "測試中…"; }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        const resp = await fetch(AI_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: "請只回傳這個 JSON，不要加其他文字：{\"ok\":true}" }] }],
+            generationConfig: { temperature: 0, responseMimeType: "application/json" },
+          }),
+          signal: ctrl.signal,
+        });
+        if (resp && resp.ok) {
+          show(opts.oneTap ? "設定完成，AI 聰明查字已啟用" : "連線成功！這組金鑰可以用，記得按「儲存」。", true);
+          return true;
+        }
+        else if (resp && (resp.status === 400 || resp.status === 401 || resp.status === 403)) show("連線失敗：金鑰好像不正確，請檢查有沒有貼完整，或重新申請一組再試一次。", false);
+        else show("連線失敗（錯誤代碼 " + (resp ? resp.status : "?") + "），請稍後再試一次。", false);
+      } catch (e) {
+        show("連線失敗：連不上 Google，請檢查網路後再試。", false);
+      } finally {
+        clearTimeout(timer);
+        if (btn) { btn.disabled = false; btn.textContent = "測試連線"; }
+      }
+    }
+
+    function initAiSettings() {
+      const panel = document.getElementById("ai-settings-panel");
+      const toggleBtn = document.getElementById("btn-ai-settings-toggle");
+      if (!panel || !toggleBtn) return;
+      toggleBtn.addEventListener("click", () => {
+        panel.classList.toggle("hidden");
+        if (!panel.classList.contains("hidden")) {
+          refreshAiSettingsUi();
+          detectBuiltinAi().then(refreshAiSettingsUi);
+        }
+      });
+      const input = document.getElementById("ai-key-input");
+      if (input && getAiApiKey()) input.value = getAiApiKey();
+      const saveBtn = document.getElementById("btn-ai-save-key");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          const v = ((input && input.value) || "").trim();
+          if (!v) { showToast("請先貼上你的 Gemini 金鑰"); return; }
+          saveAiApiKey(v);
+          showToast("金鑰已儲存，只存在這支手機裡");
+          refreshAiSettingsUi();
+        });
+      }
+      const clearBtn = document.getElementById("btn-ai-clear-key");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          clearAiApiKey();
+          if (input) input.value = "";
+          showToast("金鑰已清除");
+          refreshAiSettingsUi();
+        });
+      }
+      const testBtn = document.getElementById("btn-ai-test-key");
+      if (testBtn) testBtn.addEventListener("click", () => testAiConnection());
+      const pasteBtn = document.getElementById("btn-ai-paste-key");
+      if (pasteBtn) {
+        pasteBtn.addEventListener("click", async () => {
+          const resultEl = document.getElementById("ai-test-result");
+          const showPasteMsg = (msg, ok) => {
+            if (!resultEl) return;
+            resultEl.textContent = msg;
+            resultEl.className = "text-xs font-semibold " + (ok ? "text-emerald-700" : "text-rose-600");
+            resultEl.classList.remove("hidden");
+          };
+          let clipText = "";
+          try {
+            if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+              clipText = await navigator.clipboard.readText();
+            }
+          } catch (e) { clipText = ""; }
+          const key = extractGeminiApiKey(clipText);
+          if (!key) {
+            showPasteMsg("沒有讀到金鑰。請點下面的欄位、長按選「貼上」，再按「儲存」就可以（手動方式還在下面）。", false);
+            if (input) input.focus();
+            return;
+          }
+          if (input) input.value = key;
+          saveAiApiKey(key);
+          setAiAssistEnabled(true);
+          const toggleEl = document.getElementById("ai-enabled-toggle");
+          if (toggleEl) toggleEl.checked = true;
+          refreshAiSettingsUi();
+          showToast("金鑰已貼上，正在測試連線…");
+          await testAiConnection({ oneTap: true });
+          refreshAiSettingsUi();
+        });
+      }
+      const toggle = document.getElementById("ai-enabled-toggle");
+      if (toggle) {
+        toggle.checked = isAiAssistEnabled();
+        toggle.addEventListener("change", () => {
+          setAiAssistEnabled(toggle.checked);
+          showToast(toggle.checked ? "AI 聰明查字已啟用" : "AI 聰明查字已關閉");
+          refreshAiSettingsUi();
+        });
+      }
+      refreshAiSettingsUi();
+      detectBuiltinAi().then(refreshAiSettingsUi);
+    }
+
     function handleSearchSubmit() {
       const val = document.getElementById("search-input").value;
-      if (!applyResolution(resolveCandidates(val))) {
+      if (!applyLookup(resolveCandidates(val), [val])) {
         showToast("請輸入或說出至少一個中文字喔！");
       }
     }
@@ -1364,7 +1985,7 @@
           const transcripts = Array.from(last)
             .map((a) => a.transcript)
             .filter(Boolean);
-          applyResolution(resolveFromTranscripts(transcripts.length ? transcripts : [transcript]));
+          applyLookup(resolveFromTranscripts(transcripts.length ? transcripts : [transcript]), transcripts.length ? transcripts : [transcript]);
         }
       };
 
@@ -1395,6 +2016,8 @@
     // 事件綁定
     document.getElementById("btn-search-submit").addEventListener("click", handleSearchSubmit);
     document.getElementById("btn-picker-close").addEventListener("click", hideCharPicker);
+    document.getElementById("btn-didyoumean").addEventListener("click", applyDidYouMean);
+    document.getElementById("btn-didyoumean-close").addEventListener("click", hideDidYouMean);
     document.getElementById("search-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") handleSearchSubmit();
     });
@@ -1570,6 +2193,7 @@
     window.addEventListener("resize", resizeCanvas);
 
     // 初始化
+    initAiSettings();
     if (typeof lucide !== "undefined") {
       lucide.createIcons();
     }
