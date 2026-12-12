@@ -806,12 +806,16 @@
     // 去掉問句前綴、後綴與標點，只留下要查的內容
     function cleanQueryText(raw) {
       let text = (raw || "").trim();
-      text = text.replace(/(怎麼寫|怎麼唸|怎麼念|是什麼意思|怎麼讀|的寫法|的注音|如何寫|念什麼|讀什麼)/g, "");
+      // 問句尾巴要整組清掉：「斗篷的斗要怎麼寫」的「要」若留下來，
+      // 「X的Y」句型就抓不到 Y，整句會掉進舊的 fallback 亂抓第一個字
+      text = text.replace(/(要|該)?(怎麼|如何)(寫|唸|念|讀)(這個字|的字|字)?/g, "");
+      text = text.replace(/(是什麼意思|的寫法|的注音|念什麼|讀什麼)/g, "");
       text = text.replace(/[？?！!。，,、；：:\s]/g, "");
+      text = text.replace(/(這個字|這字)$/, "");
       let prev;
       do {
         prev = text;
-        text = text.replace(/^(請問|幫我查|我要查|查一下|查查|老師請問|小老師|國字)/, "");
+        text = text.replace(/^(請問|幫我查|我要查|我想查|想查|要查|查一下|查查|老師請問|小老師|國字)/, "");
       } while (text !== prev);
       return text;
     }
@@ -921,26 +925,44 @@
       const wordChars = matchedWord ? [...new Set([...matchedWord].filter((c) => map.get(matchedWord).has(c)))] : [];
 
       if (xyChar) {
-        if (!matchedWord) {
-          // 「抖蓬的抖」：詞被聽錯同音字時，用注音把前面的詞對回去，再抓對應位置的字
-          const head = cleaned.replace(/的[一-鿿](?:這個字|字)?$/, "");
-          const pWord = phoneticWordMatch(head);
-          if (pWord && pWord !== head) {
-            const pos = [...head].findIndex((c) => {
-              const a = readingsOf(c);
-              const b = readingsOf(xyChar);
-              return c === xyChar || a.some((z) => stripTone(z) && b.map(stripTone).includes(stripTone(z)));
-            });
-            if (pos >= 0 && pWord[pos]) {
-              return { candidates: [pWord[pos]], target: pWord[pos], matchedWord: pWord, explicit: true, via: "phonetic", confident: false };
-            }
+        const head = cleaned.replace(/的[一-鿿](?:這個字|字)?$/, "");
+        const sameSound = (a, b) => {
+          if (a === b) return true;
+          const rb = readingsOf(b).map(stripTone);
+          return readingsOf(a).some((z) => stripTone(z) && rb.includes(stripTone(z)));
+        };
+        // 有把握的唯一情況：前面的詞是真詞（或句子結尾就是真詞），而且 Y 真的在詞裡面
+        const headWord = map.has(head) ? head : (matchedWord && head.endsWith(matchedWord) ? matchedWord : null);
+        if (headWord && [...headWord].includes(xyChar)) {
+          return { candidates: [xyChar], target: xyChar, matchedWord: headWord, explicit: true, via: "xy", confident: true };
+        }
+        if (headWord) {
+          // 真詞但 Y 不在詞裡（多半 Y 被聽成同音字）：把聲音對得上的字排前面，一律讓小朋友自己點
+          const headChars = [...new Set([...headWord].filter((c) => isKnownChar(c)))];
+          const soundHit = headChars.filter((c) => sameSound(c, xyChar));
+          const cands = [...soundHit, ...headChars.filter((c) => !soundHit.includes(c)), xyChar];
+          return { candidates: [...new Set(cands)].slice(0, 6), target: null, matchedWord: headWord, explicit: false, via: "xy", confident: false };
+        }
+        // 前面的詞不是真詞：先用聲音把詞校正回來，再決定要查哪個字（先校正詞、再拆字）
+        // 例：「鬥篷的狗」-> 校正成「斗篷」，Y「狗」跟詞裡任何字都對不上 -> 跳選字，絕不直接給答案
+        const pMatches = phoneticWordMatches(head)
+          .filter((m) => m.w !== head)
+          .map((m) => ({ ...m, rank: m.exactTone * 4 - m.diff - m.obscure * 5 + (COMMON_WORDS.includes(m.w) ? 7 : 0) }))
+          .sort((a, b) => b.rank - a.rank);
+        if (pMatches.length) {
+          const pWord = pMatches[0].w;
+          const pChars = [...new Set([...pWord].filter((c) => isKnownChar(c)))];
+          // Y 的聲音剛好對上校正後詞裡的某個位置（抖蓬的抖 -> 斗）：前後互相佐證，才可以直接查
+          const pos = [...pWord].findIndex((c) => sameSound(c, xyChar));
+          if (pos >= 0 && pWord[pos] && isKnownChar(pWord[pos])) {
+            return { candidates: [pWord[pos]], target: pWord[pos], matchedWord: pWord, explicit: true, via: "phonetic", confident: false };
           }
+          const cands = [...pChars, xyChar].filter((c) => isKnownChar(c));
+          return { candidates: [...new Set(cands)].slice(0, 6), target: null, matchedWord: pWord, explicit: false, via: "phonetic", confident: false };
         }
-        if (!matchedWord || wordChars.includes(xyChar)) {
-          return { candidates: [xyChar], target: xyChar, matchedWord, explicit: true, via: "xy", confident: true };
-        }
-        // 「的」後面的字不在詞裡面：兩個可能都列出來讓小朋友選
-        const cands = [xyChar, ...wordChars.filter((c) => c !== xyChar)];
+        // 校正不回來也不准亂猜：Y 和前面出現過的字一起列出來讓小朋友點
+        const headChars = [...new Set([...head].filter((c) => /[一-鿿]/.test(c) && isKnownChar(c)))];
+        const cands = [...new Set([xyChar, ...headChars])];
         return { candidates: cands.slice(0, 6), target: null, matchedWord, explicit: false, via: "xy", confident: false };
       }
       if (matchedWord) {
@@ -961,9 +983,17 @@
           return { candidates: pChars.slice(0, 6), target: pChars.length === 1 ? pChars[0] : null, matchedWord: near[0].w, explicit: false, via: "phonetic", confident: false };
         }
       }
-      // 4) 單字或查不到詞：沿用舊行為，取第一個中文字
-      const m = cleaned.match(/[一-鿿]/) || text.match(/[一-鿿]/);
-      if (m) return { candidates: [m[0]], target: m[0], matchedWord: null, explicit: false, via: "fallback", confident: false };
+      // 4) 查不到詞：只有整句就一個字時才直接查；一整句抓不到詞代表沒把握，
+      //    把出現過的字列出來讓小朋友自己點，絕不再抓第一個字假裝查到了
+      const chars = [...new Set([...cleaned].filter((c) => /[一-鿿]/.test(c)))];
+      if (chars.length === 1) {
+        return { candidates: chars, target: chars[0], matchedWord: null, explicit: false, via: "fallback", confident: true };
+      }
+      if (chars.length > 1) {
+        const known = chars.filter((c) => isKnownChar(c));
+        const cands = (known.length ? known : chars).slice(0, 6);
+        return { candidates: cands, target: null, matchedWord: null, explicit: false, via: "fallback", confident: false };
+      }
       return empty;
     }
 
