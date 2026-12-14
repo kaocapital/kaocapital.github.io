@@ -7,13 +7,13 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FAF8F5",
-  "theme_color": "#059669",
+  "theme_color": "#D97706",
   "lang": "zh-Hant-TW",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
