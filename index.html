@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    @import url('https://fonts.googleapis.com/earlyaccess/cwtexkai.css');
 
     body {
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -18,8 +19,10 @@
     }
 
     .hanzi-font {
-      font-family: 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'Noto Serif TC', serif;
+      font-family: 'cwTeXKai', 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'Noto Serif TC', serif;
     }
+    /* 讓田字格內的字可以依格子寬度等比例定大小（cqw） */
+    .cq { container-type: inline-size; }
 
     /* 田字格背景 */
     .tian-grid {
@@ -169,8 +172,8 @@
         <!-- 頂部：田字格 + 注音 + 基本資料 -->
         <div class="flex flex-col gap-4">
           <!-- 田字格國字（滿版） -->
-          <div class="tian-grid w-full aspect-square rounded-2xl border-2 border-red-300 flex items-center justify-center shadow-inner relative">
-            <span id="display-char" class="hanzi-font text-[10rem] text-stone-900 leading-none select-none">龜</span>
+          <div class="cq tian-grid w-full aspect-square rounded-2xl border-2 border-red-300 flex items-center justify-center shadow-inner relative">
+            <span id="display-char" class="hanzi-font text-[74cqw] text-stone-900 leading-none select-none">龜</span>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-4 sm:items-center">
@@ -346,8 +349,8 @@
           </button>
         </div>
 
-        <div class="relative w-64 h-64 sm:w-72 sm:h-72 tian-grid rounded-2xl border-2 border-red-300 overflow-hidden touch-none select-none shadow-inner">
-          <div id="ghost-char" class="hanzi-font absolute inset-0 flex items-center justify-center text-[11rem] text-stone-300/65 pointer-events-none select-none leading-none">
+        <div class="cq relative w-64 h-64 sm:w-72 sm:h-72 tian-grid rounded-2xl border-2 border-red-300 overflow-hidden touch-none select-none shadow-inner">
+          <div id="ghost-char" class="hanzi-font absolute inset-0 flex items-center justify-center text-[72cqw] text-stone-300/65 pointer-events-none select-none leading-none">
             龜
           </div>
           <canvas id="write-canvas" class="relative z-10 w-full h-full cursor-crosshair"></canvas>
