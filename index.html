@@ -865,7 +865,8 @@
     }
     // 模糊音：台灣口音常見合併——ㄓㄔㄕ唸成ㄗㄘㄙ、ㄋㄌ不分，先歸一化再比對
     function fuzzyZhuyin(z) {
-      return stripTone(z || "").replace(/^ㄓ/, "ㄗ").replace(/^ㄔ/, "ㄘ").replace(/^ㄕ/, "ㄙ").replace(/^ㄌ/, "ㄋ");
+      // 聲母合併（捲舌、ㄋㄌ）＋韻尾鼻音合併（ㄣ/ㄥ、ㄢ/ㄤ，台灣口音最高頻）
+      return stripTone(z || "").replace(/^ㄓ/, "ㄗ").replace(/^ㄔ/, "ㄘ").replace(/^ㄕ/, "ㄙ").replace(/^ㄌ/, "ㄋ").replace(/ㄥ/g, "ㄣ").replace(/ㄤ/g, "ㄢ");
     }
     let _fuzzyPhoneticIndex = null;
     function buildFuzzyPhoneticIndex() {
@@ -895,6 +896,7 @@
       for (const combo of combos) {
         (idx.get(combo.join("|")) || []).forEach((w) => found.add(w));
       }
+      const exactFound = new Set(found);
       if (!found.size) {
         // 正規注音對不到：用模糊音（捲舌合併、ㄋㄌ混淆）再試一次，例：「森進」->「伸進」
         const fz = buildFuzzyPhoneticIndex();
@@ -918,7 +920,7 @@
           const first = a[0];
           if (first && !b.map(stripTone).includes(stripTone(first))) obscure++;
         });
-        return { w, exactTone, diff, obscure };
+        return { w, exactTone, diff, obscure, fuzzy: !exactFound.has(w) };
       });
       scored.sort((x, y) => y.exactTone - x.exactTone || x.obscure - y.obscure || x.diff - y.diff);
       return scored;
@@ -939,6 +941,7 @@
       if (!exact.size) return null;
       const loose = new Set([...exact].map(stripTone));
       let looseHit = null;
+      const exactHits = [];
       for (const w of words) {
         if (w.length !== head.length || !/^[一-鿿]+$/.test(w)) continue;
         let diffPos = -1, diffs = 0;
@@ -949,9 +952,12 @@
         const c = w[diffPos];
         if (!isKnownChar(c)) continue;
         const cr = readingsOf(c);
-        if (cr.some((z) => exact.has(z))) return { word: w, pos: diffPos, char: c, exactTone: true };
-        if (!looseHit && cr.some((z) => loose.has(stripTone(z)))) looseHit = { word: w, pos: diffPos, char: c, exactTone: false };
+        if (cr.some((z) => exact.has(z))) { if (!exactHits.some((h) => h.char === c)) exactHits.push({ word: w, pos: diffPos, char: c, exactTone: true }); }
+        else if (!looseHit && cr.some((z) => loose.has(stripTone(z)))) looseHit = { word: w, pos: diffPos, char: c, exactTone: false };
       }
+      // 聲調全合的修復不只一個時不武斷：全部列為候選讓小朋友點（chars 給呼叫端用）
+      if (exactHits.length === 1) return exactHits[0];
+      if (exactHits.length > 1) return { word: exactHits[0].word, pos: exactHits[0].pos, char: exactHits[0].char, exactTone: true, ambiguous: true, chars: exactHits.map((h) => h.char) };
       return looseHit;
     }
 
@@ -1014,6 +1020,11 @@
         // 前面的詞不是真詞：先試「換一個字變真詞」的一字修復（Y 的同音字就是線索）
         const repair = repairHeadByTargetSound(head, xyChar);
         if (repair) {
+          if (repair.ambiguous) {
+            const rChars2 = [...new Set([...repair.word].filter((c) => isKnownChar(c)))];
+            const cands = [...repair.chars, ...rChars2.filter((c) => !repair.chars.includes(c)), xyChar];
+            return { candidates: [...new Set(cands)].slice(0, 6), target: null, matchedWord: repair.word, explicit: false, via: "repair", confident: false };
+          }
           if (repair.exactTone) {
             return { candidates: [repair.char], target: repair.char, matchedWord: repair.word, explicit: true, via: "repair", confident: false };
           }
@@ -1031,8 +1042,9 @@
           const pWord = pMatches[0].w;
           const pChars = [...new Set([...pWord].filter((c) => isKnownChar(c)))];
           // Y 的聲音剛好對上校正後詞裡的某個位置（抖蓬的抖 -> 斗）：前後互相佐證，才可以直接查
+          // 但若這個詞是靠模糊音才對到的（證據弱一截），不直接給答案，改跳選字讓小朋友點
           const pos = [...pWord].findIndex((c) => sameSound(c, xyChar));
-          if (pos >= 0 && pWord[pos] && isKnownChar(pWord[pos])) {
+          if (pos >= 0 && pWord[pos] && isKnownChar(pWord[pos]) && !pMatches[0].fuzzy) {
             return { candidates: [pWord[pos]], target: pWord[pos], matchedWord: pWord, explicit: true, via: "phonetic", confident: false };
           }
           const cands = [...pChars, xyChar].filter((c) => isKnownChar(c));
