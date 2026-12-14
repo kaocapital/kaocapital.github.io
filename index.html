@@ -753,7 +753,7 @@
 
     // 國小常用詞補充：詞庫組詞沒收到的日常詞（謝謝、意義、香蕉…），先認得才不會被以音找字帶偏
     const COMMON_WORDS = [
-      "謝謝","意義","香蕉","蘋果","斗篷","媽媽","爸爸","哥哥","姐姐","弟弟","妹妹","爺爺","奶奶","外公","外婆","老師","同學","朋友","學生","學校","教室","功課","作業","考試","課本","鉛筆","橡皮","書包","黑板","桌子","椅子","窗戶","門口","廁所","操場","圖書","故事","音樂","美術","體育","數學","國語","英文","自然","社會","早餐","午餐","晚餐","麵包","牛奶","雞蛋","米飯","麵條","水果","蔬菜","西瓜","葡萄","草莓","橘子","檸檬","鳳梨","芒果","番茄","馬鈴薯","胡蘿蔔","小狗","小貓","兔子","烏龜","金魚","蝴蝶","蜜蜂","螞蟻","蜘蛛","大象","獅子","老虎","猴子","熊貓","企鵝","海豚","鯨魚","太陽","月亮","星星","雲朵","下雨","颳風","打雷","閃電","彩虹","雪花","春天","夏天","秋天","冬天","早上","中午","晚上","今天","明天","昨天","星期","生日","禮物","玩具","氣球","風箏","腳踏車","公車","火車","飛機","輪船","汽車","機車","馬路","橋梁","公園","市場","醫院","商店","餐廳","圖書館","博物館","動物園","海邊","山上","河邊","森林","花園","草地","樹木","花朵","葉子","種子","開心","快樂","難過","生氣","害怕","驚訝","喜歡","討厭","希望","覺得","知道","想到","聽到","看到","說話","寫字","讀書","畫畫","唱歌","跳舞","跑步","游泳","打球","遊戲","比賽","運動","健康","身體","眼睛","耳朵","鼻子","嘴巴","牙齒","頭髮","手腳","肚子","頭痛","感冒","發燒","咳嗽","洗澡","刷牙","睡覺","起床","穿衣","吃飯","喝水","走路","回家","上學","放學","遲到","請假","幫忙","合作","分享","禮貌","誠實","勇敢","努力","認真","專心","安靜","乾淨","整齊","漂亮","可愛","聰明","厲害","有趣","好玩","好吃","好喝","好看","好聽","謝謝你","對不起","沒關係","請問","再見","早安","晚安","歡迎","恭喜","加油","小心","注意","安全","危險","問題","答案","方法","意思","故事書","字典","生字","注音","拼音","造句","作文","日記","週記","朗讀","背誦","練習","複習","預習","訂正","檢查","完成","開始","結束","準備","整理","收拾","打掃","澆水","種花","餵食","照顧","保護","愛護","珍惜","節約","環保","回收","垃圾","塑膠","紙張","玻璃","鐵罐","電池","電燈","電視","電腦","手機","平板","相機","時鐘","鬧鐘","日曆","地圖","鑰匙","雨傘","帽子","鞋子","襪子","衣服","褲子","裙子","外套","手套","圍巾","眼鏡","口罩","毛巾","牙刷","肥皂","洗髮","鏡子","梳子","剪刀","膠水","尺子","圓規","蠟筆","彩色","水彩","畫紙","黏土","積木","拼圖","娃娃","機器人","超人","公主","王子","城堡","魔法","寶藏","冒險","探險","發現","發明","創造","想像","夢想","未來","世界","地球","宇宙","月球","火星","星球","火箭","太空","科學","實驗","觀察","記錄","報告","發表","討論","合作學習"
+      "謝謝","意義","香蕉","蘋果","斗篷","媽媽","爸爸","哥哥","姐姐","弟弟","妹妹","爺爺","奶奶","外公","外婆","老師","同學","朋友","學生","學校","教室","功課","作業","考試","課本","鉛筆","橡皮","書包","黑板","桌子","椅子","窗戶","門口","廁所","操場","圖書","故事","音樂","美術","體育","數學","國語","英文","自然","社會","早餐","午餐","晚餐","麵包","牛奶","雞蛋","米飯","麵條","水果","蔬菜","西瓜","葡萄","草莓","橘子","檸檬","鳳梨","芒果","番茄","馬鈴薯","胡蘿蔔","小狗","小貓","兔子","烏龜","金魚","蝴蝶","蜜蜂","螞蟻","蜘蛛","大象","獅子","老虎","猴子","熊貓","企鵝","海豚","鯨魚","太陽","月亮","星星","雲朵","下雨","颳風","打雷","閃電","彩虹","雪花","春天","夏天","秋天","冬天","早上","中午","晚上","今天","明天","昨天","星期","生日","禮物","玩具","氣球","風箏","腳踏車","公車","火車","飛機","輪船","汽車","機車","馬路","橋梁","公園","市場","醫院","商店","餐廳","圖書館","博物館","動物園","海邊","山上","河邊","森林","花園","草地","樹木","花朵","葉子","種子","開心","快樂","難過","生氣","害怕","驚訝","喜歡","討厭","希望","覺得","知道","想到","聽到","看到","說話","寫字","讀書","畫畫","唱歌","跳舞","跑步","游泳","打球","遊戲","比賽","運動","健康","身體","眼睛","耳朵","鼻子","嘴巴","牙齒","頭髮","手腳","肚子","頭痛","感冒","發燒","咳嗽","洗澡","刷牙","睡覺","起床","穿衣","吃飯","喝水","走路","回家","上學","放學","遲到","請假","幫忙","合作","分享","禮貌","誠實","勇敢","努力","認真","專心","安靜","乾淨","整齊","漂亮","可愛","聰明","厲害","有趣","好玩","好吃","好喝","好看","好聽","謝謝你","對不起","沒關係","請問","再見","早安","晚安","歡迎","恭喜","加油","小心","注意","安全","危險","問題","答案","方法","意思","故事書","字典","生字","注音","拼音","造句","作文","日記","週記","朗讀","背誦","練習","複習","預習","訂正","檢查","完成","開始","結束","準備","整理","收拾","打掃","澆水","種花","餵食","照顧","保護","愛護","珍惜","節約","環保","回收","垃圾","塑膠","紙張","玻璃","鐵罐","電池","電燈","電視","電腦","手機","平板","相機","時鐘","鬧鐘","日曆","地圖","鑰匙","雨傘","帽子","鞋子","襪子","衣服","褲子","裙子","外套","手套","圍巾","眼鏡","口罩","毛巾","牙刷","肥皂","洗髮","鏡子","梳子","剪刀","膠水","尺子","圓規","蠟筆","彩色","水彩","畫紙","黏土","積木","拼圖","娃娃","機器人","超人","公主","王子","城堡","魔法","寶藏","冒險","探險","發現","發明","創造","想像","夢想","未來","世界","地球","宇宙","月球","火星","星球","火箭","太空","科學","實驗","觀察","記錄","報告","發表","討論","合作學習","飽餐一頓","伸進","伸出","伸手","走進","跑進","拿起","放下","看見","聽見"
     ];
     let _wordIndex = null;
     // 詞語索引：詞 -> 這個詞裡面所有已知字（CHAR_DB 的組詞 + 教育部詞庫的組詞，長度>=2）
@@ -863,6 +863,24 @@
       _phoneticWordIndex = idx;
       return idx;
     }
+    // 模糊音：台灣口音常見合併——ㄓㄔㄕ唸成ㄗㄘㄙ、ㄋㄌ不分，先歸一化再比對
+    function fuzzyZhuyin(z) {
+      return stripTone(z || "").replace(/^ㄓ/, "ㄗ").replace(/^ㄔ/, "ㄘ").replace(/^ㄕ/, "ㄙ").replace(/^ㄌ/, "ㄋ");
+    }
+    let _fuzzyPhoneticIndex = null;
+    function buildFuzzyPhoneticIndex() {
+      if (_fuzzyPhoneticIndex) return _fuzzyPhoneticIndex;
+      const idx = buildPhoneticWordIndex();
+      const fz = new Map();
+      idx.forEach((list, key) => {
+        const fk = key.split("|").map(fuzzyZhuyin).join("|");
+        if (!fz.has(fk)) fz.set(fk, []);
+        const arr = fz.get(fk);
+        list.forEach((w) => { if (!arr.includes(w)) arr.push(w); });
+      });
+      _fuzzyPhoneticIndex = fz;
+      return fz;
+    }
     // 把聽到的詞（可能全是錯字）用注音對回詞庫裡的真詞；對不到回 null
     function phoneticWordMatches(text) {
       if (!/^[一-鿿]{2,4}$/.test(text || "")) return [];
@@ -877,7 +895,15 @@
       for (const combo of combos) {
         (idx.get(combo.join("|")) || []).forEach((w) => found.add(w));
       }
-      if (!found.size) return [];
+      if (!found.size) {
+        // 正規注音對不到：用模糊音（捲舌合併、ㄋㄌ混淆）再試一次，例：「森進」->「伸進」
+        const fz = buildFuzzyPhoneticIndex();
+        for (const combo of combos) {
+          const fk = combo.map(fuzzyZhuyin).join("|");
+          (fz.get(fk) || []).forEach((w) => found.add(w));
+        }
+        if (!found.size) return [];
+      }
       // 排序：聲調也完全對上的優先，其次改動字數少的
       const scored = [...found].map((w) => {
         let exactTone = 0;
@@ -902,6 +928,31 @@
     function phoneticWordMatch(text) {
       const m = phoneticWordMatches(text);
       return m.length ? m[0].w : null;
+    }
+
+    // 「X的Y」救援：head 不是真詞時，把 head 某一個字換成 Y 的同音字，看能不能變成真詞
+    // 例：「早餐一頓的寶」->「早」換成寶的同音字「飽」->「飽餐一頓」是真詞，答案就是飽
+    function repairHeadByTargetSound(head, xyChar) {
+      if (!head || head.length < 2 || head.length > 6) return null;
+      const { words } = buildWordIndex();
+      const exact = new Set(readingsOf(xyChar));
+      if (!exact.size) return null;
+      const loose = new Set([...exact].map(stripTone));
+      let looseHit = null;
+      for (const w of words) {
+        if (w.length !== head.length || !/^[一-鿿]+$/.test(w)) continue;
+        let diffPos = -1, diffs = 0;
+        for (let i = 0; i < w.length; i++) {
+          if (w[i] !== head[i]) { diffs++; diffPos = i; if (diffs > 1) break; }
+        }
+        if (diffs !== 1) continue;
+        const c = w[diffPos];
+        if (!isKnownChar(c)) continue;
+        const cr = readingsOf(c);
+        if (cr.some((z) => exact.has(z))) return { word: w, pos: diffPos, char: c, exactTone: true };
+        if (!looseHit && cr.some((z) => loose.has(stripTone(z)))) looseHit = { word: w, pos: diffPos, char: c, exactTone: false };
+      }
+      return looseHit;
     }
 
     // 解析一句話，回傳 { candidates, target, matchedWord, explicit }
@@ -944,8 +995,31 @@
           // 真詞但 Y 不在詞裡（多半 Y 被聽成同音字）：把聲音對得上的字排前面，一律讓小朋友自己點
           const headChars = [...new Set([...headWord].filter((c) => isKnownChar(c)))];
           const soundHit = headChars.filter((c) => sameSound(c, xyChar));
-          const cands = [...soundHit, ...headChars.filter((c) => !soundHit.includes(c)), xyChar];
+          // head 前面還有殘段（「森進水中」只對到尾巴的「水中」）：殘段先用聲音校正，校正後的字也可能就是答案
+          let preChars = [];
+          if (head.length > headWord.length && head.endsWith(headWord)) {
+            const prefix = head.slice(0, head.length - headWord.length);
+            if (prefix.length >= 2 && prefix.length <= 3) {
+              const pm = phoneticWordMatches(prefix).filter((m) => m.w !== prefix);
+              if (pm.length) {
+                const pChars = [...new Set([...pm[0].w].filter((c) => isKnownChar(c)))];
+                const pSound = pChars.filter((c) => sameSound(c, xyChar));
+                preChars = [...pSound, ...pChars.filter((c) => !pSound.includes(c))];
+              }
+            }
+          }
+          const cands = [...preChars, ...soundHit, ...headChars.filter((c) => !soundHit.includes(c)), xyChar];
           return { candidates: [...new Set(cands)].slice(0, 6), target: null, matchedWord: headWord, explicit: false, via: "xy", confident: false };
+        }
+        // 前面的詞不是真詞：先試「換一個字變真詞」的一字修復（Y 的同音字就是線索）
+        const repair = repairHeadByTargetSound(head, xyChar);
+        if (repair) {
+          if (repair.exactTone) {
+            return { candidates: [repair.char], target: repair.char, matchedWord: repair.word, explicit: true, via: "repair", confident: false };
+          }
+          const rChars = [...new Set([...repair.word].filter((c) => isKnownChar(c)))];
+          const cands = [repair.char, ...rChars.filter((c) => c !== repair.char), xyChar];
+          return { candidates: [...new Set(cands)].slice(0, 6), target: null, matchedWord: repair.word, explicit: false, via: "repair", confident: false };
         }
         // 前面的詞不是真詞：先用聲音把詞校正回來，再決定要查哪個字（先校正詞、再拆字）
         // 例：「鬥篷的狗」-> 校正成「斗篷」，Y「狗」跟詞裡任何字都對不上 -> 跳選字，絕不直接給答案
