@@ -1,5 +1,5 @@
 // 每次更新網站內容時，把版本號加 1，使用者手機才會換成新版
-const CACHE_NAME = 'xiaosheng-pwa-v23';
+const CACHE_NAME = 'xiaosheng-pwa-v24';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg', '/privacy-policy.html', '/guide-create-key.png', '/guide-copy-key.png', '/hanzi-writer.min.js', '/strokes/strokes_manifest.json', '/strokes/strokes_pack_01.json', '/strokes/strokes_pack_02.json', '/strokes/strokes_pack_03.json', '/strokes/strokes_pack_04.json', '/strokes/strokes_pack_05.json'];
 
 // 頁面用到的外部資源（Tailwind、圖示、彩帶、字型），第一次連網時存下來，之後離線也能用

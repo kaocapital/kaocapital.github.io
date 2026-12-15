@@ -418,7 +418,10 @@
 
         <div class="flex items-center justify-between gap-2">
           <p id="quiz-summary-line" class="text-xs text-stone-500">還沒有測驗紀錄，來挑戰第一回合吧！</p>
-          <button id="btn-wrong-review" class="hidden shrink-0 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold">錯題重練（0 題）</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-clear-wrong" class="hidden px-2 py-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-medium underline underline-offset-2">清空錯題本</button>
+            <button id="btn-wrong-review" class="hidden shrink-0 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold">錯題重練（0 題）</button>
+          </div>
         </div>
 
         <div class="rounded-xl bg-stone-50 border border-stone-200 p-4 space-y-2">
@@ -1531,6 +1534,20 @@ const AskziStrokeLoader = (() => {
     };
   }
 
+  /**
+   * 清空錯題本（家長/老師手動整理用，v24 新增）
+   * - 只清 wrongBank，history 成績紀錄完整保留
+   * - 一律走 loadQuizState / saveQuizState 儲存層，schemaVersion 與損壞備份防呆不變
+   * @returns {{ clearedCount: number, wrongBankCount: number }}
+   */
+  function clearWrongBank() {
+    const state = loadQuizState();
+    const clearedCount = Object.keys(state.wrongBank || {}).length;
+    state.wrongBank = {};
+    saveQuizState(state);
+    return { clearedCount, wrongBankCount: 0 };
+  }
+
   const AskziQuizEngine = {
     STORAGE_KEY,
     MASTER_STREAK_REQUIRED,
@@ -1539,7 +1556,8 @@ const AskziStrokeLoader = (() => {
     submitAnswer,
     skipWeirdQuestion,
     finishQuizSession,
-    getQuizSummary
+    getQuizSummary,
+    clearWrongBank
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -3308,9 +3326,20 @@ const AskziStrokeLoader = (() => {
       };
     }
 
+    // 清空錯題本的兩段式確認狀態（防小孩誤觸，不用 confirm 彈窗）
+    let clearWrongTimer = null;
+    function resetClearWrongBtn() {
+      const b = document.getElementById("btn-clear-wrong");
+      if (clearWrongTimer) { clearTimeout(clearWrongTimer); clearWrongTimer = null; }
+      if (!b) return;
+      b.dataset.armed = "";
+      b.textContent = "清空錯題本";
+    }
+
     function updateQuizSummaryUI() {
       const line = document.getElementById("quiz-summary-line");
       const btn = document.getElementById("btn-wrong-review");
+      const clearBtn = document.getElementById("btn-clear-wrong");
       if (!line || typeof AskziQuizEngine === "undefined") return;
       const sum = AskziQuizEngine.getQuizSummary();
       if (sum.totalAttempts > 0) {
@@ -3322,8 +3351,11 @@ const AskziStrokeLoader = (() => {
       if (sum.wrongCount > 0) {
         btn.classList.remove("hidden");
         btn.textContent = `錯題重練（${sum.wrongCount} 題）`;
+        if (clearBtn) clearBtn.classList.remove("hidden");
       } else {
         btn.classList.add("hidden");
+        resetClearWrongBtn();
+        if (clearBtn) clearBtn.classList.add("hidden");
       }
     }
 
@@ -4163,6 +4195,27 @@ const AskziStrokeLoader = (() => {
       if (quizSession && !quizSession.questions.length) {
         showToast("錯題本是空的，太厲害了！");
       }
+    });
+
+    // 清空錯題本：兩段式確認（第一次點變確認文字，3 秒內再點才真的清空；逾時/點別處自動還原）
+    document.getElementById("btn-clear-wrong").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const b = e.currentTarget;
+      if (b.dataset.armed === "1") {
+        resetClearWrongBtn();
+        const res = AskziQuizEngine.clearWrongBank();
+        updateQuizSummaryUI();
+        showToast(res.clearedCount ? `錯題本已清空（共 ${res.clearedCount} 題），成績紀錄都還在喔！` : "錯題本本來就是空的。");
+      } else {
+        b.dataset.armed = "1";
+        b.textContent = "確定要清空嗎？再點一次";
+        if (clearWrongTimer) clearTimeout(clearWrongTimer);
+        clearWrongTimer = setTimeout(resetClearWrongBtn, 3000);
+      }
+    });
+    document.addEventListener("click", (e) => {
+      const b = document.getElementById("btn-clear-wrong");
+      if (b && b.dataset.armed === "1" && e.target !== b) resetClearWrongBtn();
     });
 
     document.getElementById("btn-hw-animate").addEventListener("click", () => {
