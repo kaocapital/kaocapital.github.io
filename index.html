@@ -665,6 +665,47 @@
         </div>
       </section>
 
+      <!-- 5. 雙模式 -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
+        <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="arrow-left-right" class="w-5 h-5 text-amber-600"></i>
+          <span data-i18n="guide_s5_title">五、雙模式：功課模式與學習模式</span>
+        </h3>
+        <ul class="text-base text-stone-700 leading-relaxed space-y-2.5">
+          <li data-i18n="guide_s5_1"><strong class="text-amber-700">第一次打開 App</strong>，畫面會先請你選一種用法：「幫小孩查功課」或「I'm learning Chinese」，選好之後就不會再問了。</li>
+          <li data-i18n="guide_s5_2">之後隨時可以從畫面上方的<strong class="text-amber-700">「國語功課 ⇄ Learn Chinese」</strong>切換，兩種模式的畫面和功能不一樣，切換不用重新設定。</li>
+          <li data-i18n="guide_s5_3"><strong class="text-amber-700">兩邊的收藏是分開存的</strong>：功課模式存進「生字本」的字，和學習模式存的「閃卡」互不影響，各複習各的。</li>
+        </ul>
+      </section>
+
+      <!-- 6. 拼音與英文查字 -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
+        <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="languages" class="w-5 h-5 text-amber-600"></i>
+          <span data-i18n="guide_s6_title">六、拼音與英文查字（不只注音能查）</span>
+        </h3>
+        <ul class="text-base text-stone-700 leading-relaxed space-y-2.5">
+          <li data-i18n="guide_s6_1"><strong class="text-amber-700">發音顯示可以換</strong>：在查字頁下方的「語言與顯示（家長設定）」卡片，「拼音顯示」可以選<strong>注音、拼音、或注音＋拼音</strong>，字卡和造詞都會跟著變。</li>
+          <li data-i18n="guide_s6_2"><strong class="text-amber-700">打拼音也能查</strong>：在輸入框打拼音，例如 laoshi，就會找到「老師」；聲調不用打，捲舌音打不準也沒關係，App 會找接近的給你選。</li>
+          <li data-i18n="guide_s6_3"><strong class="text-amber-700">打英文也能查</strong>：輸入英文單字（例如 water），會跳出對應的中文字讓你點；在同一張設定卡片打開<strong>「顯示英文釋義」</strong>，字卡上還會多一行英文意思。</li>
+          <li data-i18n="guide_s6_4"><strong class="text-amber-700">語音也能換語言</strong>：在同一張卡片改「語音辨識語言」；選「普通话（中國大陸）」，講到的簡體字會自動轉成繁體再查；選 English，直接講英文單字就能用意思查字。</li>
+        </ul>
+      </section>
+
+      <!-- 7. 學習者模式怎麼用 -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
+        <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="graduation-cap" class="w-5 h-5 text-amber-600"></i>
+          <span data-i18n="guide_s7_title">七、學習者模式怎麼用（給學中文的朋友）</span>
+        </h3>
+        <ul class="text-base text-stone-700 leading-relaxed space-y-2.5">
+          <li data-i18n="guide_s7_1"><strong class="text-amber-700">一個搜尋框，三種查法</strong>：打英文單字、拼音或中文字都可以，例如 water、shui、水，點搜尋結果就會打開字卡。</li>
+          <li data-i18n="guide_s7_2"><strong class="text-amber-700">結果頁是拿來學的</strong>：最上面是帶聲調的拼音，可以用正常或慢速聽發音，下面有英文意思、筆順寫字練習，還有附拼音和英譯的雙語例句。</li>
+          <li data-i18n="guide_s7_3"><strong class="text-amber-700">逛 HSK 1–3 詞表</strong>：在學習者模式首頁點 HSK 卡片，可以照等級瀏覽約 600 個核心詞，點任何一個詞看它的完整字卡。</li>
+          <li data-i18n="guide_s7_4"><strong class="text-amber-700">存閃卡複習</strong>：在結果頁按「+ Save Card」把字存起來；複習時翻開卡片自評，按「不熟 / Again」會很快再出現，按「已掌握 / Good」下次出現的間隔會拉長。</li>
+        </ul>
+      </section>
+
       <p class="text-center text-sm text-stone-400 pt-2" data-i18n="guide_footer">以後想再看這份教學，隨時按 App 上方的「教學」按鈕就可以打開。</p>
     </div>
   </div>
@@ -4680,6 +4721,20 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">Step 5:</strong> Tap <strong>“Test connection”</strong>; when it says the connection works, tap <strong>“Save”</strong> and make sure the “Enable AI Smart Lookup” switch below is <strong>on</strong>. Done!",
         guide_s4_note: "Note: your key stays on your own phone and uses your own free quota — it is never sent anywhere else. <strong>It's totally fine not to set this up</strong>; the app keeps looking up characters the usual way.",
         guide_footer: "You can reopen this guide any time with the “Guide” button at the top of the app.",
+        guide_s5_title: "5. Two modes: homework mode & learner mode",
+        guide_s5_1: "<strong class=\"text-amber-700\">The first time you open the app</strong>, it asks how you'll use it: “幫小孩查功課” (homework help for kids) or “I'm learning Chinese”. Pick once — it won't ask again.",
+        guide_s5_2: "You can switch any time with the <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> switch at the top of the screen. Each mode has its own screens and tools, and switching needs no setup.",
+        guide_s5_3: "<strong class=\"text-amber-700\">Saved words are kept separate</strong>: characters saved to “My Words” in homework mode and flashcards saved in learner mode never mix — each side reviews its own.",
+        guide_s6_title: "6. Pinyin & English lookup (not just zhuyin)",
+        guide_s6_1: "<strong class=\"text-amber-700\">Pronunciation display</strong>: in the “Language & Display (for parents)” card on the lookup page, switch pronunciation between <strong>zhuyin, pinyin, or both</strong> — character cards and word lists follow your choice.",
+        guide_s6_2: "<strong class=\"text-amber-700\">Type pinyin</strong>: type pinyin in the search box, e.g. laoshi finds 老師. Tones are optional, and near-miss spellings are fine — the app suggests close matches.",
+        guide_s6_3: "<strong class=\"text-amber-700\">Type English</strong>: type an English word (e.g. water) and pick from the matching Chinese characters. Turn on <strong>“Show English meanings”</strong> in the same settings card to add an English meaning line to every character card.",
+        guide_s6_4: "<strong class=\"text-amber-700\">Voice works in other languages too</strong>: change “Voice recognition language” in the same card. Pick Mandarin (Mainland) and simplified characters are converted to traditional before lookup; pick English and just say an English word to search by meaning.",
+        guide_s7_title: "7. Learner mode: how it works (for Chinese learners)",
+        guide_s7_1: "<strong class=\"text-amber-700\">One search box, three ways in</strong>: type an English word, pinyin, or a Chinese character — e.g. “water”, “shui”, or 水 — and tap a result to open its card.",
+        guide_s7_2: "<strong class=\"text-amber-700\">The result card teaches, not just tells</strong>: pinyin with tone marks on top, listen at normal or slow speed, a plain English meaning, stroke-order writing practice, and bilingual example sentences (Chinese + pinyin + English).",
+        guide_s7_3: "<strong class=\"text-amber-700\">Browse HSK 1–3</strong>: tap the HSK card on the learner home screen to browse about 600 core words by level, then open any word for its full card.",
+        guide_s7_4: "<strong class=\"text-amber-700\">Save flashcards and review</strong>: tap “+ Save Card” on any result to keep it. In review, flip the card and rate yourself — “Again” brings it back soon, “Good” stretches the next review further out.",
       },
       vi: {
         app_subtitle: "Từ điển tiếng Hoa bằng giọng nói",
@@ -4776,6 +4831,20 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">Bước 5:</strong> Chạm <strong>“Kiểm tra kết nối”</strong>; khi báo kết nối thành công, chạm <strong>“Lưu”</strong> và chắc chắn công tắc “Bật tra cứu thông minh bằng AI” ở dưới đang <strong>bật</strong>. Xong!",
         guide_s4_note: "Lưu ý: khóa chỉ lưu trên điện thoại của bạn và dùng hạn mức miễn phí của chính bạn — không gửi đi nơi nào khác. <strong>Không cài đặt cũng hoàn toàn không sao</strong>; ứng dụng vẫn tra chữ theo cách thông thường.",
         guide_footer: "Bạn có thể mở lại hướng dẫn này bất cứ lúc nào bằng nút “Hướng dẫn” ở đầu ứng dụng.",
+        guide_s5_title: "5. Hai chế độ: chế độ bài tập & chế độ học viên",
+        guide_s5_1: "<strong class=\"text-amber-700\">Lần đầu mở ứng dụng</strong>, bạn sẽ được hỏi cách dùng: “幫小孩查功課” (giúp trẻ làm bài tập) hoặc “I'm learning Chinese”. Chọn một lần là xong, ứng dụng sẽ không hỏi lại.",
+        guide_s5_2: "Sau đó, bạn có thể chuyển đổi bất cứ lúc nào bằng công tắc <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> ở phía trên màn hình. Mỗi chế độ có màn hình và công cụ riêng, chuyển đổi không cần cài đặt lại.",
+        guide_s5_3: "<strong class=\"text-amber-700\">Từ đã lưu được giữ riêng</strong>: chữ lưu vào “Sổ chữ của tôi” ở chế độ bài tập và thẻ ghi nhớ lưu ở chế độ học viên không bao giờ lẫn vào nhau — mỗi bên ôn tập phần của mình.",
+        guide_s6_title: "6. Tra cứu bằng pinyin & tiếng Anh (không chỉ có chú âm)",
+        guide_s6_1: "<strong class=\"text-amber-700\">Cách hiển thị phiên âm</strong>: trong thẻ “Ngôn ngữ & Hiển thị (dành cho phụ huynh)” ở trang tra cứu, bạn có thể đổi cách hiển thị phát âm giữa <strong>chú âm, pinyin, hoặc cả hai</strong> — thẻ chữ và danh sách từ ghép sẽ thay đổi theo lựa chọn của bạn.",
+        guide_s6_2: "<strong class=\"text-amber-700\">Gõ pinyin để tra</strong>: gõ pinyin vào ô tìm kiếm, ví dụ laoshi sẽ tìm thấy 老師. Không cần gõ dấu thanh, viết gần đúng cũng được — ứng dụng sẽ gợi ý các kết quả gần nhất.",
+        guide_s6_3: "<strong class=\"text-amber-700\">Gõ tiếng Anh để tra</strong>: gõ một từ tiếng Anh (ví dụ water) rồi chọn trong các chữ Hán tương ứng. Bật <strong>“Hiển thị nghĩa tiếng Anh”</strong> trong cùng thẻ cài đặt để mỗi thẻ chữ có thêm một dòng nghĩa tiếng Anh.",
+        guide_s6_4: "<strong class=\"text-amber-700\">Giọng nói cũng dùng được nhiều ngôn ngữ</strong>: đổi “Ngôn ngữ nhận dạng giọng nói” trong cùng thẻ. Chọn tiếng Quan Thoại (Trung Quốc đại lục) thì chữ giản thể sẽ được chuyển thành phồn thể trước khi tra; chọn English thì chỉ cần nói một từ tiếng Anh để tra theo nghĩa.",
+        guide_s7_title: "7. Chế độ học viên: cách sử dụng (dành cho người học tiếng Trung)",
+        guide_s7_1: "<strong class=\"text-amber-700\">Một ô tìm kiếm, ba cách tra</strong>: gõ từ tiếng Anh, pinyin hoặc chữ Hán — ví dụ “water”, “shui” hoặc 水 — rồi chạm vào kết quả để mở thẻ chữ.",
+        guide_s7_2: "<strong class=\"text-amber-700\">Thẻ kết quả để học, không chỉ để xem đáp án</strong>: pinyin có dấu thanh ở trên cùng, nghe phát âm ở tốc độ thường hoặc chậm, nghĩa tiếng Anh dễ hiểu, luyện viết theo thứ tự nét, và câu ví dụ song ngữ (chữ Hán + pinyin + tiếng Anh).",
+        guide_s7_3: "<strong class=\"text-amber-700\">Duyệt HSK 1–3</strong>: chạm vào thẻ HSK ở màn hình chính của chế độ học viên để xem khoảng 600 từ cốt lõi theo cấp độ, rồi mở bất kỳ từ nào để xem thẻ đầy đủ.",
+        guide_s7_4: "<strong class=\"text-amber-700\">Lưu thẻ ghi nhớ và ôn tập</strong>: chạm “+ Save Card” ở bất kỳ kết quả nào để lưu lại. Khi ôn tập, hãy lật thẻ và tự đánh giá — “Again” sẽ đưa thẻ quay lại sớm, “Good” sẽ kéo dài thời gian đến lần ôn tiếp theo.",
       },
       ja: {
         app_subtitle: "音声で引ける中国語辞典",
@@ -4872,6 +4941,20 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">ステップ5：</strong><strong>「接続テスト」</strong>をタップし、接続OKと表示されたら<strong>「保存」</strong>をタップ。下の「AIスマート検索を有効化」スイッチが<strong>オン</strong>になっていることを確認してください。完了です！",
         guide_s4_note: "注意：キーはあなたのスマホの中だけに保存され、あなた自身の無料枠を使います。他へ送られることはありません。<strong>設定しなくてもまったく問題ありません</strong>。アプリは通常どおり漢字を検索します。",
         guide_footer: "このガイドは、アプリ上部の「使い方」ボタンからいつでも開き直せます。",
+        guide_s5_title: "5. 2つのモード：宿題モードと学習モード",
+        guide_s5_1: "<strong class=\"text-amber-700\">アプリを初めて開くと</strong>、使い方を選ぶ画面が出ます：「幫小孩查功課」（子どもの宿題用）か「I'm learning Chinese」か。一度選べば、もう聞かれることはありません。",
+        guide_s5_2: "その後はいつでも、画面上部の<strong class=\"text-amber-700\">「國語功課 ⇄ Learn Chinese」</strong>スイッチで切り替えられます。モードごとに画面と機能が違い、切り替えに再設定は不要です。",
+        guide_s5_3: "<strong class=\"text-amber-700\">保存した言葉は別々に管理されます</strong>：宿題モードの「マイ単語帳」に保存した字と、学習モードのフラッシュカードが混ざることはなく、それぞれ別々に復習できます。",
+        guide_s6_title: "6. ピンイン・英語検索（注音だけじゃない）",
+        guide_s6_1: "<strong class=\"text-amber-700\">発音の表示</strong>：検索ページの「言語と表示（保護者向け）」カードで、発音表示を<strong>注音・ピンイン・両方</strong>から選べます。字カードや造語リストもその設定に合わせて変わります。",
+        guide_s6_2: "<strong class=\"text-amber-700\">ピンインで検索</strong>：検索ボックスにピンインを入力。例えば laoshi で「老師」が見つかります。声調は入力しなくてOK、多少つづりが違っても近い候補を提案します。",
+        guide_s6_3: "<strong class=\"text-amber-700\">英語で検索</strong>：英単語（例：water）を入力すると、対応する漢字の候補から選べます。同じ設定カードで<strong>「英語の意味を表示」</strong>をオンにすると、字カードに英語の意味が一行追加されます。",
+        guide_s6_4: "<strong class=\"text-amber-700\">音声も言語を変えられます</strong>：同じカードで「音声認識の言語」を変更。普通話（中国大陸）を選ぶと簡体字は繁体字に変換してから検索し、English を選ぶと英単語を話すだけで意味から検索できます。",
+        guide_s7_title: "7. 学習モードの使い方（中国語を学ぶ方へ）",
+        guide_s7_1: "<strong class=\"text-amber-700\">検索ボックス1つで3通りの調べ方</strong>：英単語・ピンイン・漢字のどれでも入力できます（例：「water」「shui」「水」）。結果をタップすると字カードが開きます。",
+        guide_s7_2: "<strong class=\"text-amber-700\">結果カードは「答え」ではなく「学び」のため</strong>：一番上に声調付きピンイン、通常速度とゆっくり速度の発音再生、わかりやすい英語の意味、書き順の練習、そしてバイリンガル例文（漢字＋ピンイン＋英語）まで。",
+        guide_s7_3: "<strong class=\"text-amber-700\">HSK 1–3 を眺める</strong>：学習モードのホーム画面で HSK カードをタップすると、約600語のコア単語をレベル別に一覧でき、タップすれば各単語の字カードが開きます。",
+        guide_s7_4: "<strong class=\"text-amber-700\">フラッシュカード保存と復習</strong>：結果画面の「+ Save Card」で保存。復習ではカードをめくって自己評価——「Again」ですぐ再登場、「Good」で次の復習までの間隔が長くなります。",
       },
       ko: {
         app_subtitle: "음성 중국어 사전",
@@ -4968,6 +5051,20 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">5단계:</strong> <strong>“연결 테스트”</strong>를 누르고, 연결이 된다고 나오면 <strong>“저장”</strong>을 누른 뒤 아래의 “AI 스마트 검색 켜기” 스위치가 <strong>켜짐</strong> 상태인지 확인하세요. 끝!",
         guide_s4_note: "참고: 키는 본인 휴대폰에만 저장되고 본인의 무료 사용량을 씁니다. 다른 곳으로 전송되지 않아요. <strong>설정하지 않아도 전혀 괜찮아요</strong>. 앱은 평소 방식대로 글자를 찾아요.",
         guide_footer: "이 사용법은 앱 위쪽의 “사용법” 버튼으로 언제든 다시 열 수 있어요.",
+        guide_s5_title: "5. 두 가지 모드: 숙제 모드 & 학습 모드",
+        guide_s5_1: "<strong class=\"text-amber-700\">앱을 처음 열면</strong> 사용 방법을 묻습니다: “幫小孩查功課”(아이 숙제용) 또는 “I'm learning Chinese”. 한 번만 고르면 다시 묻지 않습니다.",
+        guide_s5_2: "이후에는 화면 상단의 <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> 스위치로 언제든 전환할 수 있습니다. 모드마다 화면과 도구가 다르고, 전환에 별도 설정은 필요 없습니다.",
+        guide_s5_3: "<strong class=\"text-amber-700\">저장한 단어는 따로 보관됩니다</strong>: 숙제 모드의 “내 단어장”에 저장한 글자와 학습 모드의 플래시카드는 절대 섞이지 않으며, 각자 따로 복습합니다.",
+        guide_s6_title: "6. 병음·영어 검색 (주음부호만 있는 게 아니에요)",
+        guide_s6_1: "<strong class=\"text-amber-700\">발음 표시</strong>: 조회 페이지의 “언어 및 표시 (학부모 설정)” 카드에서 발음 표시를 <strong>주음부호, 병음, 또는 둘 다</strong>로 바꿀 수 있습니다. 글자 카드와 단어 목록도 선택에 따라 바뀝니다.",
+        guide_s6_2: "<strong class=\"text-amber-700\">병음으로 입력해 찾기</strong>: 검색창에 병음을 입력하세요. 예를 들어 laoshi를 입력하면 老師가 나옵니다. 성조는 입력하지 않아도 되고, 철자가 조금 달라도 가까운 후보를 제안합니다.",
+        guide_s6_3: "<strong class=\"text-amber-700\">영어로 입력해 찾기</strong>: 영어 단어(예: water)를 입력하고 맞는 한자를 고르세요. 같은 설정 카드에서 <strong>“영어 뜻 표시”</strong>를 켜면 모든 글자 카드에 영어 뜻이 한 줄 추가됩니다.",
+        guide_s6_4: "<strong class=\"text-amber-700\">음성도 언어를 바꿀 수 있어요</strong>: 같은 카드에서 “음성 인식 언어”를 변경하세요. 보통화(중국 대륙)를 고르면 간체자가 번체자로 변환된 뒤 검색하고, English를 고르면 영어 단어를 말하는 것만으로 뜻으로 검색할 수 있습니다.",
+        guide_s7_title: "7. 학습 모드 사용법 (중국어를 배우는 분께)",
+        guide_s7_1: "<strong class=\"text-amber-700\">검색창 하나로 세 가지 방법</strong>: 영어 단어, 병음, 한자 중 무엇이든 입력하세요. 예: “water”, “shui”, 水. 결과를 탭하면 글자 카드가 열립니다.",
+        guide_s7_2: "<strong class=\"text-amber-700\">결과 카드는 답만 알려주는 게 아니라 가르쳐 줍니다</strong>: 맨 위에 성조 표시가 있는 병음, 보통 속도와 느린 속도로 듣기, 쉬운 영어 뜻, 획순 쓰기 연습, 이중 언어 예문(한자 + 병음 + 영어)까지.",
+        guide_s7_3: "<strong class=\"text-amber-700\">HSK 1–3 둘러보기</strong>: 학습 모드 홈 화면에서 HSK 카드를 탭하면 약 600개의 핵심 단어를 급수별로 볼 수 있고, 단어를 탭하면 전체 카드가 열립니다.",
+        guide_s7_4: "<strong class=\"text-amber-700\">플래시카드 저장과 복습</strong>: 결과에서 “+ Save Card”를 탭해 저장하세요. 복습할 때는 카드를 뒤집고 스스로 평가합니다. “Again”은 금방 다시 나오고, “Good”은 다음 복습까지 간격이 늘어납니다.",
       },
       th: {
         app_subtitle: "พจนานุกรมภาษาจีนด้วยเสียง",
@@ -5064,6 +5161,20 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">ขั้นตอนที่ 5:</strong> แตะ <strong>“ทดสอบการเชื่อมต่อ”</strong> เมื่อแจ้งว่าเชื่อมต่อได้ ให้แตะ <strong>“บันทึก”</strong> และตรวจดูว่าสวิตช์ “เปิดใช้ค้นหาอัจฉริยะด้วย AI” ด้านล่าง <strong>เปิดอยู่</strong> เสร็จเรียบร้อย!",
         guide_s4_note: "หมายเหตุ: คีย์ของคุณจะอยู่แค่ในโทรศัพท์ของคุณและใช้โควตาฟรีของคุณเอง ไม่ถูกส่งไปที่อื่นเลย <strong>ไม่ตั้งค่าก็ไม่เป็นไรเลย</strong> แอปจะค้นหาตัวอักษรด้วยวิธีปกติต่อไป",
         guide_footer: "เปิดคู่มือนี้อีกครั้งได้ทุกเมื่อด้วยปุ่ม “วิธีใช้” ที่ด้านบนของแอป",
+        guide_s5_title: "5. สองโหมด: โหมดการบ้าน & โหมดผู้เรียน",
+        guide_s5_1: "<strong class=\"text-amber-700\">ครั้งแรกที่เปิดแอป</strong> แอปจะถามว่าคุณจะใช้แบบไหน: “幫小孩查功課” (ช่วยเด็กทำการบ้าน) หรือ “I'm learning Chinese” เลือกเพียงครั้งเดียว แอปจะไม่ถามอีก",
+        guide_s5_2: "หลังจากนั้นสลับได้ทุกเมื่อด้วยสวิตช์ <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> ที่ด้านบนของหน้าจอ แต่ละโหมดมีหน้าจอและเครื่องมือของตัวเอง สลับแล้วไม่ต้องตั้งค่าใหม่",
+        guide_s5_3: "<strong class=\"text-amber-700\">คำที่บันทึกไว้จะแยกกันเก็บ</strong>: ตัวอักษรที่บันทึกใน “สมุดคำของฉัน” ในโหมดการบ้าน กับแฟลชการ์ดในโหมดผู้เรียนจะไม่ปะปนกัน ต่างฝ่ายต่างทบทวนของตัวเอง",
+        guide_s6_title: "6. ค้นหาด้วยพินอินและภาษาอังกฤษ (ไม่ใช่แค่จู้อิน)",
+        guide_s6_1: "<strong class=\"text-amber-700\">การแสดงเสียงอ่าน</strong>: ในการ์ด “ภาษาและการแสดงผล (สำหรับผู้ปกครอง)” ที่หน้าค้นหา คุณสามารถเปลี่ยนการแสดงเสียงอ่านเป็น <strong>จู้อิน พินอิน หรือทั้งสองอย่าง</strong> — การ์ดตัวอักษรและรายการคำจะเปลี่ยนตามที่คุณเลือก",
+        guide_s6_2: "<strong class=\"text-amber-700\">พิมพ์พินอินเพื่อค้นหา</strong>: พิมพ์พินอินในช่องค้นหา เช่น laoshi จะเจอ 老師 ไม่ต้องพิมพ์วรรณยุกต์ และสะกดใกล้เคียงก็ไม่เป็นไร แอปจะแนะนำตัวที่ใกล้ที่สุด",
+        guide_s6_3: "<strong class=\"text-amber-700\">พิมพ์ภาษาอังกฤษเพื่อค้นหา</strong>: พิมพ์คำภาษาอังกฤษ (เช่น water) แล้วเลือกจากตัวอักษรจีนที่ตรงกัน เปิด <strong>“แสดงความหมายภาษาอังกฤษ”</strong> ในการ์ดตั้งค่าเดียวกัน เพื่อเพิ่มบรรทัดความหมายภาษาอังกฤษในทุกการ์ดตัวอักษร",
+        guide_s6_4: "<strong class=\"text-amber-700\">เสียงพูดก็เปลี่ยนภาษาได้</strong>: เปลี่ยน “ภาษาสำหรับการรู้จำเสียง” ในการ์ดเดียวกัน หากเลือกภาษาจีนกลาง (จีนแผ่นดินใหญ่) ตัวอักษรตัวย่อจะถูกแปลงเป็นตัวเต็มก่อนค้นหา หากเลือก English ก็เพียงพูดคำภาษาอังกฤษเพื่อค้นหาตามความหมาย",
+        guide_s7_title: "7. โหมดผู้เรียน: วิธีใช้งาน (สำหรับผู้เรียนภาษาจีน)",
+        guide_s7_1: "<strong class=\"text-amber-700\">ช่องค้นหาเดียว ค้นได้สามแบบ</strong>: พิมพ์คำภาษาอังกฤษ พินอิน หรือตัวอักษรจีน — เช่น “water” “shui” หรือ 水 — แล้วแตะผลลัพธ์เพื่อเปิดการ์ดตัวอักษร",
+        guide_s7_2: "<strong class=\"text-amber-700\">การ์ดผลลัพธ์มีไว้สอน ไม่ใช่แค่บอกคำตอบ</strong>: ด้านบนสุดคือพินอินพร้อมวรรณยุกต์ ฟังเสียงได้ทั้งความเร็วปกติและช้า ความหมายภาษาอังกฤษที่เข้าใจง่าย ฝึกเขียนตามลำดับขีด และประโยคตัวอย่างสองภาษา (ตัวอักษรจีน + พินอิน + ภาษาอังกฤษ)",
+        guide_s7_3: "<strong class=\"text-amber-700\">เรียกดู HSK 1–3</strong>: แตะการ์ด HSK บนหน้าหลักของโหมดผู้เรียนเพื่อดูคำหลักประมาณ 600 คำตามระดับ แล้วเปิดคำใดก็ได้เพื่อดูการ์ดเต็ม",
+        guide_s7_4: "<strong class=\"text-amber-700\">บันทึกแฟลชการ์ดและทบทวน</strong>: แตะ “+ Save Card” ที่ผลลัพธ์ใดก็ได้เพื่อเก็บไว้ ตอนทบทวน ให้พลิกการ์ดแล้วประเมินตัวเอง — “Again” จะนำกลับมาเร็ว ๆ นี้ ส่วน “Good” จะยืดระยะเวลาก่อนการทบทวนครั้งต่อไป",
       },
       id: {
         app_subtitle: "Kamus Mandarin dengan Suara",
@@ -5160,6 +5271,20 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">Langkah 5:</strong> Ketuk <strong>“Uji koneksi”</strong>; saat dinyatakan koneksi berhasil, ketuk <strong>“Simpan”</strong> dan pastikan sakelar “Aktifkan Pencarian Cerdas AI” di bawahnya <strong>aktif</strong>. Selesai!",
         guide_s4_note: "Catatan: kuncimu hanya tersimpan di ponselmu sendiri dan memakai kuota gratis milikmu sendiri — tidak pernah dikirim ke mana pun. <strong>Tidak memasangnya juga tidak apa-apa</strong>; aplikasi tetap mencari karakter dengan cara biasa.",
         guide_footer: "Kamu bisa membuka panduan ini lagi kapan saja dengan tombol “Panduan” di bagian atas aplikasi.",
+        guide_s5_title: "5. Dua mode: mode PR & mode pelajar",
+        guide_s5_1: "<strong class=\"text-amber-700\">Saat pertama kali membuka aplikasi</strong>, Anda akan ditanya cara menggunakannya: “幫小孩查功課” (membantu anak mengerjakan PR) atau “I'm learning Chinese”. Cukup pilih sekali — aplikasi tidak akan bertanya lagi.",
+        guide_s5_2: "Setelah itu Anda bisa beralih kapan saja dengan sakelar <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> di bagian atas layar. Setiap mode punya layar dan alatnya sendiri, dan beralih tidak perlu pengaturan ulang.",
+        guide_s5_3: "<strong class=\"text-amber-700\">Kata yang disimpan terpisah</strong>: aksara yang disimpan ke “Kata Saya” di mode PR dan flashcard yang disimpan di mode pelajar tidak pernah tercampur — masing-masing mengulas bagiannya sendiri.",
+        guide_s6_title: "6. Pencarian pinyin & bahasa Inggris (bukan hanya zhuyin)",
+        guide_s6_1: "<strong class=\"text-amber-700\">Tampilan pelafalan</strong>: di kartu “Bahasa & Tampilan (untuk orang tua)” pada halaman pencarian, Anda dapat mengganti tampilan pelafalan menjadi <strong>zhuyin, pinyin, atau keduanya</strong> — kartu aksara dan daftar kata akan mengikuti pilihan Anda.",
+        guide_s6_2: "<strong class=\"text-amber-700\">Ketik pinyin untuk mencari</strong>: ketik pinyin di kotak pencarian, misalnya laoshi akan menemukan 老師. Nada tidak wajib diketik, dan ejaan yang sedikit meleset tidak masalah — aplikasi akan menyarankan yang paling dekat.",
+        guide_s6_3: "<strong class=\"text-amber-700\">Ketik bahasa Inggris untuk mencari</strong>: ketik kata bahasa Inggris (misalnya water) lalu pilih dari aksara Tionghoa yang cocok. Aktifkan <strong>“Tampilkan arti bahasa Inggris”</strong> di kartu pengaturan yang sama untuk menambahkan satu baris arti bahasa Inggris di setiap kartu aksara.",
+        guide_s6_4: "<strong class=\"text-amber-700\">Suara juga bisa ganti bahasa</strong>: ubah “Bahasa pengenalan suara” di kartu yang sama. Pilih Mandarin (Tiongkok Daratan) dan aksara sederhana akan dikonversi ke tradisional sebelum pencarian; pilih English dan cukup ucapkan kata bahasa Inggris untuk mencari berdasarkan arti.",
+        guide_s7_title: "7. Mode pelajar: cara pakainya (untuk pelajar bahasa Mandarin)",
+        guide_s7_1: "<strong class=\"text-amber-700\">Satu kotak pencarian, tiga cara masuk</strong>: ketik kata bahasa Inggris, pinyin, atau aksara Tionghoa — misalnya “water”, “shui”, atau 水 — lalu ketuk hasil untuk membuka kartunya.",
+        guide_s7_2: "<strong class=\"text-amber-700\">Kartu hasil mengajar, bukan sekadar memberi jawaban</strong>: pinyin dengan tanda nada di paling atas, dengarkan dengan kecepatan normal atau lambat, arti bahasa Inggris yang sederhana, latihan menulis urutan goresan, dan kalimat contoh dwibahasa (aksara + pinyin + bahasa Inggris).",
+        guide_s7_3: "<strong class=\"text-amber-700\">Jelajahi HSK 1–3</strong>: ketuk kartu HSK di layar utama mode pelajar untuk melihat sekitar 600 kata inti berdasarkan level, lalu buka kata mana pun untuk kartu lengkapnya.",
+        guide_s7_4: "<strong class=\"text-amber-700\">Simpan flashcard dan ulas</strong>: ketuk “+ Save Card” pada hasil mana pun untuk menyimpannya. Saat mengulas, balik kartu dan nilai diri sendiri — “Again” membuatnya segera kembali, “Good” memperpanjang jarak ulasan berikutnya.",
       },
     };
     function t(key) {
