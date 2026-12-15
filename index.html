@@ -75,8 +75,8 @@
           字
         </div>
         <div>
-          <h1 class="text-base font-bold text-stone-800 leading-tight">小聲查字</h1>
-          <p class="text-[11px] text-stone-500">語音國語字典</p>
+          <h1 class="text-lg font-bold text-stone-800 leading-tight">小聲查字</h1>
+          <p class="text-xs text-stone-500">語音國語字典</p>
         </div>
       </div>
 
@@ -110,21 +110,21 @@
               id="search-input"
               type="text"
               placeholder="輸入國字、注音，或說「請問鬱怎麼寫？」"
-              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white text-sm"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white text-base"
             />
             <button id="btn-search-submit" aria-label="查詢" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-stone-500 hover:text-amber-600 hover:bg-amber-50 transition">
               <i data-lucide="search" class="w-4 h-4"></i>
             </button>
           </div>
 
-          <button id="btn-voice-search" class="shrink-0 h-10 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium text-sm flex items-center gap-1.5 shadow-sm transition">
+          <button id="btn-voice-search" class="shrink-0 h-11 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium text-base flex items-center gap-1.5 shadow-sm transition">
             <i data-lucide="mic" class="w-4 h-4"></i>
             <span id="voice-btn-text">按住說話</span>
           </button>
         </div>
 
         <!-- 語音即時辨識狀態提示 -->
-        <div id="voice-status-bar" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800 flex items-center justify-between">
+        <div id="voice-status-bar" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
             <span id="voice-status-text">正在聆聽中… 請說出想查的國字或詞語</span>
@@ -136,37 +136,37 @@
         <div id="didyoumean" class="hidden rounded-xl bg-amber-50 border-2 border-amber-300 px-3 py-3">
           <div class="flex items-start gap-2">
             <button id="btn-didyoumean" class="flex-1 text-left active:scale-[0.98] transition">
-              <span class="block text-xs font-semibold text-amber-700">你是不是要查</span>
+              <span class="block text-sm font-semibold text-amber-700">你是不是要查</span>
               <span id="didyoumean-word" class="text-2xl font-bold text-amber-800 leading-tight"></span>
-              <span class="block text-[11px] font-medium text-amber-600 mt-0.5">點一下就查這個詞</span>
+              <span class="block text-xs font-medium text-amber-600 mt-0.5">點一下就查這個詞</span>
             </button>
-            <button id="btn-didyoumean-close" class="text-xs font-semibold text-amber-700 underline shrink-0 pt-1">先不要</button>
+            <button id="btn-didyoumean-close" class="text-sm font-semibold text-amber-700 underline shrink-0 pt-1">先不要</button>
           </div>
         </div>
 
         <!-- 同音字／多候選選字區：有多個可能時讓小朋友自己點 -->
         <div id="char-picker" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm font-bold text-amber-800">你要查哪一個？點一點</span>
-            <button id="btn-picker-close" class="text-xs font-semibold text-amber-700 underline">先不要</button>
+            <span class="text-base font-bold text-amber-800">你要查哪一個？點一點</span>
+            <button id="btn-picker-close" class="text-sm font-semibold text-amber-700 underline">先不要</button>
           </div>
           <div id="char-picker-buttons" class="grid grid-cols-3 gap-2"></div>
         </div>
 
         <!-- AI 聰明查字思考中提示 -->
-        <div id="ai-status" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800 flex items-center gap-2">
+        <div id="ai-status" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800 flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
           <span>AI 幫忙想一想…</span>
         </div>
 
         <!-- 快捷易錯字 / 熱門查詢 -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-          <span class="text-[11px] font-medium text-stone-400 shrink-0 mr-1">熱門難字：</span>
+          <span class="text-xs font-medium text-stone-400 shrink-0 mr-1">熱門難字：</span>
           <div id="quick-chars" class="flex items-center gap-1.5"></div>
         </div>
 
         <!-- 免費試查額度列 -->
-        <div id="trial-status-bar" style="display:none" class="flex items-center justify-between pt-2 border-t border-stone-100 text-[11px]">
+        <div id="trial-status-bar" style="display:none" class="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
           <span id="trial-status-text" class="text-stone-500">免費試查額度：已查 1 / 10 個不同國字</span>
           <button id="btn-trial-upgrade" class="text-amber-700 font-semibold hover:underline">NT$30 永久解鎖 6,027 字</button>
         </div>
@@ -187,17 +187,17 @@
             <!-- 注音與拼音 -->
             <div class="flex flex-col justify-center gap-2">
               <div class="flex items-center gap-2">
-                <div id="display-zhuyin" class="zhuyin-vertical text-xl font-bold text-amber-700 bg-amber-50 px-2 py-1.5 rounded-xl border border-amber-100">
+                <div id="display-zhuyin" class="zhuyin-vertical text-2xl font-bold text-amber-700 bg-amber-50 px-2 py-1.5 rounded-xl border border-amber-100">
                   ㄍㄨㄟ
                 </div>
                 <div class="space-y-1">
                   <div class="flex items-center gap-1.5">
-                    <span id="display-pinyin" class="text-sm font-semibold text-stone-600">guī</span>
+                    <span id="display-pinyin" class="text-base font-semibold text-stone-600">guī</span>
                     <button id="btn-speak-char" class="p-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-700 transition" title="唸給我聽">
                       <i data-lucide="volume-2" class="w-4 h-4"></i>
                     </button>
                   </div>
-                  <div class="flex flex-wrap gap-1.5 text-xs text-stone-500">
+                  <div class="flex flex-wrap gap-1.5 text-sm text-stone-500">
                     <span id="display-radical" class="px-2 py-0.5 rounded-md bg-stone-100">龜部</span>
                     <span id="display-strokes" class="px-2 py-0.5 rounded-md bg-stone-100">16 畫</span>
                     <span id="display-grade" class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-medium">國小常見</span>
@@ -207,7 +207,7 @@
 
               <!-- 破音字切換列 -->
               <div id="polyphone-bar" class="hidden flex-wrap items-center gap-1.5">
-                <span class="text-[11px] text-stone-400">破音字：</span>
+                <span class="text-xs text-stone-400">破音字：</span>
                 <div id="polyphone-buttons" class="flex flex-wrap gap-1"></div>
               </div>
             </div>
@@ -215,11 +215,11 @@
 
           <!-- 右側操作按鈕 -->
           <div class="sm:ml-auto flex sm:flex-col gap-2">
-            <button id="btn-bookmark" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-xs font-semibold text-stone-700 flex items-center justify-center gap-1.5 transition">
+            <button id="btn-bookmark" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-sm font-semibold text-stone-700 flex items-center justify-center gap-1.5 transition">
               <i data-lucide="bookmark" class="w-4 h-4 text-amber-500"></i>
               <span id="bookmark-text">加入生字本</span>
             </button>
-            <button id="btn-go-write" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <button id="btn-go-write" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition">
               <i data-lucide="pen-tool" class="w-4 h-4"></i>
               <span>跟著寫一遍</span>
             </button>
@@ -228,92 +228,92 @@
         </div>
 
         <!-- 小老師白話解釋 -->
-        <div class="rounded-xl bg-amber-50/70 border border-amber-200/70 p-3.5 space-y-1.5">
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200/70 p-4 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-              <i data-lucide="graduation-cap" class="w-4 h-4 text-amber-600"></i>
+            <span class="text-base font-bold text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="graduation-cap" class="w-5 h-5 text-amber-600"></i>
               小老師白話講解
             </span>
-            <button id="btn-speak-explain" class="text-xs text-amber-800 hover:underline font-medium flex items-center gap-1">
+            <button id="btn-speak-explain" class="text-sm text-amber-800 hover:underline font-medium flex items-center gap-1">
               <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
               <span>唸給孩子聽</span>
             </button>
           </div>
-          <p id="display-meaning" class="text-sm text-stone-700 leading-relaxed"></p>
+          <p id="display-meaning" class="text-lg text-stone-700 leading-relaxed"></p>
         </div>
 
         <!-- 造詞與例句 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-3.5 space-y-2">
-            <h3 class="text-xs font-bold text-stone-600 flex items-center gap-1.5">
-              <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-600"></i>
+          <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-4 space-y-2.5">
+            <h3 class="text-base font-bold text-stone-600 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-5 h-5 text-amber-600"></i>
               常用造詞（點擊可朗讀）
             </h3>
             <div id="display-words" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-3.5 space-y-2">
-            <h3 class="text-xs font-bold text-stone-600 flex items-center gap-1.5">
-              <i data-lucide="message-square-quote" class="w-3.5 h-3.5 text-amber-600"></i>
+          <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-4 space-y-2.5">
+            <h3 class="text-base font-bold text-stone-600 flex items-center gap-1.5">
+              <i data-lucide="message-square-quote" class="w-5 h-5 text-amber-600"></i>
               換你造句（自己練習）
             </h3>
-            <p id="display-example" class="text-sm text-stone-700 leading-relaxed"></p>
+            <p id="display-example" class="text-lg text-stone-700 leading-relaxed"></p>
           </div>
         </div>
 
 
         <!-- 成語 -->
-        <div id="idiom-box" class="hidden rounded-xl bg-amber-50/70 border border-amber-200/70 p-3.5 space-y-2">
-          <h3 class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-            <i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-600"></i>
+        <div id="idiom-box" class="hidden rounded-xl bg-amber-50/70 border border-amber-200/70 p-4 space-y-2.5">
+          <h3 class="text-base font-bold text-amber-900 flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-5 h-5 text-amber-600"></i>
             成語（點擊可朗讀）
           </h3>
-          <div id="display-idioms" class="space-y-1.5"></div>
+          <div id="display-idioms" class="space-y-2"></div>
         </div>
 
         <!-- 造句 -->
-        <div id="sentence-box" class="hidden rounded-xl bg-stone-50 border border-stone-200/70 p-3.5 space-y-2">
-          <h3 class="text-xs font-bold text-stone-600 flex items-center gap-1.5">
-            <i data-lucide="pen-line" class="w-3.5 h-3.5 text-amber-600"></i>
+        <div id="sentence-box" class="hidden rounded-xl bg-stone-50 border border-stone-200/70 p-4 space-y-2.5">
+          <h3 class="text-base font-bold text-stone-600 flex items-center gap-1.5">
+            <i data-lucide="pen-line" class="w-5 h-5 text-amber-600"></i>
             例句參考（教育部例句）
           </h3>
-          <div id="display-sentences" class="space-y-1.5"></div>
+          <div id="display-sentences" class="space-y-2"></div>
         </div>
         <!-- 易混淆字比較 -->
-        <div id="confusing-box" class="rounded-xl bg-rose-50/60 border border-rose-200/70 p-3.5 space-y-1.5">
-          <h3 class="text-xs font-bold text-rose-900 flex items-center gap-1.5">
-            <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-600"></i>
+        <div id="confusing-box" class="rounded-xl bg-rose-50/60 border border-rose-200/70 p-4 space-y-2">
+          <h3 class="text-base font-bold text-rose-900 flex items-center gap-1.5">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>
             寫作業常搞混！注意區分
           </h3>
-          <p id="display-confusing" class="text-xs sm:text-sm text-stone-700 leading-relaxed"></p>
+          <p id="display-confusing" class="text-base sm:text-lg text-stone-700 leading-relaxed"></p>
         </div>
       </div>
 
       <!-- 家長設定：AI 聰明查字（自帶 Gemini 金鑰，選用） -->
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 overflow-hidden">
         <button id="btn-ai-settings-toggle" class="w-full flex items-center justify-between px-4 py-3 text-left">
-          <span class="flex items-center gap-2 text-sm font-bold text-stone-700">
+          <span class="flex items-center gap-2 text-base font-bold text-stone-700">
             <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
             AI 聰明查字（家長設定・選用）
           </span>
           <span class="flex items-center gap-2 shrink-0">
-            <span id="ai-status-text" class="text-[11px] font-semibold text-stone-400">未設定</span>
+            <span id="ai-status-text" class="text-xs font-semibold text-stone-400">未設定</span>
             <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400"></i>
           </span>
         </button>
         <div id="ai-settings-panel" class="hidden px-4 pb-4 pt-3 space-y-3 border-t border-stone-100">
-          <p class="text-xs text-stone-600 leading-relaxed">
+          <p class="text-sm text-stone-600 leading-relaxed">
             小朋友用講的查字時，語音常把同音字聽錯（例如「斗篷」聽成「抖蓬」）。開啟這個功能後，App 會請 AI 依照整句話的意思幫忙選字，比較不會查錯字。作法是貼上你自己申請的<strong>免費 Gemini API 金鑰</strong>：金鑰只存在這支手機裡，查詢會用你自己的免費額度送到 Google；沒有設定金鑰，App 也照常使用原本的查字方式，不受影響。
           </p>
-          <div id="ai-builtin-note" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800 leading-relaxed">
+          <div id="ai-builtin-note" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800 leading-relaxed">
             這支裝置有內建 AI 可以使用，不用申請金鑰，打開下面的開關就能啟用。
           </div>
-          <ol class="text-xs text-stone-600 space-y-1">
+          <ol class="text-sm text-stone-600 space-y-1.5">
             <li>① 按下面「到 Google 申請免費金鑰」，在 Google 頁面建立金鑰並複製起來</li>
             <li>② 回到這裡</li>
             <li>③ 按「一鍵貼上並啟用」就完成了</li>
           </ol>
-          <button id="btn-ai-open-guide" class="w-full py-2 rounded-xl border border-amber-300 text-amber-800 hover:bg-amber-50 text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <button id="btn-ai-open-guide" class="w-full py-2.5 rounded-xl border border-amber-300 text-amber-800 hover:bg-amber-50 text-sm font-bold transition flex items-center justify-center gap-1.5">
             <i data-lucide="book-open" class="w-4 h-4"></i>
             看圖文教學（一步一步帶你做）
           </button>
@@ -326,7 +326,7 @@
             一鍵貼上並啟用
           </button>
           <div class="space-y-1.5 pt-1">
-            <label for="ai-key-input" class="text-xs font-medium text-stone-400">手動貼上（備用方式）：你的 Gemini API 金鑰</label>
+            <label for="ai-key-input" class="text-sm font-medium text-stone-400">手動貼上（備用方式）：你的 Gemini API 金鑰</label>
             <input
               id="ai-key-input"
               type="password"
@@ -334,7 +334,7 @@
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white text-sm"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white text-base"
             />
           </div>
           <div class="flex gap-2">
@@ -344,10 +344,10 @@
           </div>
           <p id="ai-test-result" class="hidden text-xs font-semibold"></p>
           <label class="flex items-center justify-between rounded-xl bg-stone-50 border border-stone-200 px-3.5 py-3 cursor-pointer">
-            <span class="text-sm font-bold text-stone-700">啟用 AI 聰明查字</span>
+            <span class="text-base font-bold text-stone-700">啟用 AI 聰明查字</span>
             <input id="ai-enabled-toggle" type="checkbox" class="w-5 h-5 accent-amber-600" />
           </label>
-          <p class="text-[11px] text-stone-400 leading-relaxed">提醒：金鑰只會用來連線 Google 的 Gemini 服務（generativelanguage.googleapis.com），不會傳到我們或任何其他地方；查詢的句子會送到 Google 用你的額度處理。</p>
+          <p class="text-xs text-stone-400 leading-relaxed">提醒：金鑰只會用來連線 Google 的 Gemini 服務（generativelanguage.googleapis.com），不會傳到我們或任何其他地方；查詢的句子會送到 Google 用你的額度處理。</p>
         </div>
       </div>
     </section>
@@ -356,10 +356,10 @@
     <section id="view-practice" class="hidden space-y-4">
       <!-- 切換練習模式 -->
       <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-stone-200 flex gap-1">
-        <button id="tab-write-mode" class="flex-1 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white transition">
+        <button id="tab-write-mode" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-amber-600 text-white transition">
           田字格描紅練習
         </button>
-        <button id="tab-quiz-mode" class="flex-1 py-2 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100 transition">
+        <button id="tab-quiz-mode" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-stone-600 hover:bg-stone-100 transition">
           聽音辨字挑戰
         </button>
       </div>
@@ -368,10 +368,10 @@
       <div id="panel-write" class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 flex flex-col items-center space-y-4">
         <div class="w-full flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-bold text-stone-800">練習寫字：<span id="write-char-label" class="text-amber-700">龜</span> <span id="write-mode-badge" class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold align-middle">筆順練習</span></h2>
-            <p id="write-tip" class="text-xs text-stone-500 mt-0.5">筆順小提醒：先寫上方撇刀，再寫中間身體與尾巴。</p>
+            <h2 class="text-base font-bold text-stone-800">練習寫字：<span id="write-char-label" class="text-amber-700">龜</span> <span id="write-mode-badge" class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold align-middle">筆順練習</span></h2>
+            <p id="write-tip" class="text-sm text-stone-500 mt-0.5">筆順小提醒：先寫上方撇刀，再寫中間身體與尾巴。</p>
           </div>
-          <button id="btn-toggle-ghost" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-700">
+          <button id="btn-toggle-ghost" class="px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-sm font-medium text-stone-700">
             隱藏底字
           </button>
         </div>
@@ -388,16 +388,16 @@
           <div class="cq relative w-64 h-64 sm:w-72 sm:h-72 tian-grid rounded-2xl border-2 border-red-300 overflow-hidden touch-none select-none shadow-inner bg-white">
             <div id="hw-target" class="absolute inset-0 flex items-center justify-center"></div>
           </div>
-          <p id="hw-status" class="text-xs font-semibold text-amber-700 h-4">跟著底字，一筆一筆慢慢寫。</p>
-          <button id="btn-hw-animate" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700">看筆順示範</button>
+          <p id="hw-status" class="text-sm font-semibold text-amber-700 min-h-[1.25rem]">跟著底字，一筆一筆慢慢寫。</p>
+          <button id="btn-hw-animate" class="px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-sm font-semibold text-stone-700">看筆順示範</button>
         </div>
 
         <div class="flex items-center gap-2.5 w-full max-w-xs">
-          <button id="btn-clear-canvas" class="flex-1 py-2.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-semibold text-stone-700 flex items-center justify-center gap-1.5">
+          <button id="btn-clear-canvas" class="flex-1 py-3 rounded-xl border border-stone-200 hover:bg-stone-50 text-sm font-semibold text-stone-700 flex items-center justify-center gap-1.5">
             <i data-lucide="eraser" class="w-4 h-4"></i>
             <span>重寫</span>
           </button>
-          <button id="btn-finish-write" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+          <button id="btn-finish-write" class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold flex items-center justify-center gap-1.5">
             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
             <span>寫好了！</span>
           </button>
@@ -408,39 +408,39 @@
       <div id="panel-quiz" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-bold text-stone-800">國字小測驗</h2>
-            <p class="text-xs text-stone-500">造句、注音、成語混合出題，答錯的字會收進錯題本複習</p>
+            <h2 class="text-base font-bold text-stone-800">國字小測驗</h2>
+            <p class="text-sm text-stone-500">造句、注音、成語混合出題，答錯的字會收進錯題本複習</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-sm font-bold">
             本回合得分：<span id="quiz-score">0</span>
           </span>
         </div>
 
         <div class="flex items-center justify-between gap-2">
-          <p id="quiz-summary-line" class="text-[11px] text-stone-500">還沒有測驗紀錄，來挑戰第一回合吧！</p>
-          <button id="btn-wrong-review" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">錯題重練（0 題）</button>
+          <p id="quiz-summary-line" class="text-xs text-stone-500">還沒有測驗紀錄，來挑戰第一回合吧！</p>
+          <button id="btn-wrong-review" class="hidden shrink-0 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold">錯題重練（0 題）</button>
         </div>
 
         <div class="rounded-xl bg-stone-50 border border-stone-200 p-4 space-y-2">
           <div class="flex items-center justify-between">
-            <span id="quiz-type-label" class="text-[11px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">題目</span>
-            <button id="btn-speak-quiz" class="text-xs text-stone-600 hover:text-amber-700 flex items-center gap-1 font-medium">
+            <span id="quiz-type-label" class="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">題目</span>
+            <button id="btn-speak-quiz" class="text-sm text-stone-600 hover:text-amber-700 flex items-center gap-1 font-medium">
               <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               <span>唸題目</span>
             </button>
           </div>
-          <p id="quiz-question" class="text-base font-bold text-stone-800 leading-relaxed"></p>
+          <p id="quiz-question" class="text-xl font-bold text-stone-800 leading-relaxed"></p>
         </div>
 
         <div id="quiz-options" class="grid grid-cols-2 gap-2.5"></div>
 
-        <button id="btn-skip-quiz" class="w-full py-2 rounded-xl border border-dashed border-stone-300 hover:bg-stone-50 text-stone-500 text-xs font-semibold">
+        <button id="btn-skip-quiz" class="w-full py-2.5 rounded-xl border border-dashed border-stone-300 hover:bg-stone-50 text-stone-500 text-sm font-semibold">
           這題怪怪的，跳過不扣分
         </button>
 
-        <div id="quiz-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+        <div id="quiz-feedback" class="hidden rounded-xl p-3.5 text-base leading-relaxed"></div>
 
-        <button id="btn-next-quiz" class="hidden w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold">
+        <button id="btn-next-quiz" class="hidden w-full py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold">
           下一題
         </button>
       </div>
@@ -451,12 +451,12 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
-            <h2 class="text-sm font-bold text-stone-800">我的生字本</h2>
-            <span id="notebook-count" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">已收錄 0 字</span>
+            <h2 class="text-base font-bold text-stone-800">我的生字本</h2>
+            <span id="notebook-count" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">已收錄 0 字</span>
           </div>
-          <p class="text-xs text-stone-500 mt-0.5">買斷版無字數上限，可一鍵開啟考前語音聽寫</p>
+          <p class="text-sm text-stone-500 mt-0.5">買斷版無字數上限，可一鍵開啟考前語音聽寫</p>
         </div>
-        <button id="btn-dictation" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0">
+        <button id="btn-dictation" class="px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold flex items-center justify-center gap-1.5 transition shrink-0">
           <i data-lucide="headphones" class="w-4 h-4"></i>
           <span id="dictation-btn-text">開始考前聽寫</span>
         </button>
@@ -464,10 +464,10 @@
 
       <div id="dictation-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-center justify-between gap-3">
         <div>
-          <div class="text-xs font-bold text-amber-900">考前聽寫進行中</div>
-          <div id="dictation-status" class="text-xs text-amber-800 mt-0.5">準備開始朗讀…</div>
+          <div class="text-sm font-bold text-amber-900">考前聽寫進行中</div>
+          <div id="dictation-status" class="text-sm text-amber-800 mt-0.5">準備開始朗讀…</div>
         </div>
-        <button id="btn-stop-dictation" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100">
+        <button id="btn-stop-dictation" class="px-3 py-2 rounded-lg bg-white border border-amber-300 text-amber-900 text-sm font-semibold hover:bg-amber-100">
           停止聽寫
         </button>
       </div>
@@ -476,7 +476,7 @@
     </section>
 
     <!-- 辭典授權標示 -->
-    <p class="mt-6 text-center text-[11px] leading-relaxed text-stone-400">
+    <p class="mt-6 text-center text-xs leading-relaxed text-stone-400">
       本程式字詞資料取自中華民國教育部《國語辭典簡編本》<br>
       （<a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener" class="underline">dict.concised.moe.edu.tw</a>），依創用 CC「姓名標示-禁止改作 3.0 臺灣」授權條款使用。<br>
       筆順資料：AnimCJK（Arphic Public License）／筆順引擎：Hanzi Writer（MIT License）<br>
@@ -489,15 +489,15 @@
     <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
       <button data-nav="lookup" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-600 font-semibold">
         <i data-lucide="mic" class="w-5 h-5"></i>
-        <span class="text-[11px]">語音查字</span>
+        <span class="text-xs">語音查字</span>
       </button>
       <button data-nav="practice" class="nav-btn flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-stone-800">
         <i data-lucide="pen-tool" class="w-5 h-5"></i>
-        <span class="text-[11px]">寫字與測驗</span>
+        <span class="text-xs">寫字與測驗</span>
       </button>
       <button data-nav="notebook" class="nav-btn flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-stone-800">
         <i data-lucide="book-marked" class="w-5 h-5"></i>
-        <span class="text-[11px]">生字本</span>
+        <span class="text-xs">生字本</span>
       </button>
     </div>
   </nav>
@@ -520,11 +520,11 @@
 
       <!-- 1. 語音查字 -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
-        <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+        <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
           <i data-lucide="mic" class="w-5 h-5 text-amber-600"></i>
           一、語音查字（最常用的功能）
         </h3>
-        <ol class="text-sm text-stone-700 leading-relaxed space-y-2 list-none">
+        <ol class="text-base text-stone-700 leading-relaxed space-y-2 list-none">
           <li><strong class="text-amber-700">按住「按住說話」按鈕</strong>，說出想查的字，例如：「斗篷的斗怎麼寫？」或「飽餐一頓的飽」，放開按鈕就會查。</li>
           <li>也可以直接在上方輸入框<strong>打字查詢</strong>（打國字或注音都可以），或點字卡上的字來看說明。</li>
           <li>如果語音把同音字聽錯，畫面會跳出<strong>「你要查哪一個？」</strong>的候選字，點正確的那一個就好，不會直接給錯字。</li>
@@ -533,11 +533,11 @@
 
       <!-- 2. 查字結果 -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
-        <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+        <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
           <i data-lucide="layout-grid" class="w-5 h-5 text-amber-600"></i>
           二、查字結果怎麼看
         </h3>
-        <ul class="text-sm text-stone-700 leading-relaxed space-y-2.5">
+        <ul class="text-base text-stone-700 leading-relaxed space-y-2.5">
           <li><strong class="text-amber-700">田字格大字</strong>：查到的字會放在大大的田字格裡，看清楚每一筆寫在哪個位置；按結果下方的按鈕，可以到「寫字與測驗」頁<strong>描紅練寫</strong>，還有聽音辨字小測驗。</li>
           <li><strong class="text-amber-700">造詞</strong>：這個字可以組成的詞語，幫小朋友把字和詞連起來記。</li>
           <li><strong class="text-amber-700">成語</strong>：含有這個字的成語，點了還可以聽朗讀（不是每個字都有成語）。</li>
@@ -547,11 +547,11 @@
 
       <!-- 3. 生字本 -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
-        <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+        <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
           <i data-lucide="book-marked" class="w-5 h-5 text-amber-600"></i>
           三、生字本（把不會的字存起來複習）
         </h3>
-        <ol class="text-sm text-stone-700 leading-relaxed space-y-2 list-none">
+        <ol class="text-base text-stone-700 leading-relaxed space-y-2 list-none">
           <li>查到想複習的字，在結果頁按<strong class="text-amber-700">「加入生字本」</strong>。</li>
           <li>到畫面下方<strong>「生字本」</strong>頁，就能看到存起來的字，隨時點開複習。</li>
           <li>考試前可以用<strong>「考前聽寫」</strong>：App 會一個一個唸出生字本的字，讓小朋友寫下來練習。</li>
@@ -560,15 +560,15 @@
 
       <!-- 4. AI 聰明查字（進階） -->
       <section id="guide-ai-key" class="bg-white rounded-2xl p-5 shadow-sm border border-amber-300 space-y-3 scroll-mt-20">
-        <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+        <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
           <i data-lucide="sparkles" class="w-5 h-5 text-amber-600"></i>
           四、AI 聰明查字（進階・選用，家長設定）
         </h3>
-        <p class="text-sm text-stone-700 leading-relaxed">
+        <p class="text-base text-stone-700 leading-relaxed">
           小朋友用講的查字時，語音常把同音字聽錯。設定好這個功能後，App 會請 AI 依照整句話的意思幫忙選字，比較不會查錯字。需要貼上你自己申請的<strong>免費 Gemini API 金鑰</strong>，照下面五步做：
         </p>
 
-        <div class="space-y-4 text-sm text-stone-700 leading-relaxed">
+        <div class="space-y-4 text-base text-stone-700 leading-relaxed">
           <div>
             <p><strong class="text-amber-700">步驟一：</strong>在查字頁下方的「AI 聰明查字（家長設定・選用）」卡片裡，按<strong>「到 Google 申請免費金鑰」</strong>，會打開 Google 的頁面。</p>
           </div>
@@ -588,12 +588,12 @@
           </div>
         </div>
 
-        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-3 text-xs text-amber-900 leading-relaxed">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-3 text-sm text-amber-900 leading-relaxed">
           提醒：金鑰只存在你自己的手機裡，查詢用的是你自己的免費額度，不會傳到其他地方。<strong>不設定也完全沒關係</strong>，App 照常用原本的方式查字，不受影響。
         </div>
       </section>
 
-      <p class="text-center text-xs text-stone-400 pt-2">以後想再看這份教學，隨時按 App 上方的「教學」按鈕就可以打開。</p>
+      <p class="text-center text-sm text-stone-400 pt-2">以後想再看這份教學，隨時按 App 上方的「教學」按鈕就可以打開。</p>
     </div>
   </div>
 
@@ -602,7 +602,7 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-stone-200">
       <div class="flex items-start justify-between">
         <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold mb-1">Google Play 免費下載＋單次內購</span>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-1">Google Play 免費下載＋單次內購</span>
           <h3 class="text-lg font-bold text-stone-900">單次 NT$ 30 永久解鎖完整版</h3>
         </div>
         <button id="btn-close-pro" class="p-1.5 rounded-full hover:bg-stone-100 text-stone-500">
@@ -610,11 +610,11 @@
         </button>
       </div>
 
-      <div id="modal-trial-notice" class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
+      <div id="modal-trial-notice" class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-sm text-amber-900">
         目前已免費試查 <strong id="modal-used-count">1</strong> / 10 個不同國字（重複查已看過的字不扣額度）。
       </div>
 
-      <div class="space-y-2.5 text-xs text-stone-700">
+      <div class="space-y-2.5 text-sm text-stone-700">
         <div class="flex items-start gap-2">
           <i data-lucide="check" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
           <span><strong>永久買斷、絕不重複扣款</strong>：只要付一次 NT$ 30，終身使用無廣告</span>
@@ -630,10 +630,10 @@
       </div>
 
       <div class="space-y-2 pt-1">
-        <button id="btn-demo-subscribe" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition shadow-sm">
+        <button id="btn-demo-subscribe" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-base font-bold transition shadow-sm">
           立即 NT$ 30 永久解鎖（預覽模擬）
         </button>
-        <button id="btn-reset-trial" style="display:none" class="w-full py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-500 text-xs font-medium transition">
+        <button id="btn-reset-trial" style="display:none" class="w-full py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-500 text-sm font-medium transition">
           重置 10 字試查額度（測試購買流程用）
         </button>
       </div>
@@ -641,7 +641,7 @@
   </div>
 
   <!-- 提示 Toast -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-medium shadow-lg"></div>
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-stone-900 text-white text-sm font-medium shadow-lg"></div>
 
   <script>
     // 內建台灣國小常見難字、破音字與易錯字資料庫
@@ -2841,7 +2841,7 @@ const AskziStrokeLoader = (() => {
       container.innerHTML = "";
       Object.keys(CHAR_DB).forEach((ch) => {
         const btn = document.createElement("button");
-        btn.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition shrink-0 ${
+        btn.className = `px-3 py-1.5 rounded-lg text-sm font-bold transition shrink-0 ${
           ch === currentCharKey
             ? "bg-amber-600 text-white"
             : "bg-stone-100 hover:bg-stone-200 text-stone-700"
@@ -2926,7 +2926,7 @@ const AskziStrokeLoader = (() => {
         polyBtns.innerHTML = "";
         entry.readings.forEach((r, idx) => {
           const b = document.createElement("button");
-          b.className = `px-2 py-0.5 rounded-md text-xs font-semibold transition ${
+          b.className = `px-2.5 py-1 rounded-md text-sm font-semibold transition ${
             idx === currentReadingIdx
               ? "bg-amber-600 text-white"
               : "bg-stone-100 hover:bg-stone-200 text-stone-700"
@@ -2945,7 +2945,7 @@ const AskziStrokeLoader = (() => {
       wordsBox.innerHTML = "";
       reading.words.forEach((w) => {
         const chip = document.createElement("button");
-        chip.className = "px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-xs font-semibold text-stone-700 flex items-center gap-1 transition";
+        chip.className = "px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-base font-semibold text-stone-700 flex items-center gap-1 transition";
         chip.innerHTML = `<span>${w}</span>`;
         chip.addEventListener("click", () => speakText(w));
         wordsBox.appendChild(chip);
@@ -2971,10 +2971,10 @@ const AskziStrokeLoader = (() => {
         for (const w of extraWords) {
           if (totalWords >= 10) break;
           const chip = document.createElement("button");
-          chip.className = "px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-xs font-semibold text-stone-700 flex items-center gap-1 transition";
+          chip.className = "px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-base font-semibold text-stone-700 flex items-center gap-1 transition";
           const zy = wordZhuyinOf(w);
           chip.innerHTML = zy
-            ? `<span>${w}</span><span class="text-[10px] text-amber-600 font-medium">${zy}</span>`
+            ? `<span>${w}</span><span class="text-xs text-amber-600 font-medium">${zy}</span>`
             : `<span>${w}</span>`;
           chip.addEventListener("click", () => speakText(w));
           wordsBox.appendChild(chip);
@@ -2992,8 +2992,8 @@ const AskziStrokeLoader = (() => {
         idiomIdx.forEach((i) => {
           const pair = IDIOM_LIST[i].split("|");
           const row = document.createElement("button");
-          row.className = "w-full flex items-baseline gap-2 px-3 py-2 rounded-xl bg-white border border-amber-200/70 hover:border-amber-400 hover:bg-amber-50 text-left transition";
-          row.innerHTML = `<span class="text-sm font-bold text-stone-800 tracking-wide">${pair[0]}</span><span class="text-xs text-amber-700 font-medium">${decodeZhuyin(pair[1])}</span>`;
+          row.className = "w-full flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-3 py-2.5 rounded-xl bg-white border border-amber-200/70 hover:border-amber-400 hover:bg-amber-50 text-left transition";
+          row.innerHTML = `<span class="text-lg font-bold text-stone-800 tracking-wide">${pair[0]}</span><span class="text-sm text-amber-700 font-medium">${decodeZhuyin(pair[1])}</span>`;
           row.addEventListener("click", () => speakText(pair[0]));
           idiomWrap.appendChild(row);
         });
@@ -3010,7 +3010,7 @@ const AskziStrokeLoader = (() => {
         sentBox.classList.remove("hidden");
         sentIdx.forEach((i) => {
           const p = document.createElement("p");
-          p.className = "text-sm text-stone-700 leading-relaxed bg-white rounded-xl border border-stone-200/70 px-3 py-2";
+          p.className = "text-lg text-stone-700 leading-relaxed bg-white rounded-xl border border-stone-200/70 px-3.5 py-2.5";
           SENT_LIST[i].split(target).forEach((seg, j, arr) => {
             if (seg) p.appendChild(document.createTextNode(seg));
             if (j < arr.length - 1) {
@@ -3049,7 +3049,7 @@ const AskziStrokeLoader = (() => {
       listEl.innerHTML = "";
 
       if (notebook.length === 0) {
-        listEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-stone-400 border border-stone-200">目前還沒有收藏生字，快去查字並點選「加入生字本」吧！</div>`;
+        listEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-base text-stone-400 border border-stone-200">目前還沒有收藏生字，快去查字並點選「加入生字本」吧！</div>`;
         return;
       }
 
@@ -3064,15 +3064,15 @@ const AskziStrokeLoader = (() => {
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="text-sm font-bold text-amber-700">${entry.readings[0].zhuyin}</span>
-                <span class="text-xs text-stone-400">${entry.radical}</span>
+                <span class="text-base font-bold text-amber-700">${entry.readings[0].zhuyin}</span>
+                <span class="text-sm text-stone-400">${entry.radical}</span>
               </div>
-              <p class="text-xs text-stone-600 truncate mt-0.5">${entry.readings[0].words.join("、")}</p>
+              <p class="text-sm text-stone-600 truncate mt-0.5">${entry.readings[0].words.join("、")}</p>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button data-action="view" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold">查看</button>
-            <button data-action="remove" class="px-2 py-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 text-xs font-semibold">移除</button>
+            <button data-action="view" class="px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-sm font-semibold">查看</button>
+            <button data-action="remove" class="px-2.5 py-2 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 text-sm font-semibold">移除</button>
           </div>
         `;
         card.querySelector('[data-action="view"]').addEventListener("click", () => {
@@ -3371,7 +3371,7 @@ const AskziStrokeLoader = (() => {
       optsEl.innerHTML = "";
       q.options.forEach((opt, idx) => {
         const b = document.createElement("button");
-        b.className = "p-3 rounded-xl border-2 border-stone-200 hover:border-amber-500 text-sm font-bold text-stone-800 transition text-center";
+        b.className = "p-4 rounded-xl border-2 border-stone-200 hover:border-amber-500 text-lg font-bold text-stone-800 transition text-center";
         b.textContent = opt;
         b.addEventListener("click", () => handleQuizAnswer(idx, b));
         optsEl.appendChild(b);
@@ -3499,7 +3499,7 @@ const AskziStrokeLoader = (() => {
         const word = matchedWord && matchedWord.includes(ch) ? matchedWord : (reading.words && reading.words[0]) || "";
         const btn = document.createElement("button");
         btn.className = "flex flex-col items-center gap-0.5 rounded-xl bg-white border-2 border-amber-300 hover:border-amber-500 hover:bg-amber-50 px-2 py-3 transition active:scale-95";
-        btn.innerHTML = `<span class="text-3xl font-bold text-stone-800 leading-none">${ch}</span><span class="text-xs font-semibold text-amber-700">${reading.zhuyin || ""}</span><span class="text-[11px] text-stone-500">${word}</span>`;
+        btn.innerHTML = `<span class="text-3xl font-bold text-stone-800 leading-none">${ch}</span><span class="text-sm font-semibold text-amber-700">${reading.zhuyin || ""}</span><span class="text-xs text-stone-500">${word}</span>`;
         btn.addEventListener("click", () => chooseChar(ch));
         box.appendChild(btn);
       });
@@ -3856,7 +3856,7 @@ const AskziStrokeLoader = (() => {
         else if (_builtinAiState === "available") statusEl.textContent = "已啟用（內建 AI）";
         else statusEl.textContent = "未設定";
         statusEl.className =
-          "text-[11px] font-semibold " +
+          "text-xs font-semibold " +
           (statusEl.textContent.indexOf("已啟用") === 0 ? "text-amber-600" : "text-stone-400");
       }
       if (input && key && document.activeElement !== input) input.value = key;
@@ -3871,7 +3871,7 @@ const AskziStrokeLoader = (() => {
       const show = (msg, ok) => {
         if (!resultEl) return;
         resultEl.textContent = msg;
-        resultEl.className = "text-xs font-semibold " + (ok ? "text-amber-700" : "text-rose-600");
+        resultEl.className = "text-sm font-semibold " + (ok ? "text-amber-700" : "text-rose-600");
         resultEl.classList.remove("hidden");
       };
       if (!key) {
@@ -3940,7 +3940,7 @@ const AskziStrokeLoader = (() => {
           const showPasteMsg = (msg, ok) => {
             if (!resultEl) return;
             resultEl.textContent = msg;
-            resultEl.className = "text-xs font-semibold " + (ok ? "text-amber-700" : "text-rose-600");
+            resultEl.className = "text-sm font-semibold " + (ok ? "text-amber-700" : "text-rose-600");
             resultEl.classList.remove("hidden");
           };
           let clipText = "";
@@ -4107,8 +4107,8 @@ const AskziStrokeLoader = (() => {
     document.getElementById("tab-write-mode").addEventListener("click", () => {
       document.getElementById("panel-write").classList.remove("hidden");
       document.getElementById("panel-quiz").classList.add("hidden");
-      document.getElementById("tab-write-mode").className = "flex-1 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white transition";
-      document.getElementById("tab-quiz-mode").className = "flex-1 py-2 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100 transition";
+      document.getElementById("tab-write-mode").className = "flex-1 py-2.5 rounded-xl text-sm font-bold bg-amber-600 text-white transition";
+      document.getElementById("tab-quiz-mode").className = "flex-1 py-2.5 rounded-xl text-sm font-bold text-stone-600 hover:bg-stone-100 transition";
       resizeCanvas();
       refreshWritePanel();
     });
@@ -4116,8 +4116,8 @@ const AskziStrokeLoader = (() => {
     document.getElementById("tab-quiz-mode").addEventListener("click", () => {
       document.getElementById("panel-write").classList.add("hidden");
       document.getElementById("panel-quiz").classList.remove("hidden");
-      document.getElementById("tab-quiz-mode").className = "flex-1 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white transition";
-      document.getElementById("tab-write-mode").className = "flex-1 py-2 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100 transition";
+      document.getElementById("tab-quiz-mode").className = "flex-1 py-2.5 rounded-xl text-sm font-bold bg-amber-600 text-white transition";
+      document.getElementById("tab-write-mode").className = "flex-1 py-2.5 rounded-xl text-sm font-bold text-stone-600 hover:bg-stone-100 transition";
       loadQuiz();
     });
 
