@@ -254,7 +254,7 @@
           <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-3.5 space-y-2">
             <h3 class="text-xs font-bold text-stone-600 flex items-center gap-1.5">
               <i data-lucide="message-square-quote" class="w-3.5 h-3.5 text-amber-600"></i>
-              生活造句
+              換你造句（自己練習）
             </h3>
             <p id="display-example" class="text-sm text-stone-700 leading-relaxed"></p>
           </div>
@@ -274,7 +274,7 @@
         <div id="sentence-box" class="hidden rounded-xl bg-stone-50 border border-stone-200/70 p-3.5 space-y-2">
           <h3 class="text-xs font-bold text-stone-600 flex items-center gap-1.5">
             <i data-lucide="pen-line" class="w-3.5 h-3.5 text-amber-600"></i>
-            造句（教育部例句）
+            例句參考（教育部例句）
           </h3>
           <div id="display-sentences" class="space-y-1.5"></div>
         </div>
@@ -824,22 +824,56 @@
       }
     } catch (e) {}
 
-    // 讀取本地生字本
-    try {
-      const saved = localStorage.getItem("xiaosheng_notebook_v1");
-      if (saved) notebook = JSON.parse(saved);
-    } catch (e) {
-      notebook = [];
+    // ===== NOTEBOOK STORAGE START =====
+    // 讀取本地生字本（v21 修復）
+    // 舊版 bug：存檔解析後只要是空陣列（使用者把生字刪光）或解析失敗，就重塞預設
+    // ["龜","鬱","行"]，造成「生字本一直被重置成預設」。新版規則：
+    // 1) 預設值只在 v1、v2 兩個 key 都完全不存在（第一次開啟）時寫入一次，並立即存檔。
+    // 2) 使用者清空（空陣列）是合法狀態，照原樣保存與讀取，永遠不重塞預設。
+    // 3) v1 舊資料自動搬移到 v2；saveNotebook 同時寫 v2 與 v1（舊版快取頁面也讀得到）。
+    // 4) 內容損壞時把原始字串另存 *_corrupt_backup，先以空白開啟，不用預設值覆蓋。
+    const NOTEBOOK_KEY_V2 = "xiaosheng_notebook_v2";
+    const NOTEBOOK_KEY_V1 = "xiaosheng_notebook_v1";
+    const NOTEBOOK_SEED = ["龜", "鬱", "行"];
+    function parseNotebookRaw(raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter((x) => typeof x === "string" && x.length > 0);
+      } catch (e) {}
+      return null;
     }
-    if (!Array.isArray(notebook) || notebook.length === 0) {
-      notebook = ["龜", "鬱", "行"];
+    function loadNotebook() {
+      let rawV2 = null;
+      let rawV1 = null;
+      try { rawV2 = localStorage.getItem(NOTEBOOK_KEY_V2); } catch (e) {}
+      try { rawV1 = localStorage.getItem(NOTEBOOK_KEY_V1); } catch (e) {}
+      if (rawV2 !== null) {
+        const parsed = parseNotebookRaw(rawV2);
+        if (parsed !== null) return { items: parsed, persist: false };
+        try { localStorage.setItem(NOTEBOOK_KEY_V2 + "_corrupt_backup", rawV2); } catch (e) {}
+      }
+      if (rawV1 !== null) {
+        const parsed = parseNotebookRaw(rawV1);
+        if (parsed !== null) return { items: parsed, persist: true };
+        try { localStorage.setItem(NOTEBOOK_KEY_V1 + "_corrupt_backup", rawV1); } catch (e) {}
+      }
+      if (rawV2 === null && rawV1 === null) {
+        return { items: NOTEBOOK_SEED.slice(), persist: true };
+      }
+      return { items: [], persist: false };
     }
+    const __nbLoad = loadNotebook();
+    notebook = __nbLoad.items;
 
     function saveNotebook() {
       try {
-        localStorage.setItem("xiaosheng_notebook_v1", JSON.stringify(notebook));
+        const s = JSON.stringify(notebook);
+        localStorage.setItem(NOTEBOOK_KEY_V2, s);
+        localStorage.setItem(NOTEBOOK_KEY_V1, s);
       } catch (e) {}
     }
+    if (__nbLoad.persist) saveNotebook();
+    // ===== NOTEBOOK STORAGE END =====
 
     function showToast(msg) {
       const el = document.getElementById("toast");
