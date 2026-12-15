@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="/hanzi-writer.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     @import url('https://fonts.googleapis.com/earlyaccess/cwtexkai.css');
@@ -367,7 +368,7 @@
       <div id="panel-write" class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 flex flex-col items-center space-y-4">
         <div class="w-full flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-bold text-stone-800">練習寫字：<span id="write-char-label" class="text-amber-700">龜</span></h2>
+            <h2 class="text-sm font-bold text-stone-800">練習寫字：<span id="write-char-label" class="text-amber-700">龜</span> <span id="write-mode-badge" class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold align-middle">筆順練習</span></h2>
             <p id="write-tip" class="text-xs text-stone-500 mt-0.5">筆順小提醒：先寫上方撇刀，再寫中間身體與尾巴。</p>
           </div>
           <button id="btn-toggle-ghost" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-700">
@@ -375,11 +376,20 @@
           </button>
         </div>
 
-        <div class="cq relative w-64 h-64 sm:w-72 sm:h-72 tian-grid rounded-2xl border-2 border-red-300 overflow-hidden touch-none select-none shadow-inner">
+        <div id="write-free-box" class="cq relative w-64 h-64 sm:w-72 sm:h-72 tian-grid rounded-2xl border-2 border-red-300 overflow-hidden touch-none select-none shadow-inner">
           <div id="ghost-char" class="hanzi-font absolute inset-0 flex items-center justify-center text-[72cqw] text-stone-300/65 pointer-events-none select-none leading-none">
             龜
           </div>
           <canvas id="write-canvas" class="relative z-10 w-full h-full cursor-crosshair"></canvas>
+        </div>
+
+        <!-- 筆順練習（Hanzi Writer 逐筆判定；有筆順資料的字才會出現） -->
+        <div id="write-hw-box" class="hidden flex-col items-center gap-2">
+          <div class="cq relative w-64 h-64 sm:w-72 sm:h-72 tian-grid rounded-2xl border-2 border-red-300 overflow-hidden touch-none select-none shadow-inner bg-white">
+            <div id="hw-target" class="absolute inset-0 flex items-center justify-center"></div>
+          </div>
+          <p id="hw-status" class="text-xs font-semibold text-amber-700 h-4">跟著底字，一筆一筆慢慢寫。</p>
+          <button id="btn-hw-animate" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700">看筆順示範</button>
         </div>
 
         <div class="flex items-center gap-2.5 w-full max-w-xs">
@@ -398,17 +408,22 @@
       <div id="panel-quiz" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-bold text-stone-800">國小必考破音字／易錯字挑戰</h2>
-            <p class="text-xs text-stone-500">選出最適合填入句子中的讀音或國字</p>
+            <h2 class="text-sm font-bold text-stone-800">國字小測驗</h2>
+            <p class="text-xs text-stone-500">造句、注音、成語混合出題，答錯的字會收進錯題本複習</p>
           </div>
           <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">
-            得分：<span id="quiz-score">0</span>
+            本回合得分：<span id="quiz-score">0</span>
           </span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <p id="quiz-summary-line" class="text-[11px] text-stone-500">還沒有測驗紀錄，來挑戰第一回合吧！</p>
+          <button id="btn-wrong-review" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">錯題重練（0 題）</button>
         </div>
 
         <div class="rounded-xl bg-stone-50 border border-stone-200 p-4 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">題目</span>
+            <span id="quiz-type-label" class="text-[11px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">題目</span>
             <button id="btn-speak-quiz" class="text-xs text-stone-600 hover:text-amber-700 flex items-center gap-1 font-medium">
               <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               <span>唸題目</span>
@@ -418,6 +433,10 @@
         </div>
 
         <div id="quiz-options" class="grid grid-cols-2 gap-2.5"></div>
+
+        <button id="btn-skip-quiz" class="w-full py-2 rounded-xl border border-dashed border-stone-300 hover:bg-stone-50 text-stone-500 text-xs font-semibold">
+          這題怪怪的，跳過不扣分
+        </button>
 
         <div id="quiz-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
 
@@ -460,6 +479,7 @@
     <p class="mt-6 text-center text-[11px] leading-relaxed text-stone-400">
       本程式字詞資料取自中華民國教育部《國語辭典簡編本》<br>
       （<a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener" class="underline">dict.concised.moe.edu.tw</a>），依創用 CC「姓名標示-禁止改作 3.0 臺灣」授權條款使用。<br>
+      筆順資料：AnimCJK（Arphic Public License）／筆順引擎：Hanzi Writer（MIT License）<br>
       <a href="/privacy-policy.html" class="underline">隱私權政策</a>
     </p>
   </main>
@@ -765,7 +785,9 @@
       }
     };
 
-    const QUIZ_BANK = [
+    // 【v22 停用】舊版寫死 5 題題庫，已改用 AskziQuizEngine 動態出題（造句/注音/成語），
+    // 原始碼保留在下方註解中備查，不再執行。
+    /* const QUIZ_BANK = [
       {
         q: "爸爸的手背因為冬天太冷而「龜」裂了，請問這裡的「龜」怎麼唸？",
         options: ["ㄍㄨㄟ", "ㄐㄩㄣ", "ㄑㄧㄡ", "ㄍㄨㄟˋ"],
@@ -796,7 +818,737 @@
         answer: 3,
         explain: "「答應」、「反應」的「應」唸四聲「ㄧㄥˋ」；「應該」才唸一聲「ㄧㄥ」。"
       }
-    ];
+    ]; */
+
+    // ===== 筆順分包載入器（39 交付，BASE_PATH 已改為 ./strokes） =====
+/**
+ * 《小聲查字》離線筆順分包載入器 (搭配 Hanzi Writer charDataLoader)
+ * 支援離線快取、記憶體快取與不在 500 字包內的自動 Fallback 通知
+ */
+const AskziStrokeLoader = (() => {
+  const BASE_PATH = './strokes';
+  let manifestCache = null;
+  const packCache = new Map(); // packFilename -> { [char]: { strokes, medians } }
+
+  async function loadManifest() {
+    if (manifestCache) return manifestCache;
+    const res = await fetch(`${BASE_PATH}/strokes_manifest.json`);
+    if (!res.ok) throw new Error('無法載入筆順索引檔 strokes_manifest.json');
+    manifestCache = await res.json();
+    return manifestCache;
+  }
+
+  async function hasStrokeData(char) {
+    try {
+      const manifest = await loadManifest();
+      return Boolean(manifest.charToPack && manifest.charToPack[char]);
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * 傳入 Hanzi Writer options.charDataLoader:
+   * HanziWriter.create('target', char, {
+   *   charDataLoader: AskziStrokeLoader.charDataLoader,
+   *   showOutline: true,
+   *   showHintAfterMisses: 3
+   * })
+   */
+  function charDataLoader(char, onComplete, onError) {
+    (async () => {
+      try {
+        const manifest = await loadManifest();
+        const packFile = manifest.charToPack[char];
+        if (!packFile) {
+          throw new Error(`CHAR_NOT_IN_PACK:${char}`);
+        }
+        if (!packCache.has(packFile)) {
+          const res = await fetch(`${BASE_PATH}/${packFile}`);
+          if (!res.ok) throw new Error(`無法載入分包 ${packFile}`);
+          const data = await res.json();
+          packCache.set(packFile, data);
+        }
+        const packData = packCache.get(packFile);
+        if (!packData[char]) {
+          throw new Error(`CHAR_MISSING_IN_PACK:${char}`);
+        }
+        onComplete(packData[char]);
+      } catch (err) {
+        if (onError) onError(err);
+      }
+    })();
+  }
+
+  return {
+    loadManifest,
+    hasStrokeData,
+    charDataLoader
+  };
+})();
+
+    // ===== 動態出題引擎（39 交付 AskziQuizEngine） =====
+/**
+ * 《小聲查字》動態出題與錯題重練引擎 (AskziQuizEngine v1.0.0)
+ * ------------------------------------------------------------------
+ * 設計規範：
+ * 1. 全離線純前端 IIFE / ES Module 相容架構，可直接嵌入單檔 index.html。
+ * 2. 題型配比（預設 10 題為例，或依傳入 count 動態按比例分配）：
+ *    - 造句挖空選字（40%）
+ *    - 注音選國字 / 破音字辨析（30%）
+ *    - 成語填空四選一（30%）
+ * 3. 生字本優先加權 3 倍（含最近錯題加權），優先幫小學生複習自己不會的字。
+ * 4. 干擾項（Distractors）優先從「同音異義別字（同注音不同字）」抓取，
+ *    次選「同部首 / 相似難度常用字」，避免選項一眼假。
+ * 5. 本地儲存規範（比照生字本 v2 防呆標準）：
+ *    - Storage Key: 'askzi_quiz_v1'
+ *    - 內含 schemaVersion、history（最多保留最近 20 筆）、wrongBank（錯題本）
+ *    - 錯題重練模式：同一題/同目標字「連續答對 2 次」自動移出 wrongBank
+ *    - 損壞資料自動備份至 'askzi_quiz_v1_corrupt_<ts>' 不覆蓋
+ * 6. 內建「題目怪怪的（跳過此題）」機制：計入 skippedIds 避免同局重複抽到，且不扣分、不計入錯題。
+ */
+
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'askzi_quiz_v1';
+  const MAX_HISTORY = 20;
+  const MASTER_STREAK_REQUIRED = 2; // 錯題連對 2 次移出錯題本
+
+  // 內建高頻同音易混淆字群（當外部字庫注音欄位不足時作為安全備援）
+  const BUILTIN_HOMOPHONE_GROUPS = [
+    ['再', '在'],
+    ['做', '作', '坐', '座'],
+    ['的', '得', '地'],
+    ['他', '她', '它'],
+    ['那', '哪'],
+    ['以', '已'],
+    ['因', '應'],
+    ['又', '右', '幼'],
+    ['友', '有'],
+    ['睛', '晴', '情', '請', '清'],
+    ['進', '近', '盡'],
+    ['快', '塊'],
+    ['玩', '完'],
+    ['帶', '戴', '代', '待'],
+    ['像', '象', '向'],
+    ['需', '須'],
+    ['採', '彩', '踩'],
+    ['記', '紀', '計', '技'],
+    ['辨', '辯', '辦', '瓣'],
+    ['歷', '厲', '力', '立', '利']
+  ];
+
+  /**
+   * 讀取並校驗 askzi_quiz_v1 狀態（含損壞備份防呆）
+   */
+  function loadQuizState() {
+    const defaultState = {
+      schemaVersion: 1,
+      updatedAt: Date.now(),
+      history: [],     // [{ id, date, mode, total, correct, skipped, score, durationSec }]
+      wrongBank: {}    // { [questionKey]: { key, type, char, prompt, options, answerIndex, explanation, wrongCount, streak, lastWrongAt } }
+    };
+
+    try {
+      const raw = global.localStorage ? global.localStorage.getItem(STORAGE_KEY) : null;
+      if (!raw) return defaultState;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== 1) {
+        throw new Error('INVALID_SCHEMA');
+      }
+      return {
+        schemaVersion: 1,
+        updatedAt: parsed.updatedAt || Date.now(),
+        history: Array.isArray(parsed.history) ? parsed.history.slice(0, MAX_HISTORY) : [],
+        wrongBank: parsed.wrongBank && typeof parsed.wrongBank === 'object' ? parsed.wrongBank : {}
+      };
+    } catch (err) {
+      // 備份損壞資料，避免靜默覆蓋
+      try {
+        if (global.localStorage) {
+          const rawCorrupt = global.localStorage.getItem(STORAGE_KEY);
+          if (rawCorrupt) {
+            global.localStorage.setItem(`${STORAGE_KEY}_corrupt_${Date.now()}`, rawCorrupt);
+          }
+          global.localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultState));
+        }
+      } catch (_) {}
+      return defaultState;
+    }
+  }
+
+  function saveQuizState(state) {
+    state.updatedAt = Date.now();
+    state.history = (state.history || []).slice(0, MAX_HISTORY);
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+    } catch (err) {
+      console.warn('[AskziQuizEngine] localStorage 寫入失敗:', err);
+    }
+    return state;
+  }
+
+  /**
+   * 工具函式：陣列洗牌 (Fisher-Yates)
+   */
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  /**
+   * 建立索引以加速同音字與字庫查詢
+   * 約定外部傳入之資料介面（93 對接時只需傳入對應欄位即可）：
+   * @param {Object} dataSources
+   * @param {Array<Object>} dataSources.dictChars - 字庫陣列（6,027 字），每筆預期格式：
+   *   { char: '行', zhuyin: 'ㄒㄧㄥˊ', polyphones?: ['ㄒㄧㄥˊ', 'ㄏㄤˊ'], words?: ['行走', '銀行'], radical?: '行' }
+   * @param {Array<Object>} dataSources.sentences - 造句陣列（4,589 句），每筆預期格式：
+   *   { id?: string|number, char: '晴', sentence: '今天天氣真晴朗。', zhuyin?: 'ㄑㄧㄥˊ', meaning?: '...' }
+   * @param {Array<Object>} dataSources.idioms - 成語陣列（2,097 條），每筆預期格式：
+   *   { id?: string|number, idiom: '畫蛇添足', zhuyin?: 'ㄏㄨㄚˋ ㄕㄜˊ ㄊㄧㄢ ㄗㄨˊ', explanation?: '比喻多此一舉...' }
+   * @param {Array<string>} [dataSources.vocabBook] - 使用者生字本字元陣列，例如 ['龜', '鬱', '行']
+   */
+  function buildIndexes(dataSources) {
+    const dictChars = Array.isArray(dataSources.dictChars) ? dataSources.dictChars : [];
+    const sentences = Array.isArray(dataSources.sentences) ? dataSources.sentences : [];
+    const idioms = Array.isArray(dataSources.idioms) ? dataSources.idioms : [];
+    const vocabSet = new Set(Array.isArray(dataSources.vocabBook) ? dataSources.vocabBook : []);
+
+    const charMap = new Map();       // char -> dictEntry
+    const zhuyinToChars = new Map(); // zhuyin -> Set(char)
+    const radicalToChars = new Map();// radical -> Set(char)
+
+    for (const item of dictChars) {
+      if (!item || !item.char) continue;
+      charMap.set(item.char, item);
+      const readings = new Set();
+      if (item.zhuyin) readings.add(item.zhuyin.trim());
+      if (Array.isArray(item.polyphones)) {
+        item.polyphones.forEach((z) => z && readings.add(String(z).trim()));
+      }
+      for (const z of readings) {
+        if (!zhuyinToChars.has(z)) zhuyinToChars.set(z, new Set());
+        zhuyinToChars.get(z).add(item.char);
+      }
+      if (item.radical) {
+        if (!radicalToChars.has(item.radical)) radicalToChars.set(item.radical, new Set());
+        radicalToChars.get(item.radical).add(item.char);
+      }
+    }
+
+    // 補充內建同音群組
+    const builtinHomophoneMap = new Map();
+    for (const group of BUILTIN_HOMOPHONE_GROUPS) {
+      for (const ch of group) {
+        if (!builtinHomophoneMap.has(ch)) builtinHomophoneMap.set(ch, new Set());
+        group.forEach((peer) => {
+          if (peer !== ch) builtinHomophoneMap.get(ch).add(peer);
+        });
+      }
+    }
+
+    return {
+      dictChars,
+      sentences,
+      idioms,
+      vocabSet,
+      charMap,
+      zhuyinToChars,
+      radicalToChars,
+      builtinHomophoneMap
+    };
+  }
+
+  /**
+   * 挑選 3 個干擾項（優先同音異義別字 -> 次選內建同音易錯字 -> 同部首字 -> 隨機常用字）
+   */
+  function pickCharDistractors(targetChar, targetZhuyin, indexes, forbiddenSet = new Set()) {
+    const picked = [];
+    const exclude = new Set([targetChar, ...forbiddenSet]);
+
+    const tryAddFromPool = (pool) => {
+      for (const cand of shuffle(Array.from(pool))) {
+        if (picked.length >= 3) break;
+        if (!cand || exclude.has(cand)) continue;
+        // 避免抓到極冷僻字（若字庫有存在則優先）
+        exclude.add(cand);
+        picked.push(cand);
+      }
+    };
+
+    // 1. 優先同注音不同字（同音別字）
+    if (targetZhuyin && indexes.zhuyinToChars.has(targetZhuyin)) {
+      tryAddFromPool(indexes.zhuyinToChars.get(targetZhuyin));
+    }
+    const entry = indexes.charMap.get(targetChar);
+    if (picked.length < 3 && entry && entry.zhuyin && indexes.zhuyinToChars.has(entry.zhuyin)) {
+      tryAddFromPool(indexes.zhuyinToChars.get(entry.zhuyin));
+    }
+
+    // 2. 內建小學高頻同音混淆字群
+    if (picked.length < 3 && indexes.builtinHomophoneMap.has(targetChar)) {
+      tryAddFromPool(indexes.builtinHomophoneMap.get(targetChar));
+    }
+
+    // 3. 同部首形近字
+    if (picked.length < 3 && entry && entry.radical && indexes.radicalToChars.has(entry.radical)) {
+      tryAddFromPool(indexes.radicalToChars.get(entry.radical));
+    }
+
+    // 4. 從字庫前 1,500 常用字補齊
+    if (picked.length < 3 && indexes.dictChars.length > 0) {
+      const commonSlice = indexes.dictChars.slice(0, 1500).map((d) => d.char);
+      tryAddFromPool(commonSlice);
+    }
+
+    // 5. 極端備援字元
+    const fallbackChars = ['天', '地', '人', '和', '明', '白', '大', '小', '心', '手'];
+    tryAddFromPool(fallbackChars);
+
+    return picked.slice(0, 3);
+  }
+
+  /**
+   * 題型 1（40%）：造句挖空選字
+   */
+  function generateSentenceQuestion(indexes, usedKeys) {
+    if (!indexes.sentences.length) return null;
+
+    // 建構加權候選池：目標字在生字本內權重 ×3
+    const weightedPool = [];
+    for (let i = 0; i < indexes.sentences.length; i++) {
+      const s = indexes.sentences[i];
+      if (!s || !s.sentence || !s.char || !s.sentence.includes(s.char)) continue;
+      const qKey = `sent_${s.id ?? i}_${s.char}`;
+      if (usedKeys.has(qKey)) continue;
+      const weight = indexes.vocabSet.has(s.char) ? 3 : 1;
+      for (let w = 0; w < weight; w++) weightedPool.push({ s, qKey });
+    }
+    if (!weightedPool.length) return null;
+
+    const chosen = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+    const { s, qKey } = chosen;
+    const dictEntry = indexes.charMap.get(s.char);
+    const zhuyin = s.zhuyin || (dictEntry && dictEntry.zhuyin) || '';
+
+    // 僅挖空第一個出現的目標字，並附上注音提示降低多解爭議
+    const blankHint = zhuyin ? `（　：${zhuyin}）` : '（　）';
+    const maskedSentence = s.sentence.replace(s.char, blankHint);
+
+    const distractors = pickCharDistractors(s.char, zhuyin, indexes);
+    const options = shuffle([s.char, ...distractors]);
+    const answerIndex = options.indexOf(s.char);
+
+    return {
+      key: qKey,
+      type: 'sentence_blank',
+      typeLabel: '造句選字',
+      char: s.char,
+      isFromVocabBook: indexes.vocabSet.has(s.char),
+      prompt: `請選出最適合填入空格的國字：
+「${maskedSentence}」`,
+      options,
+      answerIndex,
+      explanation: `正確答案是「${s.char}」${zhuyin ? `（${zhuyin}）` : ''}。完整句子：${s.sentence}`
+    };
+  }
+
+  /**
+   * 題型 2（30%）：注音選國字 / 破音字辨析
+   */
+  function generatePronunciationQuestion(indexes, usedKeys) {
+    // 優先挑多音字（polyphones >= 2）做破音字辨析，若無則用一般注音選字
+    const polyCandidates = [];
+    const normalCandidates = [];
+
+    for (const item of indexes.dictChars) {
+      if (!item || !item.char) continue;
+      const polys = Array.isArray(item.polyphones)
+        ? Array.from(new Set(item.polyphones.filter(Boolean)))
+        : [];
+      const weight = indexes.vocabSet.has(item.char) ? 3 : 1;
+
+      if (polys.length >= 2) {
+        const qKey = `poly_${item.char}`;
+        if (!usedKeys.has(qKey)) {
+          for (let w = 0; w < weight; w++) polyCandidates.push({ item, polys, qKey });
+        }
+      } else if (item.zhuyin) {
+        const qKey = `zhuyin_${item.char}`;
+        if (!usedKeys.has(qKey)) {
+          for (let w = 0; w < weight; w++) normalCandidates.push({ item, qKey });
+        }
+      }
+    }
+
+    // 70% 機率出破音字辨析（題庫夠時），30% 出注音選國字
+    if (polyCandidates.length > 0 && (Math.random() < 0.7 || normalCandidates.length === 0)) {
+      const chosen = polyCandidates[Math.floor(Math.random() * polyCandidates.length)];
+      const { item, polys, qKey } = chosen;
+      const targetReading = polys[0];
+      const exampleWord = Array.isArray(item.words) && item.words.length > 0
+        ? item.words[0]
+        : `「${item.char}」字`;
+
+      // 干擾音：其他破音 + 隨機相似注音
+      const otherReadings = polys.slice(1);
+      const extraReadings = shuffle(
+        indexes.dictChars
+          .slice(0, 800)
+          .map((d) => d.zhuyin)
+          .filter((z) => z && z !== targetReading && !otherReadings.includes(z))
+      );
+      const readingDistractors = [...otherReadings, ...extraReadings].slice(0, 3);
+      const options = shuffle([targetReading, ...readingDistractors]);
+      const answerIndex = options.indexOf(targetReading);
+
+      return {
+        key: qKey,
+        type: 'polyphone_choice',
+        typeLabel: '破音字辨析',
+        char: item.char,
+        isFromVocabBook: indexes.vocabSet.has(item.char),
+        prompt: `在「${exampleWord}」中，「${item.char}」的正確讀音是哪一個？`,
+        options,
+        answerIndex,
+        explanation: `「${item.char}」在「${exampleWord}」讀作「${targetReading}」（全部常見讀音：${polys.join('、')}）。`
+      };
+    }
+
+    if (!normalCandidates.length) return null;
+    const chosen = normalCandidates[Math.floor(Math.random() * normalCandidates.length)];
+    const { item, qKey } = chosen;
+    const wordContext = Array.isArray(item.words) && item.words.length > 0
+      ? item.words[0].replace(item.char, `（${item.zhuyin}）`)
+      : `讀音為「${item.zhuyin}」的國字`;
+
+    const distractors = pickCharDistractors(item.char, item.zhuyin, indexes);
+    const options = shuffle([item.char, ...distractors]);
+    const answerIndex = options.indexOf(item.char);
+
+    return {
+      key: qKey,
+      type: 'zhuyin_to_char',
+      typeLabel: '注音選字',
+      char: item.char,
+      isFromVocabBook: indexes.vocabSet.has(item.char),
+      prompt: `請選出「${wordContext}」的正確國字：`,
+      options,
+      answerIndex,
+      explanation: `「${item.zhuyin}」對應的正確國字是「${item.char}」${Array.isArray(item.words) && item.words[0] ? `（如：${item.words[0]}）` : ''}。`
+    };
+  }
+
+  /**
+   * 題型 3（30%）：成語填空四選一
+   */
+  function generateIdiomQuestion(indexes, usedKeys) {
+    if (!indexes.idioms.length) return null;
+
+    const weightedPool = [];
+    for (let i = 0; i < indexes.idioms.length; i++) {
+      const entry = indexes.idioms[i];
+      if (!entry || !entry.idiom || entry.idiom.length < 4) continue;
+      const chars = Array.from(entry.idiom);
+      // 檢查成語中是否包含生字本的字
+      const matchedVocabChars = chars.filter((c) => indexes.vocabSet.has(c));
+      const targetChar = matchedVocabChars.length > 0
+        ? matchedVocabChars[Math.floor(Math.random() * matchedVocabChars.length)]
+        : chars[Math.floor(Math.random() * chars.length)];
+
+      const qKey = `idiom_${entry.id ?? i}_${targetChar}`;
+      if (usedKeys.has(qKey)) continue;
+      const weight = matchedVocabChars.length > 0 ? 3 : 1;
+      for (let w = 0; w < weight; w++) {
+        weightedPool.push({ entry, targetChar, qKey });
+      }
+    }
+    if (!weightedPool.length) return null;
+
+    const chosen = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+    const { entry, targetChar, qKey } = chosen;
+    const dictEntry = indexes.charMap.get(targetChar);
+    const targetZhuyin = dictEntry ? dictEntry.zhuyin : '';
+
+    // 挖空目標字
+    const blankPos = entry.idiom.indexOf(targetChar);
+    const maskedIdiom =
+      entry.idiom.slice(0, blankPos) + '（　）' + entry.idiom.slice(blankPos + 1);
+
+    const distractors = pickCharDistractors(targetChar, targetZhuyin, indexes);
+    const options = shuffle([targetChar, ...distractors]);
+    const answerIndex = options.indexOf(targetChar);
+
+    return {
+      key: qKey,
+      type: 'idiom_blank',
+      typeLabel: '成語填空',
+      char: targetChar,
+      isFromVocabBook: indexes.vocabSet.has(targetChar),
+      prompt: `請選出成語中缺漏的字：
+「${maskedIdiom}」`,
+      options,
+      answerIndex,
+      explanation: `正確成語為「${entry.idiom}」${entry.zhuyin ? `（${entry.zhuyin}）` : ''}。${entry.explanation ? `
+解釋：${entry.explanation}` : ''}`
+    };
+  }
+
+  /**
+   * 產生一回合測驗題組（支援 'normal' 一般闖關 與 'wrong_review' 錯題重練）
+   * @param {Object} dataSources - { dictChars, sentences, idioms, vocabBook }
+   * @param {Object} [options] - { count: 10, mode: 'normal' | 'wrong_review' }
+   */
+  function createQuizSession(dataSources, options = {}) {
+    const count = Math.max(1, Number(options.count) || 10);
+    const mode = options.mode === 'wrong_review' ? 'wrong_review' : 'normal';
+    const state = loadQuizState();
+
+    // 錯題重練模式：直接從 wrongBank 抽取尚未達成連對 2 次的題目
+    if (mode === 'wrong_review') {
+      const wrongItems = Object.values(state.wrongBank || {}).filter(
+        (w) => (w.streak || 0) < MASTER_STREAK_REQUIRED
+      );
+      const selected = shuffle(wrongItems).slice(0, count).map((w) => {
+        // 重新洗牌選項順序，避免死背位置
+        const correctText = w.options[w.answerIndex];
+        const reshuffledOptions = shuffle(w.options);
+        return {
+          key: w.key,
+          type: w.type,
+          typeLabel: w.typeLabel || '錯題重練',
+          char: w.char,
+          isFromVocabBook: false,
+          isWrongReview: true,
+          currentStreak: w.streak || 0,
+          prompt: w.prompt,
+          options: reshuffledOptions,
+          answerIndex: reshuffledOptions.indexOf(correctText),
+          explanation: w.explanation
+        };
+      });
+
+      return {
+        sessionId: `quiz_${Date.now()}`,
+        mode: 'wrong_review',
+        startedAt: Date.now(),
+        questions: selected,
+        skippedKeys: []
+      };
+    }
+
+    // 一般模式：嚴格依 40% 造句挖空、30% 注音/破音、30% 成語填空分配
+    const indexes = buildIndexes(dataSources);
+    const usedKeys = new Set();
+    const questions = [];
+
+    const sentenceTarget = Math.round(count * 0.4);
+    const pronTarget = Math.round(count * 0.3);
+    const idiomTarget = Math.max(0, count - sentenceTarget - pronTarget);
+
+    for (let i = 0; i < sentenceTarget; i++) {
+      const q = generateSentenceQuestion(indexes, usedKeys);
+      if (q) {
+        usedKeys.add(q.key);
+        questions.push(q);
+      }
+    }
+    for (let i = 0; i < pronTarget; i++) {
+      const q = generatePronunciationQuestion(indexes, usedKeys);
+      if (q) {
+        usedKeys.add(q.key);
+        questions.push(q);
+      }
+    }
+    for (let i = 0; i < idiomTarget; i++) {
+      const q = generateIdiomQuestion(indexes, usedKeys);
+      if (q) {
+        usedKeys.add(q.key);
+        questions.push(q);
+      }
+    }
+
+    // 若某類資料不足導致題數未滿 count，用可用題型補滿
+    let guard = 0;
+    while (questions.length < count && guard < count * 5) {
+      guard++;
+      const fallbackQ =
+        generateSentenceQuestion(indexes, usedKeys) ||
+        generateIdiomQuestion(indexes, usedKeys) ||
+        generatePronunciationQuestion(indexes, usedKeys);
+      if (!fallbackQ) break;
+      usedKeys.add(fallbackQ.key);
+      questions.push(fallbackQ);
+    }
+
+    return {
+      sessionId: `quiz_${Date.now()}`,
+      mode: 'normal',
+      startedAt: Date.now(),
+      questions: shuffle(questions),
+      skippedKeys: []
+    };
+  }
+
+  /**
+   * 提報單題作答結果並即時更新錯題本 (wrongBank)
+   * - 答錯：加入 wrongBank（或重設 streak = 0，wrongCount + 1）
+   * - 答對：若該題在 wrongBank 中，streak + 1；當 streak >= 2 時自動移出 wrongBank！
+   */
+  function submitAnswer(question, selectedIndex) {
+    const isCorrect = Number(selectedIndex) === Number(question.answerIndex);
+    const state = loadQuizState();
+    const existing = state.wrongBank[question.key];
+    let removedFromWrongBank = false;
+    let currentStreak = 0;
+
+    if (!isCorrect) {
+      state.wrongBank[question.key] = {
+        key: question.key,
+        type: question.type,
+        typeLabel: question.typeLabel,
+        char: question.char,
+        prompt: question.prompt,
+        options: question.options,
+        answerIndex: question.answerIndex,
+        explanation: question.explanation,
+        wrongCount: (existing ? existing.wrongCount : 0) + 1,
+        streak: 0,
+        lastWrongAt: Date.now()
+      };
+      currentStreak = 0;
+    } else if (existing) {
+      const nextStreak = (existing.streak || 0) + 1;
+      if (nextStreak >= MASTER_STREAK_REQUIRED) {
+        delete state.wrongBank[question.key];
+        removedFromWrongBank = true;
+        currentStreak = nextStreak;
+      } else {
+        existing.streak = nextStreak;
+        currentStreak = nextStreak;
+      }
+    }
+
+    saveQuizState(state);
+
+    return {
+      isCorrect,
+      correctIndex: question.answerIndex,
+      explanation: question.explanation,
+      removedFromWrongBank,
+      currentStreak,
+      remainingWrongCount: Object.keys(state.wrongBank).length
+    };
+  }
+
+  /**
+   * 「題目怪怪的」跳過此題機制：
+   * - 不計入錯題本、不扣分
+   * - 可選擇立即補抽 1 題新題目替補，維持本回合題數完整
+   */
+  function skipWeirdQuestion(session, question, dataSources = null) {
+    if (!session.skippedKeys.includes(question.key)) {
+      session.skippedKeys.push(question.key);
+    }
+
+    let replacement = null;
+    if (dataSources && session.mode === 'normal') {
+      const indexes = buildIndexes(dataSources);
+      const usedKeys = new Set([
+        ...session.questions.map((q) => q.key),
+        ...session.skippedKeys
+      ]);
+      if (question.type === 'sentence_blank') {
+        replacement = generateSentenceQuestion(indexes, usedKeys);
+      } else if (question.type === 'idiom_blank') {
+        replacement = generateIdiomQuestion(indexes, usedKeys);
+      } else {
+        replacement = generatePronunciationQuestion(indexes, usedKeys);
+      }
+    }
+
+    return {
+      skipped: true,
+      replacement
+    };
+  }
+
+  /**
+   * 結算整回合測驗並寫入 history（保留最近 20 次）
+   */
+  function finishQuizSession(session, stats) {
+    const state = loadQuizState();
+    const totalAnswered = Math.max(0, Number(stats.totalAnswered) || 0);
+    const correctCount = Math.max(0, Number(stats.correctCount) || 0);
+    const skippedCount = session.skippedKeys ? session.skippedKeys.length : 0;
+    const score = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+    const durationSec = Math.max(1, Math.round((Date.now() - (session.startedAt || Date.now())) / 1000));
+
+    const record = {
+      id: session.sessionId || `quiz_${Date.now()}`,
+      date: new Date().toISOString(),
+      mode: session.mode || 'normal',
+      total: totalAnswered,
+      correct: correctCount,
+      skipped: skippedCount,
+      score,
+      durationSec
+    };
+
+    state.history.unshift(record);
+    state.history = state.history.slice(0, MAX_HISTORY);
+    saveQuizState(state);
+
+    return {
+      record,
+      history: state.history,
+      wrongBankCount: Object.keys(state.wrongBank).length
+    };
+  }
+
+  /**
+   * 取得首頁與錯題本儀表板摘要數據
+   */
+  function getQuizSummary() {
+    const state = loadQuizState();
+    const history = state.history || [];
+    const wrongList = Object.values(state.wrongBank || {});
+    const bestScore = history.reduce((max, h) => Math.max(max, h.score || 0), 0);
+
+    return {
+      totalAttempts: history.length,
+      bestScore,
+      recentHistory: history,
+      wrongCount: wrongList.length,
+      wrongItems: wrongList
+    };
+  }
+
+  const AskziQuizEngine = {
+    STORAGE_KEY,
+    MASTER_STREAK_REQUIRED,
+    loadQuizState,
+    createQuizSession,
+    submitAnswer,
+    skipWeirdQuestion,
+    finishQuizSession,
+    getQuizSummary
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = AskziQuizEngine;
+  } else {
+    global.AskziQuizEngine = AskziQuizEngine;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
 
     // 狀態管理
     const MAX_FREE_CHARS = 10;
@@ -2280,6 +3032,7 @@
       document.getElementById("write-char-label").textContent = entry.char;
       document.getElementById("ghost-char").textContent = entry.char;
       document.getElementById("write-tip").textContent = entry.writeTip;
+      refreshWritePanel();
       renderQuickChars();
     }
 
@@ -2349,6 +3102,8 @@
       });
       if (target === "practice") {
         resizeCanvas();
+        refreshWritePanel();
+        updateQuizSummaryUI();
       } else if (target === "notebook") {
         renderNotebook();
       }
@@ -2403,18 +3158,218 @@
     canvas.addEventListener("touchstart", startDraw, { passive: false });
     canvas.addEventListener("touchmove", moveDraw, { passive: false });
     window.addEventListener("touchend", endDraw);
+    // ===== 筆順練習（Hanzi Writer 逐筆判定） =====
+    let hwWriter = null;
+    let hwMode = false;
+    let hwDecision = { char: null, promise: null };
 
-    // 測驗邏輯
+    function decideHasStrokes(ch) {
+      if (hwDecision.char !== ch) {
+        hwDecision = {
+          char: ch,
+          promise: (async () => {
+            try {
+              return await AskziStrokeLoader.hasStrokeData(ch);
+            } catch (e) {
+              return false;
+            }
+          })()
+        };
+      }
+      return hwDecision.promise;
+    }
+
+    function setHwStatus(text) {
+      const el = document.getElementById("hw-status");
+      if (el) el.textContent = text;
+    }
+
+    async function refreshWritePanel() {
+      const ch = currentCharKey;
+      const has = typeof HanziWriter !== "undefined" && (await decideHasStrokes(ch));
+      if (ch !== currentCharKey) return;
+      hwMode = !!has;
+      const badge = document.getElementById("write-mode-badge");
+      const freeBox = document.getElementById("write-free-box");
+      const hwBox = document.getElementById("write-hw-box");
+      const finishBtn = document.getElementById("btn-finish-write");
+      if (hwMode) {
+        badge.textContent = "筆順練習";
+        freeBox.classList.add("hidden");
+        hwBox.classList.remove("hidden");
+        hwBox.classList.add("flex");
+        finishBtn.classList.add("hidden");
+        document.getElementById("write-tip").textContent = "跟著底字一筆一筆寫，寫錯會提醒你；連錯 3 次會自動播放這一筆的示範。";
+        startHwQuiz(ch);
+      } else {
+        badge.textContent = "描紅練習";
+        hwBox.classList.add("hidden");
+        hwBox.classList.remove("flex");
+        freeBox.classList.remove("hidden");
+        finishBtn.classList.remove("hidden");
+        document.getElementById("write-tip").textContent = getCharEntry(ch).writeTip;
+        hwWriter = null;
+        document.getElementById("hw-target").innerHTML = "";
+        resizeCanvas();
+      }
+    }
+
+    function hwFallbackToFree(ch) {
+      // 筆順資料載入失敗時退回描紅模式，不讓小朋友卡住
+      if (ch !== currentCharKey) return;
+      hwMode = false;
+      hwWriter = null;
+      document.getElementById("write-mode-badge").textContent = "描紅練習";
+      const hwBox = document.getElementById("write-hw-box");
+      hwBox.classList.add("hidden");
+      hwBox.classList.remove("flex");
+      document.getElementById("write-free-box").classList.remove("hidden");
+      document.getElementById("btn-finish-write").classList.remove("hidden");
+      document.getElementById("write-tip").textContent = getCharEntry(ch).writeTip;
+      resizeCanvas();
+    }
+
+    function startHwQuiz(ch) {
+      const target = document.getElementById("hw-target");
+      const size = target.clientWidth || (target.parentElement && target.parentElement.clientWidth);
+      if (!size) return; // 面板尚未顯示，等切換到練習頁時 refreshWritePanel 會再呼叫
+      target.innerHTML = "";
+      setHwStatus("跟著底字，一筆一筆慢慢寫。");
+      try {
+        hwWriter = HanziWriter.create("hw-target", ch, {
+          width: size,
+          height: size,
+          padding: 10,
+          showOutline: isGhostVisible,
+          showCharacter: false,
+          strokeColor: "#111827",
+          outlineColor: "#d6d3d1",
+          drawingWidth: 20,
+          charDataLoader: AskziStrokeLoader.charDataLoader,
+          onLoadCharDataError: () => hwFallbackToFree(ch)
+        });
+        hwWriter.quiz({
+          showHintAfterMisses: 3,
+          highlightOnComplete: true,
+          onMistake: (d) => setHwStatus(`第 ${d.strokeNum + 1} 筆好像不太對，再試一次！`),
+          onCorrectStroke: (d) => setHwStatus(`第 ${d.strokeNum + 1} 筆寫對了，很好！`),
+          onComplete: () => {
+            setHwStatus("全部寫完了，太棒了！");
+            if (typeof confetti === "function") {
+              confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+            }
+            showToast(`太棒了！「${ch}」筆順練習完成！`);
+          }
+        });
+      } catch (e) {
+        hwFallbackToFree(ch);
+      }
+    }
+
+
+    // ===== 動態測驗（AskziQuizEngine） =====
+    let quizSession = null;
+    let quizPos = 0;
+    let quizCorrectCount = 0;
+    let quizAnsweredTotal = 0;
+    let quizFinished = false;
+    let __quizStaticDS = null;
+
+    function buildQuizDataSources() {
+      if (!__quizStaticDS) {
+        const dictChars = Object.keys(OFFLINE_MOE_DB).map((ch) => {
+          const e = OFFLINE_MOE_DB[ch];
+          return {
+            char: ch,
+            zhuyin: e.p[0].z,
+            polyphones: e.p.map((r) => r.z),
+            words: e.p[0].w || [],
+            radical: e.r
+          };
+        });
+        const sentences = [];
+        Object.keys(SENT_IDX).forEach((ch) => {
+          const zy = readingsOf(ch)[0] || "";
+          SENT_IDX[ch].forEach((i) => {
+            sentences.push({ id: i, char: ch, sentence: SENT_LIST[i], zhuyin: zy });
+          });
+        });
+        const idioms = IDIOM_LIST.map((s, i) => {
+          const parts = s.split("|");
+          return { id: i, idiom: parts[0], zhuyin: decodeZhuyin(parts[1] || ""), explanation: "" };
+        });
+        __quizStaticDS = { dictChars, sentences, idioms };
+      }
+      return {
+        dictChars: __quizStaticDS.dictChars,
+        sentences: __quizStaticDS.sentences,
+        idioms: __quizStaticDS.idioms,
+        vocabBook: notebook.slice()
+      };
+    }
+
+    function updateQuizSummaryUI() {
+      const line = document.getElementById("quiz-summary-line");
+      const btn = document.getElementById("btn-wrong-review");
+      if (!line || typeof AskziQuizEngine === "undefined") return;
+      const sum = AskziQuizEngine.getQuizSummary();
+      if (sum.totalAttempts > 0) {
+        const last = sum.recentHistory[0];
+        line.textContent = `最近一次 ${last.score} 分（答對 ${last.correct}/${last.total} 題）｜最佳成績 ${sum.bestScore} 分`;
+      } else {
+        line.textContent = "還沒有測驗紀錄，來挑戰第一回合吧！";
+      }
+      if (sum.wrongCount > 0) {
+        btn.classList.remove("hidden");
+        btn.textContent = `錯題重練（${sum.wrongCount} 題）`;
+      } else {
+        btn.classList.add("hidden");
+      }
+    }
+
+    function startQuizSession(mode) {
+      quizSession = AskziQuizEngine.createQuizSession(buildQuizDataSources(), { count: 10, mode });
+      quizPos = 0;
+      quizCorrectCount = 0;
+      quizAnsweredTotal = 0;
+      quizScore = 0;
+      quizFinished = false;
+      document.getElementById("quiz-score").textContent = "0";
+      if (!quizSession.questions.length) {
+        document.getElementById("quiz-type-label").textContent = "測驗";
+        document.getElementById("quiz-question").textContent = mode === "wrong_review" ? "錯題本是空的，太厲害了！" : "目前沒有可以出的題目。";
+        document.getElementById("quiz-options").innerHTML = "";
+        document.getElementById("btn-skip-quiz").classList.add("hidden");
+        return;
+      }
+      renderQuizQuestion();
+    }
+
     function loadQuiz() {
-      const item = QUIZ_BANK[quizIdx % QUIZ_BANK.length];
+      updateQuizSummaryUI();
+      if (!quizSession || quizFinished) {
+        startQuizSession("normal");
+      } else {
+        renderQuizQuestion();
+      }
+    }
+
+    function currentQuestion() {
+      return quizSession && quizSession.questions[quizPos];
+    }
+
+    function renderQuizQuestion() {
+      const q = currentQuestion();
+      if (!q) return;
       quizAnswered = false;
-      document.getElementById("quiz-question").textContent = item.q;
+      document.getElementById("quiz-type-label").textContent = q.typeLabel + (q.isFromVocabBook ? "・生字本" : "") + `（第 ${quizPos + 1} / ${quizSession.questions.length} 題）`;
+      document.getElementById("quiz-question").textContent = q.prompt;
       document.getElementById("quiz-feedback").classList.add("hidden");
       document.getElementById("btn-next-quiz").classList.add("hidden");
-
+      document.getElementById("btn-skip-quiz").classList.remove("hidden");
       const optsEl = document.getElementById("quiz-options");
       optsEl.innerHTML = "";
-      item.options.forEach((opt, idx) => {
+      q.options.forEach((opt, idx) => {
         const b = document.createElement("button");
         b.className = "p-3 rounded-xl border-2 border-stone-200 hover:border-amber-500 text-sm font-bold text-stone-800 transition text-center";
         b.textContent = opt;
@@ -2426,31 +3381,87 @@
     function handleQuizAnswer(selectedIdx, btnEl) {
       if (quizAnswered) return;
       quizAnswered = true;
-      const item = QUIZ_BANK[quizIdx % QUIZ_BANK.length];
+      const q = currentQuestion();
+      if (!q) return;
+      const res = AskziQuizEngine.submitAnswer(q, selectedIdx);
+      quizAnsweredTotal += 1;
       const fb = document.getElementById("quiz-feedback");
       fb.classList.remove("hidden", "bg-amber-50", "text-amber-800", "bg-rose-50", "text-rose-800");
-
       const buttons = document.getElementById("quiz-options").querySelectorAll("button");
       buttons.forEach((b, i) => {
-        if (i === item.answer) {
+        if (i === res.correctIndex) {
           b.classList.add("border-amber-600", "bg-amber-50", "text-amber-800");
         }
       });
-
-      if (selectedIdx === item.answer) {
+      document.getElementById("btn-skip-quiz").classList.add("hidden");
+      if (res.isCorrect) {
+        quizCorrectCount += 1;
         quizScore += 10;
         document.getElementById("quiz-score").textContent = quizScore;
         fb.classList.add("bg-amber-50", "text-amber-800");
-        fb.textContent = `答對了！＋10 分。${item.explain}`;
+        let extra = "";
+        if (res.removedFromWrongBank) extra = " 這題連對 2 次，已經從錯題本畢業了！";
+        else if (q.isWrongReview && res.currentStreak === 1) extra = " 再答對一次，這題就能離開錯題本！";
+        fb.textContent = `答對了！＋10 分。${res.explanation}${extra}`;
         if (typeof confetti === "function") {
           confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
         }
       } else {
         btnEl.classList.add("border-rose-500", "bg-rose-50", "text-rose-700");
         fb.classList.add("bg-rose-50", "text-rose-800");
-        fb.textContent = `差一點點！${item.explain}`;
+        fb.textContent = `差一點點！這題先收進錯題本，之後可以重練。${res.explanation}`;
       }
-      document.getElementById("btn-next-quiz").classList.remove("hidden");
+      const nextBtn = document.getElementById("btn-next-quiz");
+      nextBtn.textContent = quizPos >= quizSession.questions.length - 1 ? "看成績" : "下一題";
+      nextBtn.classList.remove("hidden");
+      updateQuizSummaryUI();
+    }
+
+    function advanceQuiz() {
+      if (!quizSession || quizFinished) {
+        startQuizSession("normal");
+        return;
+      }
+      if (quizPos >= quizSession.questions.length - 1) {
+        finishQuiz();
+        return;
+      }
+      quizPos += 1;
+      renderQuizQuestion();
+    }
+
+    function finishQuiz() {
+      quizFinished = true;
+      const summary = AskziQuizEngine.finishQuizSession(quizSession, {
+        totalAnswered: quizAnsweredTotal,
+        correctCount: quizCorrectCount
+      });
+      const fb = document.getElementById("quiz-feedback");
+      fb.classList.remove("hidden", "bg-rose-50", "text-rose-800");
+      fb.classList.add("bg-amber-50", "text-amber-800");
+      fb.textContent = `這一回合結束！答對 ${quizCorrectCount} / ${quizAnsweredTotal} 題，成績 ${summary.record.score} 分。${summary.wrongBankCount ? `錯題本目前有 ${summary.wrongBankCount} 題，可以用「錯題重練」複習。` : "錯題本是空的，全部都記住了！"}`;
+      document.getElementById("quiz-options").innerHTML = "";
+      document.getElementById("quiz-question").textContent = "回合結束";
+      document.getElementById("quiz-type-label").textContent = "成績";
+      document.getElementById("btn-skip-quiz").classList.add("hidden");
+      const nextBtn = document.getElementById("btn-next-quiz");
+      nextBtn.textContent = "再來一回合";
+      nextBtn.classList.remove("hidden");
+      updateQuizSummaryUI();
+    }
+
+    function skipQuiz() {
+      const q = currentQuestion();
+      if (!q || quizAnswered || quizFinished) return;
+      const res = AskziQuizEngine.skipWeirdQuestion(quizSession, q, buildQuizDataSources());
+      if (res.replacement) {
+        quizSession.questions[quizPos] = res.replacement;
+        renderQuizQuestion();
+        showToast("已換一題新的給你！");
+      } else {
+        showToast("跳過這題，不扣分。");
+        advanceQuiz();
+      }
     }
 
     // 語音辨識處理
@@ -3099,6 +4110,7 @@
       document.getElementById("tab-write-mode").className = "flex-1 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white transition";
       document.getElementById("tab-quiz-mode").className = "flex-1 py-2 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100 transition";
       resizeCanvas();
+      refreshWritePanel();
     });
 
     document.getElementById("tab-quiz-mode").addEventListener("click", () => {
@@ -3113,9 +4125,17 @@
       isGhostVisible = !isGhostVisible;
       document.getElementById("ghost-char").classList.toggle("hidden", !isGhostVisible);
       document.getElementById("btn-toggle-ghost").textContent = isGhostVisible ? "隱藏底字" : "顯示底字";
+      if (hwMode && hwWriter) {
+        if (isGhostVisible) hwWriter.showOutline();
+        else hwWriter.hideOutline();
+      }
     });
 
     document.getElementById("btn-clear-canvas").addEventListener("click", () => {
+      if (hwMode) {
+        startHwQuiz(currentCharKey);
+        return;
+      }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     });
 
@@ -3131,8 +4151,22 @@
     });
 
     document.getElementById("btn-next-quiz").addEventListener("click", () => {
-      quizIdx += 1;
-      loadQuiz();
+      advanceQuiz();
+    });
+
+    document.getElementById("btn-skip-quiz").addEventListener("click", () => {
+      skipQuiz();
+    });
+
+    document.getElementById("btn-wrong-review").addEventListener("click", () => {
+      startQuizSession("wrong_review");
+      if (quizSession && !quizSession.questions.length) {
+        showToast("錯題本是空的，太厲害了！");
+      }
+    });
+
+    document.getElementById("btn-hw-animate").addEventListener("click", () => {
+      if (hwWriter) hwWriter.animateCharacter();
     });
 
     // 內購解鎖彈窗與試用額度控制

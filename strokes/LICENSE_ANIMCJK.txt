@@ -1,0 +1,6 @@
+筆順向量資料來源：AnimCJK (svgsZhHant)
+https://github.com/parsimonhi/animCJK
+Derived from MakeMeAHanzi project and Arphic PL KaitiM fonts.
+Licensed under the Arphic Public License / LGPL (Arphic Technology Co., Ltd.)
+本資料由 AnimCJK 的 SVG 向量轉換為 Hanzi Writer JSON 格式（座標翻轉），
+依 Arphic Public License 條款使用。
