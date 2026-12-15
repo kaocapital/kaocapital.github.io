@@ -80,6 +80,10 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="btn-open-guide" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>教學</span>
+        </button>
         <button id="btn-speed-toggle" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-700 flex items-center gap-1 transition">
           <i data-lucide="volume-2" class="w-3.5 h-3.5 text-amber-600"></i>
           <span id="speed-label">正常語速</span>
@@ -308,6 +312,10 @@
             <li>② 回到這裡</li>
             <li>③ 按「一鍵貼上並啟用」就完成了</li>
           </ol>
+          <button id="btn-ai-open-guide" class="w-full py-2 rounded-xl border border-amber-300 text-amber-800 hover:bg-amber-50 text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            看圖文教學（一步一步帶你做）
+          </button>
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition shadow-sm">
             <i data-lucide="key-round" class="w-4 h-4"></i>
             到 Google 申請免費金鑰
@@ -473,6 +481,101 @@
       </button>
     </div>
   </nav>
+
+  <!-- 使用教學（全屏覆蓋層，隨時可從頂部「教學」按鈕打開） -->
+  <div id="guide-overlay" class="hidden fixed inset-0 z-[60] bg-stone-100 overflow-y-auto">
+    <div class="sticky top-0 z-10 bg-amber-600 text-white shadow">
+      <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+        <h2 class="text-base font-bold flex items-center gap-2">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+          使用教學
+        </h2>
+        <button id="btn-close-guide" aria-label="關閉教學" class="p-2 rounded-full hover:bg-amber-700 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-4 py-5 pb-16 space-y-4">
+
+      <!-- 1. 語音查字 -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
+        <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="mic" class="w-5 h-5 text-amber-600"></i>
+          一、語音查字（最常用的功能）
+        </h3>
+        <ol class="text-sm text-stone-700 leading-relaxed space-y-2 list-none">
+          <li><strong class="text-amber-700">按住「按住說話」按鈕</strong>，說出想查的字，例如：「斗篷的斗怎麼寫？」或「飽餐一頓的飽」，放開按鈕就會查。</li>
+          <li>也可以直接在上方輸入框<strong>打字查詢</strong>（打國字或注音都可以），或點字卡上的字來看說明。</li>
+          <li>如果語音把同音字聽錯，畫面會跳出<strong>「你要查哪一個？」</strong>的候選字，點正確的那一個就好，不會直接給錯字。</li>
+        </ol>
+      </section>
+
+      <!-- 2. 查字結果 -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
+        <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="layout-grid" class="w-5 h-5 text-amber-600"></i>
+          二、查字結果怎麼看
+        </h3>
+        <ul class="text-sm text-stone-700 leading-relaxed space-y-2.5">
+          <li><strong class="text-amber-700">田字格大字</strong>：查到的字會放在大大的田字格裡，看清楚每一筆寫在哪個位置；按結果下方的按鈕，可以到「寫字與測驗」頁<strong>描紅練寫</strong>，還有聽音辨字小測驗。</li>
+          <li><strong class="text-amber-700">造詞</strong>：這個字可以組成的詞語，幫小朋友把字和詞連起來記。</li>
+          <li><strong class="text-amber-700">成語</strong>：含有這個字的成語，點了還可以聽朗讀（不是每個字都有成語）。</li>
+          <li><strong class="text-amber-700">造句</strong>：教育部的例句，看這個字在句子裡實際怎麼用。</li>
+        </ul>
+      </section>
+
+      <!-- 3. 生字本 -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
+        <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="book-marked" class="w-5 h-5 text-amber-600"></i>
+          三、生字本（把不會的字存起來複習）
+        </h3>
+        <ol class="text-sm text-stone-700 leading-relaxed space-y-2 list-none">
+          <li>查到想複習的字，在結果頁按<strong class="text-amber-700">「加入生字本」</strong>。</li>
+          <li>到畫面下方<strong>「生字本」</strong>頁，就能看到存起來的字，隨時點開複習。</li>
+          <li>考試前可以用<strong>「考前聽寫」</strong>：App 會一個一個唸出生字本的字，讓小朋友寫下來練習。</li>
+        </ol>
+      </section>
+
+      <!-- 4. AI 聰明查字（進階） -->
+      <section id="guide-ai-key" class="bg-white rounded-2xl p-5 shadow-sm border border-amber-300 space-y-3 scroll-mt-20">
+        <h3 class="text-base font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-amber-600"></i>
+          四、AI 聰明查字（進階・選用，家長設定）
+        </h3>
+        <p class="text-sm text-stone-700 leading-relaxed">
+          小朋友用講的查字時，語音常把同音字聽錯。設定好這個功能後，App 會請 AI 依照整句話的意思幫忙選字，比較不會查錯字。需要貼上你自己申請的<strong>免費 Gemini API 金鑰</strong>，照下面五步做：
+        </p>
+
+        <div class="space-y-4 text-sm text-stone-700 leading-relaxed">
+          <div>
+            <p><strong class="text-amber-700">步驟一：</strong>在查字頁下方的「AI 聰明查字（家長設定・選用）」卡片裡，按<strong>「到 Google 申請免費金鑰」</strong>，會打開 Google 的頁面。</p>
+          </div>
+          <div>
+            <p><strong class="text-amber-700">步驟二：</strong>在 Google 頁面按右上角的<strong>「Create API key」</strong>按鈕（就是下圖圈起來的地方）：</p>
+            <img src="/guide-create-key.png" alt="在 Google AI Studio 頁面按右上角 Create API key 按鈕的示意圖" class="mt-2 w-full rounded-xl border border-stone-200" loading="lazy" />
+          </div>
+          <div>
+            <p><strong class="text-amber-700">步驟三：</strong>金鑰建立好後，按金鑰旁邊的<strong>複製圖示</strong>（兩個疊在一起的方框），把金鑰複製起來：</p>
+            <img src="/guide-copy-key.png" alt="按金鑰旁邊的複製圖示複製金鑰的示意圖" class="mt-2 w-full rounded-xl border border-stone-200" loading="lazy" />
+          </div>
+          <div>
+            <p><strong class="text-amber-700">步驟四：</strong>回到 App，在同一張卡片按<strong>「一鍵貼上並啟用」</strong>。</p>
+          </div>
+          <div>
+            <p><strong class="text-amber-700">步驟五：</strong>按<strong>「測試連線」</strong>，看到「連線成功」後按<strong>「儲存」</strong>，並確認下方「啟用 AI 聰明查字」的開關是<strong>打開</strong>的，就完成了。</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-3 text-xs text-amber-900 leading-relaxed">
+          提醒：金鑰只存在你自己的手機裡，查詢用的是你自己的免費額度，不會傳到其他地方。<strong>不設定也完全沒關係</strong>，App 照常用原本的方式查字，不受影響。
+        </div>
+      </section>
+
+      <p class="text-center text-xs text-stone-400 pt-2">以後想再看這份教學，隨時按 App 上方的「教學」按鈕就可以打開。</p>
+    </div>
+  </div>
 
   <!-- Google Play 免費試查 + NT$30 單次內購永久解鎖彈窗 -->
   <div id="pro-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -3083,11 +3186,36 @@
 
     window.addEventListener("resize", resizeCanvas);
 
+    // 使用教學覆蓋層：頂部「教學」按鈕隨時可開；第一次開啟 App 自動顯示一次
+    const GUIDE_SEEN_LS = "xiaosheng_guide_seen_v1";
+    const guideOverlay = document.getElementById("guide-overlay");
+    function openGuide(scrollToAi) {
+      guideOverlay.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      if (scrollToAi) {
+        const target = document.getElementById("guide-ai-key");
+        if (target) setTimeout(() => target.scrollIntoView({ block: "start" }), 60);
+      } else {
+        guideOverlay.scrollTop = 0;
+      }
+    }
+    function closeGuide() {
+      guideOverlay.classList.add("hidden");
+      document.body.style.overflow = "";
+      try { localStorage.setItem(GUIDE_SEEN_LS, "1"); } catch (e) {}
+    }
+    document.getElementById("btn-open-guide").addEventListener("click", () => openGuide(false));
+    document.getElementById("btn-close-guide").addEventListener("click", closeGuide);
+    document.getElementById("btn-ai-open-guide").addEventListener("click", () => openGuide(true));
+
     // 初始化
     initAiSettings();
     if (typeof lucide !== "undefined") {
       lucide.createIcons();
     }
+    let guideSeen = false;
+    try { guideSeen = !!localStorage.getItem(GUIDE_SEEN_LS); } catch (e) {}
+    if (!guideSeen) openGuide(false);
     selectCharacter("龜");
     loadQuiz();
   </script>
