@@ -8,6 +8,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="/hanzi-writer.min.js"></script>
+  <script src="/cedict-data.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     @import url('https://fonts.googleapis.com/earlyaccess/cwtexkai.css');
@@ -76,18 +77,18 @@
         </div>
         <div>
           <h1 class="text-lg font-bold text-stone-800 leading-tight">小聲查字</h1>
-          <p class="text-xs text-stone-500">語音國語字典</p>
+          <p class="text-xs text-stone-500" data-i18n="app_subtitle">語音國語字典</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
         <button id="btn-open-guide" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1 transition shadow-sm">
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-          <span>教學</span>
+          <span data-i18n="guide_btn">教學</span>
         </button>
         <button id="btn-speed-toggle" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-700 flex items-center gap-1 transition">
           <i data-lucide="volume-2" class="w-3.5 h-3.5 text-amber-600"></i>
-          <span id="speed-label">正常語速</span>
+          <span id="speed-label" data-i18n="speed_normal">正常語速</span>
         </button>
         <button id="btn-open-pro" style="display:none" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 text-xs font-semibold flex items-center gap-1 transition">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
@@ -109,7 +110,7 @@
             <input
               id="search-input"
               type="text"
-              placeholder="輸入國字、注音，或說「請問鬱怎麼寫？」"
+              placeholder="輸入國字、注音，或說「請問鬱怎麼寫？」" data-i18n-ph="search_ph"
               class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white text-base"
             />
             <button id="btn-search-submit" aria-label="查詢" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-stone-500 hover:text-amber-600 hover:bg-amber-50 transition">
@@ -119,7 +120,7 @@
 
           <button id="btn-voice-search" class="shrink-0 h-11 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium text-base flex items-center gap-1.5 shadow-sm transition">
             <i data-lucide="mic" class="w-4 h-4"></i>
-            <span id="voice-btn-text">按住說話</span>
+            <span id="voice-btn-text" data-i18n="voice_btn">按住說話</span>
           </button>
         </div>
 
@@ -127,28 +128,28 @@
         <div id="voice-status-bar" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-            <span id="voice-status-text">正在聆聽中… 請說出想查的國字或詞語</span>
+            <span id="voice-status-text" data-i18n="voice_status">正在聆聽中… 請說出想查的國字或詞語</span>
           </div>
-          <button id="btn-voice-stop" class="text-amber-700 font-semibold underline">停止</button>
+          <button id="btn-voice-stop" class="text-amber-700 font-semibold underline" data-i18n="voice_stop">停止</button>
         </div>
 
         <!-- 你是不是要查：本機猜出最可能的正確詞，點一下就查 -->
         <div id="didyoumean" class="hidden rounded-xl bg-amber-50 border-2 border-amber-300 px-3 py-3">
           <div class="flex items-start gap-2">
             <button id="btn-didyoumean" class="flex-1 text-left active:scale-[0.98] transition">
-              <span class="block text-sm font-semibold text-amber-700">你是不是要查</span>
+              <span class="block text-sm font-semibold text-amber-700" data-i18n="dym_title">你是不是要查</span>
               <span id="didyoumean-word" class="text-2xl font-bold text-amber-800 leading-tight"></span>
-              <span class="block text-xs font-medium text-amber-600 mt-0.5">點一下就查這個詞</span>
+              <span class="block text-xs font-medium text-amber-600 mt-0.5" data-i18n="dym_hint">點一下就查這個詞</span>
             </button>
-            <button id="btn-didyoumean-close" class="text-sm font-semibold text-amber-700 underline shrink-0 pt-1">先不要</button>
+            <button id="btn-didyoumean-close" class="text-sm font-semibold text-amber-700 underline shrink-0 pt-1" data-i18n="not_now">先不要</button>
           </div>
         </div>
 
         <!-- 同音字／多候選選字區：有多個可能時讓小朋友自己點 -->
         <div id="char-picker" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-base font-bold text-amber-800">你要查哪一個？點一點</span>
-            <button id="btn-picker-close" class="text-sm font-semibold text-amber-700 underline">先不要</button>
+            <span class="text-base font-bold text-amber-800" data-i18n="picker_title">你要查哪一個？點一點</span>
+            <button id="btn-picker-close" class="text-sm font-semibold text-amber-700 underline" data-i18n="not_now">先不要</button>
           </div>
           <div id="char-picker-buttons" class="grid grid-cols-3 gap-2"></div>
         </div>
@@ -156,12 +157,12 @@
         <!-- AI 聰明查字思考中提示 -->
         <div id="ai-status" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800 flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-          <span>AI 幫忙想一想…</span>
+          <span data-i18n="ai_thinking">AI 幫忙想一想…</span>
         </div>
 
         <!-- 快捷易錯字 / 熱門查詢 -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-          <span class="text-xs font-medium text-stone-400 shrink-0 mr-1">熱門難字：</span>
+          <span class="text-xs font-medium text-stone-400 shrink-0 mr-1" data-i18n="hot_chars">熱門難字：</span>
           <div id="quick-chars" class="flex items-center gap-1.5"></div>
         </div>
 
@@ -207,7 +208,7 @@
 
               <!-- 破音字切換列 -->
               <div id="polyphone-bar" class="hidden flex-wrap items-center gap-1.5">
-                <span class="text-xs text-stone-400">破音字：</span>
+                <span class="text-xs text-stone-400" data-i18n="poly_label">破音字：</span>
                 <div id="polyphone-buttons" class="flex flex-wrap gap-1"></div>
               </div>
             </div>
@@ -217,11 +218,11 @@
           <div class="sm:ml-auto flex sm:flex-col gap-2">
             <button id="btn-bookmark" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-sm font-semibold text-stone-700 flex items-center justify-center gap-1.5 transition">
               <i data-lucide="bookmark" class="w-4 h-4 text-amber-500"></i>
-              <span id="bookmark-text">加入生字本</span>
+              <span id="bookmark-text" data-i18n="bookmark_add">加入生字本</span>
             </button>
             <button id="btn-go-write" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition">
               <i data-lucide="pen-tool" class="w-4 h-4"></i>
-              <span>跟著寫一遍</span>
+              <span data-i18n="go_write">跟著寫一遍</span>
             </button>
           </div>
           </div>
@@ -232,14 +233,23 @@
           <div class="flex items-center justify-between">
             <span class="text-base font-bold text-amber-900 flex items-center gap-1.5">
               <i data-lucide="graduation-cap" class="w-5 h-5 text-amber-600"></i>
-              小老師白話講解
+              <span data-i18n="explain_title">小老師白話講解</span>
             </span>
             <button id="btn-speak-explain" class="text-sm text-amber-800 hover:underline font-medium flex items-center gap-1">
               <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
-              <span>唸給孩子聽</span>
+              <span data-i18n="speak_explain">唸給孩子聽</span>
             </button>
           </div>
           <p id="display-meaning" class="text-lg text-stone-700 leading-relaxed"></p>
+        </div>
+
+        <!-- 英文釋義（CC-CEDICT）v25 -->
+        <div id="en-gloss-box" class="hidden rounded-xl bg-sky-50/70 border border-sky-200/70 p-4 space-y-1.5">
+          <h3 class="text-base font-bold text-sky-900 flex items-center gap-1.5">
+            <i data-lucide="languages" class="w-5 h-5 text-sky-600"></i>
+            <span data-i18n="en_gloss_title">英文釋義</span>
+          </h3>
+          <p id="display-en-gloss" class="text-lg text-stone-700 leading-relaxed"></p>
         </div>
 
         <!-- 造詞與例句 -->
@@ -247,7 +257,7 @@
           <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-4 space-y-2.5">
             <h3 class="text-base font-bold text-stone-600 flex items-center gap-1.5">
               <i data-lucide="layers" class="w-5 h-5 text-amber-600"></i>
-              常用造詞（點擊可朗讀）
+              <span data-i18n="words_title">常用造詞（點擊可朗讀）</span>
             </h3>
             <div id="display-words" class="flex flex-wrap gap-2"></div>
           </div>
@@ -255,7 +265,7 @@
           <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-4 space-y-2.5">
             <h3 class="text-base font-bold text-stone-600 flex items-center gap-1.5">
               <i data-lucide="message-square-quote" class="w-5 h-5 text-amber-600"></i>
-              換你造句（自己練習）
+              <span data-i18n="example_title">換你造句（自己練習）</span>
             </h3>
             <p id="display-example" class="text-lg text-stone-700 leading-relaxed"></p>
           </div>
@@ -266,7 +276,7 @@
         <div id="idiom-box" class="hidden rounded-xl bg-amber-50/70 border border-amber-200/70 p-4 space-y-2.5">
           <h3 class="text-base font-bold text-amber-900 flex items-center gap-1.5">
             <i data-lucide="book-open" class="w-5 h-5 text-amber-600"></i>
-            成語（點擊可朗讀）
+            <span data-i18n="idioms_title">成語（點擊可朗讀）</span>
           </h3>
           <div id="display-idioms" class="space-y-2"></div>
         </div>
@@ -275,7 +285,7 @@
         <div id="sentence-box" class="hidden rounded-xl bg-stone-50 border border-stone-200/70 p-4 space-y-2.5">
           <h3 class="text-base font-bold text-stone-600 flex items-center gap-1.5">
             <i data-lucide="pen-line" class="w-5 h-5 text-amber-600"></i>
-            例句參考（教育部例句）
+            <span data-i18n="sentences_title">例句參考（教育部例句）</span>
           </h3>
           <div id="display-sentences" class="space-y-2"></div>
         </div>
@@ -283,7 +293,7 @@
         <div id="confusing-box" class="rounded-xl bg-rose-50/60 border border-rose-200/70 p-4 space-y-2">
           <h3 class="text-base font-bold text-rose-900 flex items-center gap-1.5">
             <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>
-            寫作業常搞混！注意區分
+            <span data-i18n="confusing_title">寫作業常搞混！注意區分</span>
           </h3>
           <p id="display-confusing" class="text-base sm:text-lg text-stone-700 leading-relaxed"></p>
         </div>
@@ -294,7 +304,7 @@
         <button id="btn-ai-settings-toggle" class="w-full flex items-center justify-between px-4 py-3 text-left">
           <span class="flex items-center gap-2 text-base font-bold text-stone-700">
             <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
-            AI 聰明查字（家長設定・選用）
+            <span data-i18n="ai_card_title">AI 聰明查字（家長設定・選用）</span>
           </span>
           <span class="flex items-center gap-2 shrink-0">
             <span id="ai-status-text" class="text-xs font-semibold text-stone-400">未設定</span>
@@ -350,16 +360,55 @@
           <p class="text-xs text-stone-400 leading-relaxed">提醒：金鑰只會用來連線 Google 的 Gemini 服務（generativelanguage.googleapis.com），不會傳到我們或任何其他地方；查詢的句子會送到 Google 用你的額度處理。</p>
         </div>
       </div>
+
+      <!-- 語言與顯示（家長設定）v25 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 overflow-hidden">
+        <div class="w-full flex items-center px-4 py-3">
+          <span class="flex items-center gap-2 text-base font-bold text-stone-700">
+            <i data-lucide="languages" class="w-4 h-4 text-amber-600"></i>
+            <span data-i18n="settings_title">語言與顯示（家長設定）</span>
+          </span>
+        </div>
+        <div class="px-4 pb-4 pt-3 space-y-3 border-t border-stone-100">
+          <label class="block space-y-1.5">
+            <span class="text-sm font-medium text-stone-500" data-i18n="set_ui_lang">介面語言</span>
+            <select id="set-ui-lang" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base">
+              <option value="zh-TW">繁體中文</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label class="block space-y-1.5">
+            <span class="text-sm font-medium text-stone-500" data-i18n="set_pron">拼音顯示</span>
+            <select id="set-pron-mode" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base">
+              <option value="zhuyin" data-i18n="opt_zhuyin">注音</option>
+              <option value="pinyin" data-i18n="opt_pinyin">拼音</option>
+              <option value="both" data-i18n="opt_both">注音＋拼音</option>
+            </select>
+          </label>
+          <label class="block space-y-1.5">
+            <span class="text-sm font-medium text-stone-500" data-i18n="set_asr">語音辨識語言</span>
+            <select id="set-asr-lang" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base">
+              <option value="zh-TW" data-i18n="opt_asr_tw">國語（台灣）</option>
+              <option value="zh-CN" data-i18n="opt_asr_cn">普通话（中國大陸）</option>
+              <option value="en-US" data-i18n="opt_asr_en">English（用英文意思查字）</option>
+            </select>
+          </label>
+          <label class="flex items-center justify-between rounded-xl bg-stone-50 border border-stone-200 px-3.5 py-3 cursor-pointer">
+            <span class="text-base font-bold text-stone-700" data-i18n="set_gloss">顯示英文釋義</span>
+            <input id="set-en-gloss" type="checkbox" class="w-5 h-5 accent-amber-600" />
+          </label>
+        </div>
+      </div>
     </section>
 
     <!-- 視圖 2：手寫描紅練習與小測驗 -->
     <section id="view-practice" class="hidden space-y-4">
       <!-- 切換練習模式 -->
       <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-stone-200 flex gap-1">
-        <button id="tab-write-mode" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-amber-600 text-white transition">
+        <button id="tab-write-mode" data-i18n="tab_write" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-amber-600 text-white transition">
           田字格描紅練習
         </button>
-        <button id="tab-quiz-mode" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-stone-600 hover:bg-stone-100 transition">
+        <button id="tab-quiz-mode" data-i18n="tab_quiz" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-stone-600 hover:bg-stone-100 transition">
           聽音辨字挑戰
         </button>
       </div>
@@ -368,10 +417,10 @@
       <div id="panel-write" class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 flex flex-col items-center space-y-4">
         <div class="w-full flex items-center justify-between">
           <div>
-            <h2 class="text-base font-bold text-stone-800">練習寫字：<span id="write-char-label" class="text-amber-700">龜</span> <span id="write-mode-badge" class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold align-middle">筆順練習</span></h2>
+            <h2 class="text-base font-bold text-stone-800">練習寫字：<span id="write-char-label" class="text-amber-700">龜</span> <span id="write-mode-badge" data-i18n="mode_stroke" class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold align-middle">筆順練習</span></h2>
             <p id="write-tip" class="text-sm text-stone-500 mt-0.5">筆順小提醒：先寫上方撇刀，再寫中間身體與尾巴。</p>
           </div>
-          <button id="btn-toggle-ghost" class="px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-sm font-medium text-stone-700">
+          <button id="btn-toggle-ghost" data-i18n="hide_ghost" class="px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-sm font-medium text-stone-700">
             隱藏底字
           </button>
         </div>
@@ -389,17 +438,17 @@
             <div id="hw-target" class="absolute inset-0 flex items-center justify-center"></div>
           </div>
           <p id="hw-status" class="text-sm font-semibold text-amber-700 min-h-[1.25rem]">跟著底字，一筆一筆慢慢寫。</p>
-          <button id="btn-hw-animate" class="px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-sm font-semibold text-stone-700">看筆順示範</button>
+          <button id="btn-hw-animate" data-i18n="hw_animate" class="px-3 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-sm font-semibold text-stone-700">看筆順示範</button>
         </div>
 
         <div class="flex items-center gap-2.5 w-full max-w-xs">
           <button id="btn-clear-canvas" class="flex-1 py-3 rounded-xl border border-stone-200 hover:bg-stone-50 text-sm font-semibold text-stone-700 flex items-center justify-center gap-1.5">
             <i data-lucide="eraser" class="w-4 h-4"></i>
-            <span>重寫</span>
+            <span data-i18n="btn_rewrite">重寫</span>
           </button>
           <button id="btn-finish-write" class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold flex items-center justify-center gap-1.5">
             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            <span>寫好了！</span>
+            <span data-i18n="btn_finish">寫好了！</span>
           </button>
         </div>
       </div>
@@ -408,8 +457,8 @@
       <div id="panel-quiz" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-base font-bold text-stone-800">國字小測驗</h2>
-            <p class="text-sm text-stone-500">造句、注音、成語混合出題，答錯的字會收進錯題本複習</p>
+            <h2 class="text-base font-bold text-stone-800" data-i18n="quiz_title">國字小測驗</h2>
+            <p class="text-sm text-stone-500" data-i18n="quiz_sub">造句、注音、成語混合出題，答錯的字會收進錯題本複習</p>
           </div>
           <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-sm font-bold">
             本回合得分：<span id="quiz-score">0</span>
@@ -419,7 +468,7 @@
         <div class="flex items-center justify-between gap-2">
           <p id="quiz-summary-line" class="text-xs text-stone-500">還沒有測驗紀錄，來挑戰第一回合吧！</p>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btn-clear-wrong" class="hidden px-2 py-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-medium underline underline-offset-2">清空錯題本</button>
+            <button id="btn-clear-wrong" class="hidden px-2 py-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-medium underline underline-offset-2"data-i18n="clear_wrong">清空錯題本</button>
             <button id="btn-wrong-review" class="hidden shrink-0 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold">錯題重練（0 題）</button>
           </div>
         </div>
@@ -429,7 +478,7 @@
             <span id="quiz-type-label" class="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">題目</span>
             <button id="btn-speak-quiz" class="text-sm text-stone-600 hover:text-amber-700 flex items-center gap-1 font-medium">
               <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-              <span>唸題目</span>
+              <span data-i18n="speak_quiz">唸題目</span>
             </button>
           </div>
           <p id="quiz-question" class="text-xl font-bold text-stone-800 leading-relaxed"></p>
@@ -437,13 +486,13 @@
 
         <div id="quiz-options" class="grid grid-cols-2 gap-2.5"></div>
 
-        <button id="btn-skip-quiz" class="w-full py-2.5 rounded-xl border border-dashed border-stone-300 hover:bg-stone-50 text-stone-500 text-sm font-semibold">
+        <button id="btn-skip-quiz" data-i18n="skip_quiz" class="w-full py-2.5 rounded-xl border border-dashed border-stone-300 hover:bg-stone-50 text-stone-500 text-sm font-semibold">
           這題怪怪的，跳過不扣分
         </button>
 
         <div id="quiz-feedback" class="hidden rounded-xl p-3.5 text-base leading-relaxed"></div>
 
-        <button id="btn-next-quiz" class="hidden w-full py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold">
+        <button id="btn-next-quiz" data-i18n="next_quiz" class="hidden w-full py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold">
           下一題
         </button>
       </div>
@@ -454,23 +503,23 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
-            <h2 class="text-base font-bold text-stone-800">我的生字本</h2>
+            <h2 class="text-base font-bold text-stone-800" data-i18n="notebook_title">我的生字本</h2>
             <span id="notebook-count" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">已收錄 0 字</span>
           </div>
-          <p class="text-sm text-stone-500 mt-0.5">買斷版無字數上限，可一鍵開啟考前語音聽寫</p>
+          <p class="text-sm text-stone-500 mt-0.5" data-i18n="notebook_sub">買斷版無字數上限，可一鍵開啟考前語音聽寫</p>
         </div>
         <button id="btn-dictation" class="px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold flex items-center justify-center gap-1.5 transition shrink-0">
           <i data-lucide="headphones" class="w-4 h-4"></i>
-          <span id="dictation-btn-text">開始考前聽寫</span>
+          <span id="dictation-btn-text" data-i18n="dictation_start">開始考前聽寫</span>
         </button>
       </div>
 
       <div id="dictation-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-center justify-between gap-3">
         <div>
-          <div class="text-sm font-bold text-amber-900">考前聽寫進行中</div>
+          <div class="text-sm font-bold text-amber-900" data-i18n="dictation_running">考前聽寫進行中</div>
           <div id="dictation-status" class="text-sm text-amber-800 mt-0.5">準備開始朗讀…</div>
         </div>
-        <button id="btn-stop-dictation" class="px-3 py-2 rounded-lg bg-white border border-amber-300 text-amber-900 text-sm font-semibold hover:bg-amber-100">
+        <button id="btn-stop-dictation" data-i18n="stop_dictation" class="px-3 py-2 rounded-lg bg-white border border-amber-300 text-amber-900 text-sm font-semibold hover:bg-amber-100">
           停止聽寫
         </button>
       </div>
@@ -483,6 +532,7 @@
       本程式字詞資料取自中華民國教育部《國語辭典簡編本》<br>
       （<a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener" class="underline">dict.concised.moe.edu.tw</a>），依創用 CC「姓名標示-禁止改作 3.0 臺灣」授權條款使用。<br>
       筆順資料：AnimCJK（Arphic Public License）／筆順引擎：Hanzi Writer（MIT License）<br>
+      <span data-i18n="license_cedict">英文釋義與英文反查：CC-CEDICT（MDBG 發布），依 CC BY-SA 4.0 授權使用</span><br>
       <a href="/privacy-policy.html" class="underline">隱私權政策</a>
     </p>
   </main>
@@ -492,15 +542,15 @@
     <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
       <button data-nav="lookup" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-600 font-semibold">
         <i data-lucide="mic" class="w-5 h-5"></i>
-        <span class="text-xs">語音查字</span>
+        <span class="text-xs" data-i18n="nav_lookup">語音查字</span>
       </button>
       <button data-nav="practice" class="nav-btn flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-stone-800">
         <i data-lucide="pen-tool" class="w-5 h-5"></i>
-        <span class="text-xs">寫字與測驗</span>
+        <span class="text-xs" data-i18n="nav_practice">寫字與測驗</span>
       </button>
       <button data-nav="notebook" class="nav-btn flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-stone-800">
         <i data-lucide="book-marked" class="w-5 h-5"></i>
-        <span class="text-xs">生字本</span>
+        <span class="text-xs" data-i18n="nav_notebook">生字本</span>
       </button>
     </div>
   </nav>
@@ -511,7 +561,7 @@
       <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
         <h2 class="text-base font-bold flex items-center gap-2">
           <i data-lucide="book-open" class="w-5 h-5"></i>
-          使用教學
+          <span data-i18n="guide_title">使用教學</span>
         </h2>
         <button id="btn-close-guide" aria-label="關閉教學" class="p-2 rounded-full hover:bg-amber-700 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -525,12 +575,12 @@
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
         <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
           <i data-lucide="mic" class="w-5 h-5 text-amber-600"></i>
-          一、語音查字（最常用的功能）
+          <span data-i18n="guide_s1_title">一、語音查字（最常用的功能）</span>
         </h3>
         <ol class="text-base text-stone-700 leading-relaxed space-y-2 list-none">
-          <li><strong class="text-amber-700">按住「按住說話」按鈕</strong>，說出想查的字，例如：「斗篷的斗怎麼寫？」或「飽餐一頓的飽」，放開按鈕就會查。</li>
-          <li>也可以直接在上方輸入框<strong>打字查詢</strong>（打國字或注音都可以），或點字卡上的字來看說明。</li>
-          <li>如果語音把同音字聽錯，畫面會跳出<strong>「你要查哪一個？」</strong>的候選字，點正確的那一個就好，不會直接給錯字。</li>
+          <li data-i18n="guide_s1_1"><strong class="text-amber-700">按住「按住說話」按鈕</strong>，說出想查的字，例如：「斗篷的斗怎麼寫？」或「飽餐一頓的飽」，放開按鈕就會查。</li>
+          <li data-i18n="guide_s1_2">也可以直接在上方輸入框<strong>打字查詢</strong>（打國字或注音都可以），或點字卡上的字來看說明。</li>
+          <li data-i18n="guide_s1_3">如果語音把同音字聽錯，畫面會跳出<strong>「你要查哪一個？」</strong>的候選字，點正確的那一個就好，不會直接給錯字。</li>
         </ol>
       </section>
 
@@ -538,13 +588,13 @@
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
         <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
           <i data-lucide="layout-grid" class="w-5 h-5 text-amber-600"></i>
-          二、查字結果怎麼看
+          <span data-i18n="guide_s2_title">二、查字結果怎麼看</span>
         </h3>
         <ul class="text-base text-stone-700 leading-relaxed space-y-2.5">
-          <li><strong class="text-amber-700">田字格大字</strong>：查到的字會放在大大的田字格裡，看清楚每一筆寫在哪個位置；按結果下方的按鈕，可以到「寫字與測驗」頁<strong>描紅練寫</strong>，還有聽音辨字小測驗。</li>
-          <li><strong class="text-amber-700">造詞</strong>：這個字可以組成的詞語，幫小朋友把字和詞連起來記。</li>
-          <li><strong class="text-amber-700">成語</strong>：含有這個字的成語，點了還可以聽朗讀（不是每個字都有成語）。</li>
-          <li><strong class="text-amber-700">造句</strong>：教育部的例句，看這個字在句子裡實際怎麼用。</li>
+          <li data-i18n="guide_s2_1"><strong class="text-amber-700">田字格大字</strong>：查到的字會放在大大的田字格裡，看清楚每一筆寫在哪個位置；按結果下方的按鈕，可以到「寫字與測驗」頁<strong>描紅練寫</strong>，還有聽音辨字小測驗。</li>
+          <li data-i18n="guide_s2_2"><strong class="text-amber-700">造詞</strong>：這個字可以組成的詞語，幫小朋友把字和詞連起來記。</li>
+          <li data-i18n="guide_s2_3"><strong class="text-amber-700">成語</strong>：含有這個字的成語，點了還可以聽朗讀（不是每個字都有成語）。</li>
+          <li data-i18n="guide_s2_4"><strong class="text-amber-700">造句</strong>：教育部的例句，看這個字在句子裡實際怎麼用。</li>
         </ul>
       </section>
 
@@ -552,12 +602,12 @@
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80 space-y-3">
         <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
           <i data-lucide="book-marked" class="w-5 h-5 text-amber-600"></i>
-          三、生字本（把不會的字存起來複習）
+          <span data-i18n="guide_s3_title">三、生字本（把不會的字存起來複習）</span>
         </h3>
         <ol class="text-base text-stone-700 leading-relaxed space-y-2 list-none">
-          <li>查到想複習的字，在結果頁按<strong class="text-amber-700">「加入生字本」</strong>。</li>
-          <li>到畫面下方<strong>「生字本」</strong>頁，就能看到存起來的字，隨時點開複習。</li>
-          <li>考試前可以用<strong>「考前聽寫」</strong>：App 會一個一個唸出生字本的字，讓小朋友寫下來練習。</li>
+          <li data-i18n="guide_s3_1">查到想複習的字，在結果頁按<strong class="text-amber-700">「加入生字本」</strong>。</li>
+          <li data-i18n="guide_s3_2">到畫面下方<strong>「生字本」</strong>頁，就能看到存起來的字，隨時點開複習。</li>
+          <li data-i18n="guide_s3_3">考試前可以用<strong>「考前聽寫」</strong>：App 會一個一個唸出生字本的字，讓小朋友寫下來練習。</li>
         </ol>
       </section>
 
@@ -565,38 +615,38 @@
       <section id="guide-ai-key" class="bg-white rounded-2xl p-5 shadow-sm border border-amber-300 space-y-3 scroll-mt-20">
         <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
           <i data-lucide="sparkles" class="w-5 h-5 text-amber-600"></i>
-          四、AI 聰明查字（進階・選用，家長設定）
+          <span data-i18n="guide_s4_title">四、AI 聰明查字（進階・選用，家長設定）</span>
         </h3>
-        <p class="text-base text-stone-700 leading-relaxed">
+        <p class="text-base text-stone-700 leading-relaxed" data-i18n="guide_s4_intro">
           小朋友用講的查字時，語音常把同音字聽錯。設定好這個功能後，App 會請 AI 依照整句話的意思幫忙選字，比較不會查錯字。需要貼上你自己申請的<strong>免費 Gemini API 金鑰</strong>，照下面五步做：
         </p>
 
         <div class="space-y-4 text-base text-stone-700 leading-relaxed">
           <div>
-            <p><strong class="text-amber-700">步驟一：</strong>在查字頁下方的「AI 聰明查字（家長設定・選用）」卡片裡，按<strong>「到 Google 申請免費金鑰」</strong>，會打開 Google 的頁面。</p>
+            <p data-i18n="guide_s4_1"><strong class="text-amber-700">步驟一：</strong>在查字頁下方的「AI 聰明查字（家長設定・選用）」卡片裡，按<strong>「到 Google 申請免費金鑰」</strong>，會打開 Google 的頁面。</p>
           </div>
           <div>
-            <p><strong class="text-amber-700">步驟二：</strong>在 Google 頁面按右上角的<strong>「Create API key」</strong>按鈕（就是下圖圈起來的地方）：</p>
+            <p data-i18n="guide_s4_2"><strong class="text-amber-700">步驟二：</strong>在 Google 頁面按右上角的<strong>「Create API key」</strong>按鈕（就是下圖圈起來的地方）：</p>
             <img src="/guide-create-key.png" alt="在 Google AI Studio 頁面按右上角 Create API key 按鈕的示意圖" class="mt-2 w-full rounded-xl border border-stone-200" loading="lazy" />
           </div>
           <div>
-            <p><strong class="text-amber-700">步驟三：</strong>金鑰建立好後，按金鑰旁邊的<strong>複製圖示</strong>（兩個疊在一起的方框），把金鑰複製起來：</p>
+            <p data-i18n="guide_s4_3"><strong class="text-amber-700">步驟三：</strong>金鑰建立好後，按金鑰旁邊的<strong>複製圖示</strong>（兩個疊在一起的方框），把金鑰複製起來：</p>
             <img src="/guide-copy-key.png" alt="按金鑰旁邊的複製圖示複製金鑰的示意圖" class="mt-2 w-full rounded-xl border border-stone-200" loading="lazy" />
           </div>
           <div>
-            <p><strong class="text-amber-700">步驟四：</strong>回到 App，在同一張卡片按<strong>「一鍵貼上並啟用」</strong>。</p>
+            <p data-i18n="guide_s4_4"><strong class="text-amber-700">步驟四：</strong>回到 App，在同一張卡片按<strong>「一鍵貼上並啟用」</strong>。</p>
           </div>
           <div>
-            <p><strong class="text-amber-700">步驟五：</strong>按<strong>「測試連線」</strong>，看到「連線成功」後按<strong>「儲存」</strong>，並確認下方「啟用 AI 聰明查字」的開關是<strong>打開</strong>的，就完成了。</p>
+            <p data-i18n="guide_s4_5"><strong class="text-amber-700">步驟五：</strong>按<strong>「測試連線」</strong>，看到「連線成功」後按<strong>「儲存」</strong>，並確認下方「啟用 AI 聰明查字」的開關是<strong>打開</strong>的，就完成了。</p>
           </div>
         </div>
 
-        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-3 text-sm text-amber-900 leading-relaxed">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-3 text-sm text-amber-900 leading-relaxed" data-i18n="guide_s4_note">
           提醒：金鑰只存在你自己的手機裡，查詢用的是你自己的免費額度，不會傳到其他地方。<strong>不設定也完全沒關係</strong>，App 照常用原本的方式查字，不受影響。
         </div>
       </section>
 
-      <p class="text-center text-sm text-stone-400 pt-2">以後想再看這份教學，隨時按 App 上方的「教學」按鈕就可以打開。</p>
+      <p class="text-center text-sm text-stone-400 pt-2" data-i18n="guide_footer">以後想再看這份教學，隨時按 App 上方的「教學」按鈕就可以打開。</p>
     </div>
   </div>
 
@@ -2925,13 +2975,13 @@ const AskziStrokeLoader = (() => {
       const reading = entry.readings[currentReadingIdx];
 
       document.getElementById("display-char").textContent = entry.char;
-      document.getElementById("display-zhuyin").textContent = reading.zhuyin;
-      document.getElementById("display-pinyin").textContent = reading.pinyin;
+      renderPronunciation(entry, reading);
       document.getElementById("display-radical").textContent = entry.radical;
       document.getElementById("display-strokes").textContent =
         typeof entry.strokes === "number" ? `${entry.strokes} 畫` : entry.strokes;
       document.getElementById("display-grade").textContent = entry.grade;
       document.getElementById("display-meaning").textContent = reading.meaning;
+      updateEnGlossBox();
       document.getElementById("display-example").textContent = reading.example;
       document.getElementById("display-confusing").textContent = entry.confusing;
 
@@ -2949,7 +2999,7 @@ const AskziStrokeLoader = (() => {
               ? "bg-amber-600 text-white"
               : "bg-stone-100 hover:bg-stone-200 text-stone-700"
           }`;
-          b.textContent = r.zhuyin;
+          b.textContent = pronLabel(r);
           b.addEventListener("click", () => selectCharacter(target, idx));
           polyBtns.appendChild(b);
         });
@@ -2990,7 +3040,7 @@ const AskziStrokeLoader = (() => {
           if (totalWords >= 10) break;
           const chip = document.createElement("button");
           chip.className = "px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-base font-semibold text-stone-700 flex items-center gap-1 transition";
-          const zy = wordZhuyinOf(w);
+          const zy = wordPronDisplay(w);
           chip.innerHTML = zy
             ? `<span>${w}</span><span class="text-xs text-amber-600 font-medium">${zy}</span>`
             : `<span>${w}</span>`;
@@ -3011,7 +3061,7 @@ const AskziStrokeLoader = (() => {
           const pair = IDIOM_LIST[i].split("|");
           const row = document.createElement("button");
           row.className = "w-full flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-3 py-2.5 rounded-xl bg-white border border-amber-200/70 hover:border-amber-400 hover:bg-amber-50 text-left transition";
-          row.innerHTML = `<span class="text-lg font-bold text-stone-800 tracking-wide">${pair[0]}</span><span class="text-sm text-amber-700 font-medium">${decodeZhuyin(pair[1])}</span>`;
+          row.innerHTML = `<span class="text-lg font-bold text-stone-800 tracking-wide">${pair[0]}</span><span class="text-sm text-amber-700 font-medium">${idiomPronDisplay(pair[1])}</span>`;
           row.addEventListener("click", () => speakText(pair[0]));
           idiomWrap.appendChild(row);
         });
@@ -3057,7 +3107,7 @@ const AskziStrokeLoader = (() => {
     function updateBookmarkButton() {
       const exists = notebook.includes(currentCharKey);
       const btnText = document.getElementById("bookmark-text");
-      btnText.textContent = exists ? "已收錄生字本" : "加入生字本";
+      btnText.textContent = exists ? t("bookmark_added") : t("bookmark_add");
     }
 
     function renderNotebook() {
@@ -3082,7 +3132,7 @@ const AskziStrokeLoader = (() => {
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="text-base font-bold text-amber-700">${entry.readings[0].zhuyin}</span>
+                <span class="text-base font-bold text-amber-700">${pronLabel(entry.readings[0])}</span>
                 <span class="text-sm text-stone-400">${entry.radical}</span>
               </div>
               <p class="text-sm text-stone-600 truncate mt-0.5">${entry.readings[0].words.join("、")}</p>
@@ -3212,7 +3262,7 @@ const AskziStrokeLoader = (() => {
       const hwBox = document.getElementById("write-hw-box");
       const finishBtn = document.getElementById("btn-finish-write");
       if (hwMode) {
-        badge.textContent = "筆順練習";
+        badge.textContent = t("mode_stroke");
         freeBox.classList.add("hidden");
         hwBox.classList.remove("hidden");
         hwBox.classList.add("flex");
@@ -3237,7 +3287,7 @@ const AskziStrokeLoader = (() => {
       if (ch !== currentCharKey) return;
       hwMode = false;
       hwWriter = null;
-      document.getElementById("write-mode-badge").textContent = "描紅練習";
+      document.getElementById("write-mode-badge").textContent = t("mode_trace");
       const hwBox = document.getElementById("write-hw-box");
       hwBox.classList.add("hidden");
       hwBox.classList.remove("flex");
@@ -4013,6 +4063,7 @@ const AskziStrokeLoader = (() => {
 
     function handleSearchSubmit() {
       const val = document.getElementById("search-input").value;
+      if (handleLatinSearch(val)) return;
       if (!applyLookup(resolveCandidates(val), [val])) {
         showToast("請輸入或說出至少一個中文字喔！");
       }
@@ -4029,7 +4080,7 @@ const AskziStrokeLoader = (() => {
         return;
       }
       recognition = new SpeechRec();
-      recognition.lang = "zh-TW";
+      recognition.lang = getAsrLang();
       recognition.interimResults = true;
       recognition.maxAlternatives = 5;
 
@@ -4042,7 +4093,7 @@ const AskziStrokeLoader = (() => {
         statusBar.classList.remove("hidden");
         voiceBtn.classList.add("listening-pulse", "bg-rose-600");
         voiceBtn.classList.remove("bg-amber-600");
-        document.getElementById("voice-btn-text").textContent = "聆聽中";
+        document.getElementById("voice-btn-text").textContent = t("voice_listening");
       };
 
       recognition.onresult = (event) => {
@@ -4053,10 +4104,17 @@ const AskziStrokeLoader = (() => {
         const last = results[results.length - 1];
         if (last && last.isFinal) {
           // 把所有候選辨識結果一起拿去解析，同音字有歧義時讓小朋友自己選
-          const transcripts = Array.from(last)
+          let transcripts = Array.from(last)
             .map((a) => a.transcript)
             .filter(Boolean);
-          applyLookup(resolveFromTranscripts(transcripts.length ? transcripts : [transcript]), transcripts.length ? transcripts : [transcript]);
+          if (!transcripts.length) transcripts = [transcript];
+          if (getAsrLang() === "en-US" && /[a-zA-Z]/.test(transcript) && !/[一-鿿]/.test(transcript)) {
+            // 英文模式：唸英文意思反查中文字/詞
+            handleLatinSearch(transcript);
+          } else {
+            if (getAsrLang() === "zh-CN") transcripts = transcripts.map(simpToTrad);
+            applyLookup(resolveFromTranscripts(transcripts), transcripts);
+          }
         }
       };
 
@@ -4078,7 +4136,7 @@ const AskziStrokeLoader = (() => {
         statusBar.classList.add("hidden");
         voiceBtn.classList.remove("listening-pulse", "bg-rose-600");
         voiceBtn.classList.add("bg-amber-600");
-        document.getElementById("voice-btn-text").textContent = "按住說話";
+        document.getElementById("voice-btn-text").textContent = t("voice_btn");
       };
 
       recognition.start();
@@ -4110,7 +4168,7 @@ const AskziStrokeLoader = (() => {
 
     document.getElementById("btn-speed-toggle").addEventListener("click", () => {
       speechRate = speechRate === 1.0 ? 0.72 : 1.0;
-      document.getElementById("speed-label").textContent = speechRate === 1.0 ? "正常語速" : "慢速教學";
+      document.getElementById("speed-label").textContent = speechRate === 1.0 ? t("speed_normal") : t("speed_slow");
       showToast(speechRate === 1.0 ? "已切換為正常語速" : "已切換為慢速教學模式");
     });
 
@@ -4156,7 +4214,7 @@ const AskziStrokeLoader = (() => {
     document.getElementById("btn-toggle-ghost").addEventListener("click", () => {
       isGhostVisible = !isGhostVisible;
       document.getElementById("ghost-char").classList.toggle("hidden", !isGhostVisible);
-      document.getElementById("btn-toggle-ghost").textContent = isGhostVisible ? "隱藏底字" : "顯示底字";
+      document.getElementById("btn-toggle-ghost").textContent = isGhostVisible ? t("hide_ghost") : t("show_ghost");
       if (hwMode && hwWriter) {
         if (isGhostVisible) hwWriter.showOutline();
         else hwWriter.hideOutline();
@@ -4267,7 +4325,7 @@ const AskziStrokeLoader = (() => {
       dictationTimers = [];
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       document.getElementById("dictation-banner").classList.add("hidden");
-      document.getElementById("dictation-btn-text").textContent = "開始考前聽寫";
+      document.getElementById("dictation-btn-text").textContent = t("dictation_start");
     }
 
     document.getElementById("btn-dictation").addEventListener("click", () => {
@@ -4282,7 +4340,7 @@ const AskziStrokeLoader = (() => {
       const banner = document.getElementById("dictation-banner");
       const status = document.getElementById("dictation-status");
       banner.classList.remove("hidden");
-      document.getElementById("dictation-btn-text").textContent = "聽寫中…";
+      document.getElementById("dictation-btn-text").textContent = t("dictation_busy");
 
       notebook.forEach((ch, idx) => {
         const entry = getCharEntry(ch);
@@ -4293,7 +4351,7 @@ const AskziStrokeLoader = (() => {
           if (idx === notebook.length - 1) {
             const endTimer = setTimeout(() => {
               status.textContent = "全部聽寫完畢！請核對剛才寫的國字。";
-              document.getElementById("dictation-btn-text").textContent = "開始考前聽寫";
+              document.getElementById("dictation-btn-text").textContent = t("dictation_start");
               dictationTimers = [];
             }, 4200);
             dictationTimers.push(endTimer);
@@ -4329,8 +4387,571 @@ const AskziStrokeLoader = (() => {
     document.getElementById("btn-close-guide").addEventListener("click", closeGuide);
     document.getElementById("btn-ai-open-guide").addEventListener("click", () => openGuide(true));
 
+
+    // ===== v25 海外擴張第一階段 START =====
+    // 注音 → 漢語拼音確定性轉換（Bopomofo → Hanyu Pinyin）
+    // 規則：聲母/韻母對照、ü 規則（n/l 保留 ü、j/q/x 寫 u、零聲母寫 yu-）、
+    // y/w 改寫、聲調符號標在正確母音上（a>o>e>iu 標 u、ui 標 i、其餘標主母音）、輕聲無標。
+
+    const PY_INITIALS = {
+      "ㄅ": "b", "ㄆ": "p", "ㄇ": "m", "ㄈ": "f",
+      "ㄉ": "d", "ㄊ": "t", "ㄋ": "n", "ㄌ": "l",
+      "ㄍ": "g", "ㄎ": "k", "ㄏ": "h",
+      "ㄐ": "j", "ㄑ": "q", "ㄒ": "x",
+      "ㄓ": "zh", "ㄔ": "ch", "ㄕ": "sh", "ㄖ": "r",
+      "ㄗ": "z", "ㄘ": "c", "ㄙ": "s",
+    };
+
+    // 韻母對照：[有聲母時的拼法, 零聲母時的拼法]
+    const PY_FINALS = {
+      "ㄚ": ["a", "a"], "ㄛ": ["o", "o"], "ㄜ": ["e", "e"], "ㄝ": ["e", "ê"],
+      "ㄞ": ["ai", "ai"], "ㄟ": ["ei", "ei"], "ㄠ": ["ao", "ao"], "ㄡ": ["ou", "ou"],
+      "ㄢ": ["an", "an"], "ㄣ": ["en", "en"], "ㄤ": ["ang", "ang"], "ㄥ": ["eng", "eng"],
+      "ㄦ": ["er", "er"],
+      "ㄧ": ["i", "yi"], "ㄧㄚ": ["ia", "ya"], "ㄧㄛ": ["io", "yo"], "ㄧㄝ": ["ie", "ye"],
+      "ㄧㄞ": ["iai", "yai"], "ㄧㄠ": ["iao", "yao"], "ㄧㄡ": ["iu", "you"],
+      "ㄧㄢ": ["ian", "yan"], "ㄧㄣ": ["in", "yin"], "ㄧㄤ": ["iang", "yang"], "ㄧㄥ": ["ing", "ying"],
+      "ㄨ": ["u", "wu"], "ㄨㄚ": ["ua", "wa"], "ㄨㄛ": ["uo", "wo"], "ㄨㄞ": ["uai", "wai"],
+      "ㄨㄟ": ["ui", "wei"], "ㄨㄢ": ["uan", "wan"], "ㄨㄣ": ["un", "wen"],
+      "ㄨㄤ": ["uang", "wang"], "ㄨㄥ": ["ong", "weng"],
+      "ㄩ": ["ü", "yu"], "ㄩㄝ": ["üe", "yue"], "ㄩㄢ": ["üan", "yuan"],
+      "ㄩㄣ": ["ün", "yun"], "ㄩㄥ": ["iong", "yong"],
+    };
+
+    // 由長到短，給切分注音音節時做最長比對
+    const PY_FINAL_KEYS = Object.keys(PY_FINALS).sort((a, b) => b.length - a.length);
+    const PY_INITIAL_KEYS = Object.keys(PY_INITIALS);
+
+    const PY_TONE_MARKS = {
+      a: ["ā", "á", "ǎ", "à"],
+      o: ["ō", "ó", "ǒ", "ò"],
+      e: ["ē", "é", "ě", "è"],
+      i: ["ī", "í", "ǐ", "ì"],
+      u: ["ū", "ú", "ǔ", "ù"],
+      "ü": ["ǖ", "ǘ", "ǚ", "ǜ"],
+    };
+
+    const PY_TONE_CHARS = { "ˊ": 2, "ˇ": 3, "ˋ": 4, "˙": 0 };
+
+    // 把聲調符號放到正確的母音上
+    function pyApplyTone(base, tone) {
+      if (!tone || tone < 1 || tone > 4) return base;
+      let idx = -1;
+      // a > o > e 優先
+      for (const v of ["a", "o", "e"]) {
+        idx = base.indexOf(v);
+        if (idx >= 0) break;
+      }
+      if (idx < 0) {
+        if (base.endsWith("iu")) idx = base.length - 1;      // iu 標 u
+        else if (base.endsWith("ui")) idx = base.length - 1; // ui 標 i
+        else {
+          // 標最後一個母音（i / u / ü）
+          for (let i = base.length - 1; i >= 0; i--) {
+            if ("iuü".includes(base[i])) { idx = i; break; }
+          }
+        }
+      }
+      if (idx < 0) return base;
+      const marked = PY_TONE_MARKS[base[idx]];
+      if (!marked) return base;
+      return base.slice(0, idx) + marked[tone - 1] + base.slice(idx + 1);
+    }
+
+    // 單一注音音節 → 拼音（帶聲調符號）。無法轉換回 null。
+    function zhuyinSyllableToPinyin(syl) {
+      if (!syl) return null;
+      let s = String(syl).trim();
+      if (!s) return null;
+      let tone = 1;
+      // 輕聲符號在注音裡寫在音節前面（如 ˙ㄉㄜ），其餘聲調寫在後面
+      if (s.startsWith("˙")) { tone = 0; s = s.slice(1); }
+      const last = s[s.length - 1];
+      if (PY_TONE_CHARS[last] !== undefined && last !== "˙") {
+        tone = PY_TONE_CHARS[last];
+        s = s.slice(0, -1);
+      }
+      if (s.includes("˙")) { tone = 0; s = s.replace(/˙/g, ""); }
+      if (s.includes("・")) { tone = 0; s = s.replace(/・/g, ""); } // 輕聲另一種寫法（U+30FB，寫在音節後）
+      if (!s) return null;
+
+      let initial = "";
+      let rest = s;
+      // 聲母最長 1 個注音符號
+      if (PY_INITIALS[s[0]]) {
+        initial = s[0];
+        rest = s.slice(1);
+      }
+      const pyInitial = initial ? PY_INITIALS[initial] : "";
+
+      // ㄓㄔㄕㄖㄗㄘㄙ 後面沒有韻母時，拼音補 i（zhi/chi/shi/ri/zi/ci/si）
+      if (rest === "") {
+        if (["ㄓ", "ㄔ", "ㄕ", "ㄖ", "ㄗ", "ㄘ", "ㄙ"].includes(initial)) {
+          return pyApplyTone(pyInitial + "i", tone);
+        }
+        return null;
+      }
+
+      const fin = PY_FINALS[rest];
+      if (!fin) return null;
+      let base = pyInitial + (initial ? fin[0] : fin[1]);
+
+      // ü 規則：ㄐㄑㄒ 後面的 ü 寫成 u（ju/qu/xu、jue、juan、jun）；ㄩㄥ 例外寫 iong
+      if (["ㄐ", "ㄑ", "ㄒ"].includes(initial) && rest.startsWith("ㄩ")) {
+        if (rest === "ㄩㄥ") base = pyInitial + "iong";
+        else base = base.replace(/ü/g, "u");
+      }
+      return pyApplyTone(base, tone);
+    }
+
+    // 把連寫的注音字串（詞/成語用）切成音節陣列（不含聲調處理，聲調符號跟在音節後）
+    function splitZhuyinSyllables(zStr) {
+      const s = String(zStr || "");
+      const out = [];
+      let i = 0;
+      while (i < s.length) {
+        let j = i;
+        let syl = "";
+        if (s[j] === "˙") { syl += s[j]; j++; } // 輕聲在前
+        if (j < s.length && PY_INITIALS[s[j]] && !PY_FINALS[s[j]]) { syl += s[j]; j++; }
+        // 韻母最長比對
+        let matched = "";
+        for (const fk of PY_FINAL_KEYS) {
+          if (s.startsWith(fk, j)) { matched = fk; break; }
+        }
+        if (matched) { syl += matched; j += matched.length; }
+        if (j < s.length && PY_TONE_CHARS[s[j]] !== undefined && s[j] !== "˙") { syl += s[j]; j++; }
+        if (j < s.length && s[j] === "・") { syl += s[j]; j++; } // 輕聲符號（寫在音節後）
+        if (j === i) { // 無法辨識的字元，跳過避免無限迴圈（務必推進 i）
+          i = i + 1;
+          continue;
+        }
+        out.push(syl);
+        i = j;
+      }
+      return out;
+    }
+
+    // 整串注音（單字或詞）→ 拼音（音節以空白相連）
+    function zhuyinToPinyin(zStr) {
+      if (!zStr) return null;
+      const syls = splitZhuyinSyllables(zStr);
+      if (!syls.length) return null;
+      const parts = syls.map(zhuyinSyllableToPinyin);
+      if (parts.some((p) => p === null)) return null;
+      return parts.join(" ");
+    }
+
+    // 去掉拼音聲調符號，並把 ü 歸一化成 u（搜尋比對用標準形）
+    const PY_TONE_STRIP = {};
+    for (const [base, marks] of Object.entries(PY_TONE_MARKS)) {
+      for (const m of marks) PY_TONE_STRIP[m] = base;
+    }
+    function pinyinToneless(p) {
+      if (!p) return "";
+      let out = "";
+      for (const ch of String(p).toLowerCase()) out += PY_TONE_STRIP[ch] || ch;
+      return out.replace(/ü/g, "u").replace(/[^a-z]/g, "");
+    }
+
+    // 拼音模糊形：平翹舌與鼻音韻尾不分（第二層比對用）
+    function pinyinFuzzy(toneLess) {
+      let s = String(toneLess || "");
+      s = s.replace(/^(zh|ch|sh)/, (m) => ({ zh: "z", ch: "c", sh: "s" }[m]));
+      s = s.replace(/ang$/, "an").replace(/eng$/, "en").replace(/ing$/, "in");
+      return s;
+    }
+
+    // ===== v25 海外擴張第一階段：設定（localStorage）=====
+    const PRON_MODE_LS = "askzi_pron_mode_v1";   // zhuyin | pinyin | both
+    const ASR_LANG_LS = "askzi_asr_lang_v1";     // zh-TW | zh-CN | en-US
+    const UI_LANG_LS = "askzi_ui_lang_v1";       // zh-TW | en（ja/ko 之後加，只需補 I18N 字串與 option）
+    const EN_GLOSS_LS = "askzi_en_gloss_v1";     // 英文釋義開關
+    function lsGet(k, dft) { try { return localStorage.getItem(k) || dft; } catch (e) { return dft; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function getPronMode() { const v = lsGet(PRON_MODE_LS, "zhuyin"); return ["zhuyin", "pinyin", "both"].includes(v) ? v : "zhuyin"; }
+    function getAsrLang() { const v = lsGet(ASR_LANG_LS, "zh-TW"); return ["zh-TW", "zh-CN", "en-US"].includes(v) ? v : "zh-TW"; }
+    function getUiLang() { const v = lsGet(UI_LANG_LS, "zh-TW"); return (v === "zh-TW" || I18N[v]) ? v : "zh-TW"; }
+    function isEnGlossOn() { return lsGet(EN_GLOSS_LS, "false") === "true"; }
+
+    // ===== v25 簡→繁對照（zh-CN 語音辨識回來多為簡體字，查字前先轉繁體；資料：CC-CEDICT 繁簡對照）=====
+    const S2T_MAP = {"丢":"丟","幺":"么","乱":"亂","亘":"亙","亚":"亞","伫":"佇","来":"來","仑":"侖","侣":"侶","侠":"俠","伥":"倀","俩":"倆","仓":"倉","个":"個","们":"們","伦":"倫","伟":"偉","侧":"側","侦":"偵","伪":"偽","伧":"傖","伞":"傘","备":"備","偬":"傯","传":"傳","伛":"傴","债":"債","伤":"傷","倾":"傾","偻":"僂","仅":"僅","佥":"僉","侨":"僑","侥":"僥","价":"價","仪":"儀","侬":"儂","亿":"億","侩":"儈","俭":"儉","傧":"儐","俦":"儔","侪":"儕","尽":"儘","偿":"償","优":"優","储":"儲","俪":"儷","㑩":"儸","傥":"儻","俨":"儼","兑":"兌","儿":"兒","内":"內","两":"兩","册":"冊","幂":"冪","冻":"凍","凛":"凜","凯":"凱","别":"別","删":"刪","则":"則","锉":"剉","刹":"剎","刚":"剛","剥":"剝","剐":"剮","剀":"剴","创":"創","铲":"剷","剧":"劇","刘":"劉","刽":"劊","刿":"劌","剑":"劍","剂":"劑","劲":"勁","动":"動","务":"務","勋":"勛","胜":"勝","劳":"勞","势":"勢","励":"勵","劝":"勸","匀":"勻","匦":"匭","汇":"匯","匮":"匱","区":"區","协":"協","却":"卻","厌":"厭","厉":"厲","叁":"參","参":"參","丛":"叢","吴":"吳","呐":"吶","吕":"呂","员":"員","呗":"唄","问":"問","哑":"啞","启":"啟","衔":"啣","唤":"喚","丧":"喪","乔":"喬","单":"單","哟":"喲","呛":"嗆","啬":"嗇","吗":"嗎","呜":"嗚","唢":"嗩","哔":"嗶","叹":"嘆","喽":"嘍","呕":"嘔","啧":"嘖","尝":"嘗","哗":"嘩","唠":"嘮","啸":"嘯","叽":"嘰","𫫇":"噁","嘘":"噓","哒":"噠","哝":"噥","嗳":"噯","喷":"噴","吨":"噸","当":"噹","咛":"嚀","吓":"嚇","噜":"嚕","呖":"嚦","咙":"嚨","严":"嚴","嘤":"嚶","啭":"囀","嗫":"囁","嚣":"囂","呓":"囈","啰":"囉","苏":"囌","嘱":"囑","啮":"囓","囱":"囪","囵":"圇","国":"國","围":"圍","园":"園","圆":"圓","图":"圖","团":"團","垭":"埡","执":"執","坚":"堅","垩":"堊","尧":"堯","报":"報","场":"場","块":"塊","茔":"塋","坞":"塢","尘":"塵","堑":"塹","垫":"墊","坠":"墜","堕":"墮","坟":"墳","垦":"墾","坛":"壇","压":"壓","垒":"壘","圹":"壙","垆":"壚","垄":"壟","坜":"壢","坝":"壩","壮":"壯","壶":"壺","寿":"壽","够":"夠","梦":"夢","夹":"夾","奂":"奐","奥":"奧","奁":"奩","夺":"奪","奋":"奮","妆":"妝","姗":"姍","娱":"娛","娄":"婁","妇":"婦","娲":"媧","妫":"媯","媪":"媼","妈":"媽","袅":"嫋","妪":"嫗","妩":"嫵","娴":"嫻","娆":"嬈","婵":"嬋","娇":"嬌","嫱":"嬙","嫒":"嬡","嬷":"嬤","嫔":"嬪","婴":"嬰","婶":"嬸","孙":"孫","学":"學","孪":"孿","宫":"宮","寝":"寢","实":"實","宁":"寧","审":"審","写":"寫","宽":"寬","宠":"寵","宝":"寶","将":"將","专":"專","寻":"尋","对":"對","导":"導","鲜":"尟","尴":"尷","届":"屆","屉":"屜","屡":"屢","层":"層","屦":"屨","属":"屬","冈":"岡","岛":"島","峡":"峽","岗":"崗","峥":"崢","岚":"嵐","崭":"嶄","岖":"嶇","嵚":"嶔","崂":"嶗","峤":"嶠","嵘":"嶸","岭":"嶺","屿":"嶼","峦":"巒","巅":"巔","卺":"巹","帅":"帥","师":"師","帐":"帳","带":"帶","帧":"幀","帏":"幃","帼":"幗","帜":"幟","币":"幣","帮":"幫","库":"庫","厕":"廁","厢":"廂","厩":"廄","厦":"廈","厨":"廚","厮":"廝","庙":"廟","厂":"廠","庑":"廡","废":"廢","广":"廣","廪":"廩","庐":"廬","厅":"廳","弑":"弒","张":"張","强":"強","弹":"彈","弥":"彌","弯":"彎","彦":"彥","径":"徑","从":"從","徕":"徠","复":"復","彻":"徹","恒":"恆","耻":"恥","悦":"悅","怅":"悵","闷":"悶","凄":"悽","恶":"惡","恼":"惱","恽":"惲","恻":"惻","爱":"愛","惬":"愜","悫":"愨","诉":"愬","怆":"愴","恺":"愷","忾":"愾","态":"態","愠":"慍","惨":"慘","惭":"慚","恸":"慟","惯":"慣","怂":"慫","虑":"慮","悭":"慳","庆":"慶","忧":"憂","惫":"憊","怜":"憐","凭":"憑","愦":"憒","惮":"憚","愤":"憤","悯":"憫","宪":"憲","忆":"憶","恳":"懇","应":"應","懔":"懍","怼":"懟","懑":"懣","恹":"懨","惩":"懲","懒":"懶","怀":"懷","悬":"懸","忏":"懺","惧":"懼","慑":"懾","恋":"戀","戆":"戇","戬":"戩","战":"戰","戏":"戲","户":"戶","抛":"拋","挟":"挾","扪":"捫","扫":"掃","抡":"掄","挣":"掙","挂":"掛","拣":"揀","扬":"揚","换":"換","挥":"揮","构":"搆","损":"損","摇":"搖","捣":"搗","抢":"搶","掴":"摑","掼":"摜","搂":"摟","挚":"摯","抠":"摳","抟":"摶","掺":"摻","捞":"撈","撑":"撐","挠":"撓","掸":"撣","拨":"撥","抚":"撫","扑":"撲","挞":"撻","捡":"撿","拥":"擁","掳":"擄","择":"擇","击":"擊","挡":"擋","担":"擔","挤":"擠","𢬍":"擫","拟":"擬","摈":"擯","拧":"擰","搁":"擱","掷":"擲","扩":"擴","撷":"擷","摆":"擺","擞":"擻","扰":"擾","撵":"攆","拢":"攏","拦":"攔","搀":"攙","撺":"攛","携":"攜","摄":"攝","攒":"攢","挛":"攣","摊":"攤","搅":"攪","揽":"攬","败":"敗","叙":"敘","敌":"敵","数":"數","敛":"斂","毙":"斃","斓":"斕","斩":"斬","斫":"斲","断":"斷","时":"時","晋":"晉","昼":"晝","晕":"暈","晖":"暉","畅":"暢","暂":"暫","晔":"曄","历":"曆","昙":"曇","晓":"曉","暧":"曖","旷":"曠","书":"書","会":"會","胧":"朧","术":"朮","东":"東","栅":"柵","栀":"梔","条":"條","枭":"梟","弃":"棄","枣":"棗","栋":"棟","栈":"棧","桠":"椏","杨":"楊","枫":"楓","桢":"楨","业":"業","极":"極","荣":"榮","枪":"槍","杠":"槓","梿":"槤","椁":"槨","桨":"槳","桩":"樁","乐":"樂","枞":"樅","楼":"樓","标":"標","枢":"樞","样":"樣","树":"樹","桦":"樺","桡":"橈","桥":"橋","机":"機","椭":"橢","横":"橫","档":"檔","桧":"檜","检":"檢","樯":"檣","槟":"檳","柠":"檸","槛":"檻","柜":"櫃","橹":"櫓","榈":"櫚","栉":"櫛","椟":"櫝","橼":"櫞","栎":"櫟","橱":"櫥","枥":"櫪","橥":"櫫","榇":"櫬","榉":"櫸","棂":"櫺","樱":"櫻","栏":"欄","权":"權","栾":"欒","榄":"欖","钦":"欽","欧":"歐","欤":"歟","欢":"歡","岁":"歲","归":"歸","殁":"歿","残":"殘","殒":"殞","殇":"殤","殚":"殫","殓":"殮","殡":"殯","歼":"殲","杀":"殺","壳":"殼","毁":"毀","殴":"毆","毡":"氈","氇":"氌","气":"氣","氢":"氫","氩":"氬","氲":"氳","决":"決","没":"沒","冲":"沖","况":"況","汹":"洶","浃":"浹","泾":"涇","凉":"涼","泪":"淚","净":"淨","沦":"淪","渊":"淵","浅":"淺","涣":"渙","减":"減","涡":"渦","测":"測","浑":"渾","凑":"湊","汤":"湯","沟":"溝","温":"溫","湿":"溼","沧":"滄","灭":"滅","涤":"滌","荥":"滎","沪":"滬","滞":"滯","渗":"滲","卤":"滷","浒":"滸","滚":"滾","满":"滿","渔":"漁","沤":"漚","汉":"漢","涟":"漣","渍":"漬","涨":"漲","渐":"漸","浆":"漿","颍":"潁","泼":"潑","洁":"潔","潜":"潛","润":"潤","溃":"潰","涩":"澀","浇":"澆","涝":"澇","涧":"澗","渑":"澠","泽":"澤","浍":"澮","淀":"澱","浊":"濁","浓":"濃","泞":"濘","济":"濟","涛":"濤","滥":"濫","滨":"濱","溅":"濺","滤":"濾","渎":"瀆","泻":"瀉","浏":"瀏","濒":"瀕","泸":"瀘","沥":"瀝","潇":"瀟","潴":"瀦","泷":"瀧","濑":"瀨","潋":"瀲","澜":"瀾","滩":"灘","灏":"灝","湾":"灣","滦":"灤","滟":"灩","灾":"災","为":"為","乌":"烏","烃":"烴","无":"無","炼":"煉","炜":"煒","烟":"煙","茕":"煢","焕":"煥","烦":"煩","炀":"煬","荧":"熒","热":"熱","炽":"熾","烨":"燁","灯":"燈","炖":"燉","烧":"燒","烫":"燙","焖":"燜","营":"營","灿":"燦","烛":"燭","烩":"燴","烬":"燼","焘":"燾","烁":"爍","炉":"爐","烂":"爛","争":"爭","爷":"爺","尔":"爾","墙":"牆","笺":"牋","牍":"牘","牵":"牽","荦":"犖","犊":"犢","牺":"犧","状":"狀","狭":"狹","狈":"狽","狰":"猙","犹":"猶","狲":"猻","狱":"獄","狮":"獅","奖":"獎","独":"獨","狯":"獪","狞":"獰","获":"獲","猎":"獵","犷":"獷","兽":"獸","獭":"獺","献":"獻","猕":"獼","猡":"玀","𤞤":"玁","现":"現","珐":"琺","珲":"琿","玮":"瑋","琐":"瑣","瑶":"瑤","莹":"瑩","玛":"瑪","琏":"璉","玑":"璣","瑷":"璦","珰":"璫","环":"環","玺":"璽","琼":"瓊","珑":"瓏","璎":"瓔","瓯":"甌","产":"產","亩":"畝","毕":"畢","画":"畫","异":"異","畴":"疇","叠":"疊","痉":"痙","痹":"痺","疴":"痾","疯":"瘋","疡":"瘍","痪":"瘓","瘗":"瘞","疮":"瘡","疟":"瘧","疗":"療","痨":"癆","痫":"癇","疠":"癘","瘪":"癟","痒":"癢","疖":"癤","癞":"癩","癣":"癬","瘾":"癮","痈":"癰","瘫":"癱","癫":"癲","发":"發","皑":"皚","皲":"皸","皱":"皺","盗":"盜","盏":"盞","监":"監","盘":"盤","卢":"盧","荡":"盪","眦":"眥","众":"眾","睁":"睜","睐":"睞","睾":"睪","眯":"瞇","瞒":"瞞","睑":"瞼","眬":"矓","瞩":"矚","矫":"矯","砚":"硯","硕":"碩","码":"碼","砖":"磚","碛":"磧","矶":"磯","础":"礎","碍":"礙","矿":"礦","砺":"礪","砾":"礫","矾":"礬","砻":"礱","禄":"祿","祸":"禍","祯":"禎","禅":"禪","礼":"禮","祷":"禱","秃":"禿","税":"稅","秆":"稈","禀":"稟","种":"種","称":"稱","稣":"穌","积":"積","颖":"穎","秾":"穠","穑":"穡","秽":"穢","稳":"穩","窝":"窩","洼":"窪","穷":"窮","窑":"窯","窥":"窺","窜":"竄","窍":"竅","窦":"竇","窃":"竊","竞":"競","笔":"筆","笋":"筍","笕":"筧","筝":"箏","节":"節","箧":"篋","笃":"篤","筛":"篩","筚":"篳","篓":"簍","箪":"簞","简":"簡","篑":"簣","箫":"簫","签":"簽","篮":"籃","筹":"籌","箓":"籙","箨":"籜","籁":"籟","笼":"籠","笾":"籩","篱":"籬","箩":"籮","粤":"粵","糁":"糝","粪":"糞","粮":"糧","籴":"糴","粜":"糶","纠":"糾","纪":"紀","纣":"紂","约":"約","红":"紅","纡":"紆","纥":"紇","纨":"紈","纫":"紉","纹":"紋","纳":"納","纽":"紐","纾":"紓","纯":"純","纰":"紕","纱":"紗","纮":"紘","纸":"紙","级":"級","纷":"紛","纭":"紜","纴":"紝","纺":"紡","细":"細","绅":"紳","绍":"紹","绀":"紺","绐":"紿","绌":"絀","终":"終","组":"組","绊":"絆","结":"結","绝":"絕","绦":"絛","绞":"絞","络":"絡","绚":"絢","给":"給","绒":"絨","统":"統","丝":"絲","绛":"絳","绢":"絹","绑":"綁","绡":"綃","绥":"綏","经":"經","综":"綜","绿":"綠","绸":"綢","绻":"綣","绶":"綬","维":"維","绾":"綰","纲":"綱","网":"網","缀":"綴","䌽":"綵","纶":"綸","绺":"綹","绮":"綺","绽":"綻","绰":"綽","绫":"綾","绵":"綿","缁":"緇","紧":"緊","绯":"緋","绪":"緒","缄":"緘","线":"線","缉":"緝","缎":"緞","缔":"締","缗":"緡","缘":"緣","编":"編","缓":"緩","缅":"緬","纬":"緯","缈":"緲","练":"練","缇":"緹","萦":"縈","缢":"縊","缒":"縋","绉":"縐","缣":"縑","缚":"縛","缜":"縝","缟":"縞","缛":"縟","县":"縣","缝":"縫","缩":"縮","纵":"縱","纤":"縴","缦":"縵","缕":"縷","缥":"縹","总":"總","绩":"績","绷":"繃","缫":"繅","缪":"繆","缯":"繒","织":"織","缮":"繕","缭":"繚","绕":"繞","绣":"繡","绳":"繩","绘":"繪","茧":"繭","缳":"繯","缴":"繳","绎":"繹","继":"繼","缤":"繽","缱":"繾","续":"續","缠":"纏","缨":"纓","缆":"纜","钵":"缽","罂":"罌","罚":"罰","骂":"罵","罢":"罷","罗":"羅","罴":"羆","羁":"羈","羡":"羨","义":"義","膻":"羶","习":"習","翘":"翹","圣":"聖","闻":"聞","联":"聯","聪":"聰","声":"聲","耸":"聳","聩":"聵","聂":"聶","职":"職","聍":"聹","听":"聽","聋":"聾","肃":"肅","胁":"脅","脉":"脈","胫":"脛","唇":"脣","脱":"脫","胀":"脹","肾":"腎","脑":"腦","肿":"腫","脚":"腳","肠":"腸","肤":"膚","胶":"膠","腻":"膩","胆":"膽","脍":"膾","脓":"膿","脸":"臉","脐":"臍","膑":"臏","腊":"臘","胪":"臚","脏":"臟","脔":"臠","臜":"臢","卧":"臥","临":"臨","与":"與","兴":"興","举":"舉","旧":"舊","舱":"艙","舣":"艤","舰":"艦","舻":"艫","艰":"艱","刍":"芻","苎":"苧","兹":"茲","荆":"荊","庄":"莊","茎":"莖","荚":"莢","苋":"莧","华":"華","莱":"萊","莴":"萵","叶":"葉","着":"著","苇":"葦","药":"葯","荤":"葷","莳":"蒔","莅":"蒞","苍":"蒼","荪":"蓀","盖":"蓋","莲":"蓮","荜":"蓽","蒋":"蔣","葱":"蔥","荫":"蔭","荨":"蕁","荞":"蕎","蒉":"蕢","芜":"蕪","萧":"蕭","荟":"薈","蓟":"薊","芗":"薌","蔷":"薔","萨":"薩","荠":"薺","蓝":"藍","艺":"藝","薮":"藪","蔼":"藹","蔺":"藺","蕲":"蘄","芦":"蘆","蕴":"蘊","𬞟":"蘋","藓":"蘚","兰":"蘭","萝":"蘿","处":"處","虚":"虛","虏":"虜","号":"號","亏":"虧","虬":"虯","蛱":"蛺","蜕":"蛻","蚬":"蜆","蚀":"蝕","猬":"蝟","虾":"蝦","蜗":"蝸","蚂":"螞","萤":"螢","蝼":"螻","蛰":"蟄","蝈":"蟈","蝉":"蟬","蛲":"蟯","蚁":"蟻","蝇":"蠅","蝎":"蠍","蝾":"蠑","蚝":"蠔","蛎":"蠣","蛊":"蠱","蚕":"蠶","蛮":"蠻","卫":"衛","衮":"袞","补":"補","装":"裝","裤":"褲","裢":"褳","褛":"褸","亵":"褻","袄":"襖","裆":"襠","褴":"襤","袜":"襪","䙓":"襬","衬":"襯","袭":"襲","见":"見","规":"規","觅":"覓","视":"視","觎":"覦","亲":"親","觊":"覬","觐":"覲","觑":"覷","觉":"覺","览":"覽","观":"觀","觞":"觴","触":"觸","订":"訂","讣":"訃","计":"計","讯":"訊","讧":"訌","讨":"討","𬣙":"訏","讦":"訐","训":"訓","讪":"訕","讫":"訖","记":"記","讹":"訛","讶":"訝","讼":"訟","诀":"訣","讷":"訥","访":"訪","设":"設","许":"許","诃":"訶","诊":"診","证":"証","诂":"詁","诋":"詆","讵":"詎","诈":"詐","诏":"詔","评":"評","诅":"詛","词":"詞","咏":"詠","诩":"詡","询":"詢","诣":"詣","试":"試","诗":"詩","诧":"詫","诟":"詬","诡":"詭","诠":"詮","诘":"詰","话":"話","该":"該","详":"詳","诙":"詼","诔":"誄","诛":"誅","诓":"誆","认":"認","诳":"誑","诞":"誕","诱":"誘","语":"語","诚":"誠","诫":"誡","诬":"誣","误":"誤","诰":"誥","诵":"誦","诲":"誨","说":"說","谁":"誰","课":"課","诽":"誹","谊":"誼","调":"調","谄":"諂","谆":"諄","谈":"談","诿":"諉","请":"請","诤":"諍","谅":"諒","论":"論","谀":"諛","谍":"諜","谥":"諡","诨":"諢","谛":"諦","谐":"諧","谏":"諫","谕":"諭","谘":"諮","讳":"諱","谙":"諳","谌":"諶","讽":"諷","诸":"諸","谚":"諺","谖":"諼","诺":"諾","谋":"謀","谒":"謁","谓":"謂","誊":"謄","诌":"謅","谎":"謊","谜":"謎","𫍲":"謏","谧":"謐","谑":"謔","谤":"謗","谦":"謙","讲":"講","谢":"謝","谣":"謠","谟":"謨","谪":"謫","谬":"謬","讴":"謳","谨":"謹","谩":"謾","谲":"譎","讥":"譏","谮":"譖","识":"識","谭":"譚","谱":"譜","译":"譯","议":"議","谴":"譴","护":"護","誉":"譽","读":"讀","变":"變","詟":"讋","雠":"讎","谗":"讒","让":"讓","谶":"讖","赞":"讚","谠":"讜","谳":"讞","岂":"豈","竖":"豎","艳":"豔","猪":"豬","猫":"貓","贝":"貝","贞":"貞","负":"負","财":"財","贡":"貢","贫":"貧","货":"貨","贩":"販","贪":"貪","贯":"貫","责":"責","贮":"貯","赀":"貲","贰":"貳","贵":"貴","贬":"貶","买":"買","贷":"貸","费":"費","贴":"貼","贻":"貽","贸":"貿","贺":"賀","贲":"賁","赂":"賂","赁":"賃","贿":"賄","赅":"賅","资":"資","贾":"賈","贼":"賊","赈":"賑","赊":"賒","宾":"賓","赐":"賜","赏":"賞","赔":"賠","赓":"賡","贤":"賢","卖":"賣","贱":"賤","赋":"賦","质":"質","账":"賬","赌":"賭","赖":"賴","赚":"賺","购":"購","赛":"賽","贽":"贄","赘":"贅","赠":"贈","赡":"贍","赢":"贏","赆":"贐","赃":"贓","赎":"贖","赝":"贗","赣":"贛","赶":"趕","赵":"趙","趋":"趨","迹":"跡","践":"踐","踊":"踴","跄":"蹌","跸":"蹕","蹒":"蹣","踪":"蹤","跷":"蹺","跶":"躂","趸":"躉","踌":"躊","跻":"躋","跃":"躍","踯":"躑","踬":"躓","蹰":"躕","蹑":"躡","躏":"躪","躯":"軀","车":"車","轧":"軋","轨":"軌","军":"軍","轩":"軒","轫":"軔","轭":"軛","软":"軟","轸":"軫","轴":"軸","轲":"軻","轶":"軼","轼":"軾","较":"較","载":"載","轾":"輊","辄":"輒","辅":"輔","轻":"輕","辆":"輛","辉":"輝","辋":"輞","辍":"輟","辇":"輦","辈":"輩","轮":"輪","辑":"輯","辏":"輳","输":"輸","辐":"輻","辗":"輾","舆":"輿","毂":"轂","辖":"轄","辕":"轅","辘":"轆","转":"轉","辙":"轍","轿":"轎","轰":"轟","辔":"轡","轳":"轤","办":"辦","辞":"辭","辫":"辮","辩":"辯","农":"農","迳":"逕","这":"這","连":"連","进":"進","运":"運","过":"過","达":"達","违":"違","遥":"遙","逊":"遜","递":"遞","远":"遠","适":"適","迟":"遲","迁":"遷","选":"選","遗":"遺","辽":"遼","迈":"邁","还":"還","迩":"邇","边":"邊","逻":"邏","逦":"邐","邮":"郵","乡":"鄉","邹":"鄒","邬":"鄔","邓":"鄧","郑":"鄭","邻":"鄰","郸":"鄲","邝":"鄺","郦":"酈","酝":"醞","医":"醫","酱":"醬","酦":"醱","酿":"釀","衅":"釁","释":"釋","钊":"釗","钉":"釘","针":"針","钓":"釣","钏":"釧","钗":"釵","钠":"鈉","钝":"鈍","钣":"鈑","钞":"鈔","钮":"鈕","钧":"鈞","钙":"鈣","钛":"鈦","铃":"鈴","钴":"鈷","钹":"鈸","钰":"鈺","钸":"鈽","铀":"鈾","钿":"鈿","钾":"鉀","钜":"鉅","铇":"鉋","铂":"鉑","钳":"鉗","铆":"鉚","铅":"鉛","钩":"鉤","钲":"鉦","𬭁":"鉧","铰":"鉸","铬":"鉻","银":"銀","铳":"銃","铜":"銅","铣":"銑","铨":"銓","铢":"銖","铭":"銘","铐":"銬","锐":"銳","销":"銷","铝":"鋁","锒":"鋃","锌":"鋅","铤":"鋌","铗":"鋏","锋":"鋒","铻":"鋙","锄":"鋤","铺":"鋪","锂":"鋰","锯":"鋸","钢":"鋼","录":"錄","锥":"錐","锟":"錕","锤":"錘","锱":"錙","铮":"錚","锭":"錠","锜":"錡","钱":"錢","锦":"錦","锚":"錨","锡":"錫","锢":"錮","错":"錯","锰":"錳","锴":"鍇","链":"鍊","锅":"鍋","镀":"鍍","锷":"鍔","铡":"鍘","锻":"鍛","锲":"鍥","锹":"鍬","锾":"鍰","键":"鍵","锗":"鍺","钟":"鍾","镁":"鎂","镑":"鎊","镕":"鎔","锁":"鎖","镉":"鎘","钨":"鎢","铠":"鎧","铩":"鎩","镐":"鎬","镇":"鎮","镒":"鎰","镍":"鎳","镞":"鏃","镟":"鏇","铿":"鏗","锵":"鏘","镗":"鏜","镘":"鏝","镛":"鏞","镜":"鏡","镖":"鏢","镂":"鏤","镪":"鏹","锈":"鏽","铙":"鐃","镣":"鐐","镫":"鐙","镌":"鐫","镰":"鐮","镯":"鐲","镭":"鐳","铁":"鐵","铎":"鐸","铛":"鐺","铸":"鑄","镬":"鑊","鉴":"鑑","铄":"鑠","镳":"鑣","𬬻":"鑪","钥":"鑰","镵":"鑱","镶":"鑲","镊":"鑷","锣":"鑼","钻":"鑽","銮":"鑾","凿":"鑿","长":"長","门":"門","闩":"閂","闪":"閃","闭":"閉","开":"開","闳":"閎","闰":"閏","闲":"閑","间":"間","闵":"閔","闸":"閘","阂":"閡","阁":"閣","𬮤":"閤","阀":"閥","闺":"閨","闽":"閩","阃":"閫","闾":"閭","阅":"閱","阉":"閹","阎":"閻","阏":"閼","阒":"闃","闱":"闈","阔":"闊","阕":"闋","阑":"闌","阗":"闐","闿":"闓","阖":"闔","阙":"闕","闯":"闖","关":"關","阐":"闡","闼":"闥","陉":"陘","陕":"陝","阵":"陣","阴":"陰","陈":"陳","陆":"陸","阳":"陽","陧":"隉","队":"隊","阶":"階","陨":"隕","际":"際","𬯎":"隤","随":"隨","险":"險","隐":"隱","陇":"隴","隶":"隸","隽":"雋","虽":"雖","双":"雙","雏":"雛","杂":"雜","鸡":"雞","离":"離","难":"難","电":"電","雾":"霧","霁":"霽","雳":"靂","霭":"靄","灵":"靈","靓":"靚","静":"靜","䩄":"靦","腼":"靦","靥":"靨","巩":"鞏","缰":"韁","鞑":"韃","韦":"韋","韧":"韌","韩":"韓","韪":"韙","韬":"韜","韫":"韞","韵":"韻","响":"響","页":"頁","顶":"頂","顷":"頃","项":"項","顺":"順","顸":"頇","须":"須","顼":"頊","颂":"頌","颀":"頎","颃":"頏","预":"預","顽":"頑","颁":"頒","顿":"頓","颇":"頗","领":"領","颉":"頡","颐":"頤","颏":"頦","𫖯":"頫","头":"頭","颊":"頰","颔":"頷","颈":"頸","颓":"頹","频":"頻","颗":"顆","题":"題","额":"額","颚":"顎","颜":"顏","颛":"顓","颡":"顙","颠":"顛","类":"類","颟":"顢","颢":"顥","顾":"顧","颤":"顫","显":"顯","颦":"顰","颅":"顱","颧":"顴","风":"風","飐":"颭","飒":"颯","飓":"颶","飏":"颺","飕":"颼","飘":"飄","飙":"飆","飞":"飛","饥":"飢","饨":"飩","饪":"飪","饫":"飫","饬":"飭","饭":"飯","饮":"飲","饴":"飴","饲":"飼","饱":"飽","饰":"飾","饺":"餃","饼":"餅","饷":"餉","养":"養","饵":"餌","饽":"餑","馁":"餒","饿":"餓","𫗦":"餔","馀":"餘","馄":"餛","饯":"餞","馅":"餡","馆":"館","饧":"餳","馈":"餽","馏":"餾","馊":"餿","馍":"饃","馒":"饅","馐":"饈","馑":"饉","馔":"饌","饶":"饒","飨":"饗","𫗴":"饘","餍":"饜","馋":"饞","马":"馬","驭":"馭","冯":"馮","驮":"馱","驰":"馳","驯":"馴","驳":"駁","驻":"駐","驽":"駑","驹":"駒","驾":"駕","骀":"駘","驸":"駙","驶":"駛","驼":"駝","驷":"駟","骈":"駢","骇":"駭","骆":"駱","骎":"駸","骏":"駿","骋":"騁","骍":"騂","骓":"騅","骑":"騎","骐":"騏","骛":"騖","骗":"騙","骞":"騫","骝":"騮","腾":"騰","骚":"騷","骡":"騾","蓦":"驀","骜":"驁","骖":"驂","骠":"驃","驱":"驅","骅":"驊","骁":"驍","骄":"驕","验":"驗","惊":"驚","驿":"驛","骤":"驟","驴":"驢","骧":"驤","骥":"驥","骊":"驪","肮":"骯","鲠":"骾","髅":"髏","体":"體","髋":"髖","鬓":"鬢","闹":"鬧","阋":"鬩","阄":"鬮","魉":"魎","魇":"魘","鱼":"魚","𫚉":"魟","𱇏":"魠","鲀":"魨","鲁":"魯","鱿":"魷","鲍":"鮑","鲔":"鮪","鲛":"鮫","鲑":"鮭","鲧":"鯀","鲩":"鯇","鲤":"鯉","鲨":"鯊","鲭":"鯖","鲞":"鯗","鲷":"鯛","鲲":"鯤","鲳":"鯧","鲸":"鯨","鲶":"鯰","鲫":"鯽","鲽":"鰈","鳅":"鰍","鳃":"鰓","鲥":"鰣","鳏":"鰥","鳍":"鰭","鲢":"鰱","鳌":"鰲","鲣":"鰹","鳗":"鰻","鳔":"鰾","鳕":"鱈","鳖":"鱉","鳟":"鱒","鳝":"鱔","鳞":"鱗","鳄":"鱷","鲈":"鱸","鸟":"鳥","凫":"鳧","鸠":"鳩","凤":"鳳","鸣":"鳴","鸢":"鳶","鸩":"鴆","鸨":"鴇","鸦":"鴉","鸰":"鴒","鸵":"鴕","鸳":"鴛","鸲":"鴝","鸮":"鴞","鸱":"鴟","鸪":"鴣","鸯":"鴦","鸭":"鴨","鸿":"鴻","鸽":"鴿","鹃":"鵑","鹈":"鵜","鹅":"鵝","鹄":"鵠","鹉":"鵡","鹌":"鵪","鹏":"鵬","鹊":"鵲","鸫":"鶇","鹑":"鶉","鹕":"鶘","鹜":"鶩","莺":"鶯","鹤":"鶴","鹡":"鶺","鹘":"鶻","鹣":"鶼","鹞":"鷂","鹧":"鷓","鸥":"鷗","鸶":"鷥","鹪":"鷦","鹩":"鷯","鹫":"鷲","鹬":"鷸","鹰":"鷹","鹭":"鷺","鹦":"鸚","鹳":"鸛","鹂":"鸝","鸾":"鸞","碱":"鹼","盐":"鹽","丽":"麗","麦":"麥","麸":"麩","麹":"麴","麽":"麼","黄":"黃","黉":"黌","点":"點","黩":"黷","黾":"黽","鼋":"黿","鼹":"鼴","齐":"齊","斋":"齋","赍":"齎","齑":"齏","齿":"齒","龀":"齔","龁":"齕","龇":"齜","龃":"齟","龄":"齡","龈":"齦","龊":"齪","龉":"齬","龋":"齲","龌":"齷","龙":"龍","庞":"龐","龚":"龔","龛":"龕","龟":"龜"};
+    function simpToTrad(text) {
+      if (!text) return text;
+      return [...String(text)].map((c) => S2T_MAP[c] || c).join("");
+    }
+
+    // ===== v25 介面多語字串（本版：zh-TW 原文還原＋en；之後加 ja/ko 只補一包字串即可）=====
+    const I18N_DYNAMIC_ZH = {
+      voice_btn: "按住說話", voice_listening: "聆聽中", speed_normal: "正常語速", speed_slow: "慢速教學",
+      bookmark_add: "加入生字本", bookmark_added: "已收錄生字本", hide_ghost: "隱藏底字", show_ghost: "顯示底字",
+      dictation_start: "開始考前聽寫", dictation_busy: "聽寫中…", mode_stroke: "筆順練習", mode_trace: "描紅練習",
+      not_found: "找不到這個字，換個說法再試試",
+    };
+    const I18N = {
+      en: {
+        app_subtitle: "Voice Mandarin Dictionary", guide_btn: "Guide",
+        speed_normal: "Normal speed", speed_slow: "Slow speed",
+        search_ph: "Type a character, pinyin, or English — or use the mic",
+        voice_btn: "Hold to speak", voice_listening: "Listening…", voice_stop: "Stop",
+        voice_status: "Listening… say the character or word you want",
+        dym_title: "Did you mean", dym_hint: "Tap to look it up", not_now: "Not now",
+        picker_title: "Which one? Tap it", ai_thinking: "AI is thinking…", hot_chars: "Tricky ones: ",
+        poly_label: "Readings: ", go_write: "Practice writing",
+        explain_title: "In plain words", speak_explain: "Read aloud",
+        words_title: "Words (tap to hear)", example_title: "Your turn: make a sentence",
+        idioms_title: "Idioms (tap to hear)", sentences_title: "Example sentences (MOE)",
+        confusing_title: "Easily mixed up — watch out!", en_gloss_title: "English meaning",
+        bookmark_add: "Save to My Words", bookmark_added: "Saved ✓",
+        tab_write: "Tracing practice", tab_quiz: "Listening quiz",
+        mode_stroke: "Stroke order", mode_trace: "Tracing", hide_ghost: "Hide guide", show_ghost: "Show guide",
+        hw_animate: "Watch stroke order", btn_rewrite: "Rewrite", btn_finish: "Done!",
+        quiz_title: "Character Quiz", quiz_sub: "Sentences, sounds and idioms — wrong ones go to your review list",
+        speak_quiz: "Read the question", skip_quiz: "This one looks wrong — skip it", next_quiz: "Next",
+        clear_wrong: "Clear review list",
+        notebook_title: "My Words", notebook_sub: "Unlimited saves — dictation practice included",
+        dictation_start: "Start dictation", dictation_busy: "Dictating…", dictation_running: "Dictation in progress",
+        stop_dictation: "Stop",
+        nav_lookup: "Voice lookup", nav_practice: "Write & Quiz", nav_notebook: "My Words",
+        ai_card_title: "AI Smart Lookup (for parents, optional)",
+        settings_title: "Language & Display (for parents)",
+        set_ui_lang: "App language", set_pron: "Pronunciation display", set_asr: "Voice recognition language",
+        set_gloss: "Show English meanings",
+        opt_zhuyin: "Zhuyin (ㄅㄆㄇ)", opt_pinyin: "Pinyin", opt_both: "Zhuyin + Pinyin",
+        opt_asr_tw: "Mandarin (Taiwan)", opt_asr_cn: "Mandarin (Mainland)", opt_asr_en: "English (look up by meaning)",
+        license_cedict: "English meanings & English reverse lookup: CC-CEDICT (published by MDBG), used under CC BY-SA 4.0.",
+        not_found: "Not found — try saying it another way",
+        guide_title: "How to use",
+        guide_s1_title: "1. Voice lookup (the one you'll use most)",
+        guide_s1_1: "<strong class=\"text-amber-700\">Hold the “Hold to speak” button</strong> and say the character, e.g. “How do you write the ‘dou’ in ‘doupeng’?” — then let go to search.",
+        guide_s1_2: "You can also <strong>type</strong> in the box above (characters, zhuyin, pinyin, or an English word like “apple”), or tap a character on its card to see more.",
+        guide_s1_3: "If voice search picks a sound-alike by mistake, a <strong>“Which one?”</strong> list pops up — just tap the right one. It never hands you a wrong character on purpose.",
+        guide_s2_title: "2. Reading the result card",
+        guide_s2_1: "<strong class=\"text-amber-700\">Big grid character</strong>: the character is shown in a big writing grid so you can see where every stroke goes. Buttons under the card open tracing practice and the listening quiz.",
+        guide_s2_2: "<strong class=\"text-amber-700\">Words</strong>: words built from this character, so the character and its words are learned together.",
+        guide_s2_3: "<strong class=\"text-amber-700\">Idioms</strong>: idioms containing this character — tap to hear them read aloud (not every character has idioms).",
+        guide_s2_4: "<strong class=\"text-amber-700\">Sentences</strong>: example sentences from the Ministry of Education, showing the character in real use.",
+        guide_s3_title: "3. My Words (save characters to review)",
+        guide_s3_1: "Found a character worth reviewing? Tap <strong class=\"text-amber-700\">“Save to My Words”</strong> on its card.",
+        guide_s3_2: "Open the <strong>“My Words”</strong> tab at the bottom to see everything you saved and review it any time.",
+        guide_s3_3: "Before a test, try <strong>dictation</strong>: the app reads your saved characters one by one so you can write them down.",
+        guide_s4_title: "4. AI Smart Lookup (advanced, optional, for parents)",
+        guide_s4_intro: "When children search by voice, sound-alikes often get mixed up. With this feature on, AI uses the whole sentence to help pick the right character. You'll need your own <strong>free Gemini API key</strong> — follow these five steps:",
+        guide_s4_1: "<strong class=\"text-amber-700\">Step 1:</strong> In the “AI Smart Lookup (for parents, optional)” card on the lookup page, tap <strong>“Get a free key from Google”</strong> to open Google's page.",
+        guide_s4_2: "<strong class=\"text-amber-700\">Step 2:</strong> On Google's page, tap <strong>“Create API key”</strong> at the top right (circled in the picture below):",
+        guide_s4_3: "<strong class=\"text-amber-700\">Step 3:</strong> After the key is created, tap the <strong>copy icon</strong> next to it (two overlapping squares) to copy the key:",
+        guide_s4_4: "<strong class=\"text-amber-700\">Step 4:</strong> Come back here and tap <strong>“Paste & enable in one tap”</strong> in the same card.",
+        guide_s4_5: "<strong class=\"text-amber-700\">Step 5:</strong> Tap <strong>“Test connection”</strong>; when it says the connection works, tap <strong>“Save”</strong> and make sure the “Enable AI Smart Lookup” switch below is <strong>on</strong>. Done!",
+        guide_s4_note: "Note: your key stays on your own phone and uses your own free quota — it is never sent anywhere else. <strong>It's totally fine not to set this up</strong>; the app keeps looking up characters the usual way.",
+        guide_footer: "You can reopen this guide any time with the “Guide” button at the top of the app.",
+      },
+    };
+    function t(key) {
+      const lang = getUiLang();
+      if (lang !== "zh-TW" && I18N[lang] && I18N[lang][key]) return I18N[lang][key];
+      return I18N_DYNAMIC_ZH[key] || key;
+    }
+    function applyUiLang() {
+      const lang = getUiLang();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (el.dataset.i18nOrig === undefined) el.dataset.i18nOrig = el.innerHTML;
+        if (lang !== "zh-TW" && I18N[lang] && I18N[lang][key]) el.innerHTML = I18N[lang][key];
+        else el.innerHTML = el.dataset.i18nOrig;
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-ph");
+        if (el.dataset.i18nPhOrig === undefined) el.dataset.i18nPhOrig = el.getAttribute("placeholder") || "";
+        if (lang !== "zh-TW" && I18N[lang] && I18N[lang][key]) el.setAttribute("placeholder", I18N[lang][key]);
+        else el.setAttribute("placeholder", el.dataset.i18nPhOrig);
+      });
+      if (document.documentElement) if (document.documentElement) document.documentElement.lang = lang === "zh-TW" ? "zh-Hant-TW" : lang;
+    }
+
+    // ===== v25 拼音顯示套用（主拼音區／破音按鈕／造詞 chips／成語列／生字本）=====
+    function pronLabel(reading) {
+      if (!reading) return "";
+      const mode = getPronMode();
+      const py = zhuyinToPinyin(reading.zhuyin) || reading.pinyin || "";
+      if (mode === "pinyin") return py;
+      if (mode === "both") return (reading.zhuyin || "") + (py ? " " + py : "");
+      return reading.zhuyin || "";
+    }
+    function renderPronunciation(entry, reading) {
+      const mode = getPronMode();
+      const zEl = document.getElementById("display-zhuyin");
+      const pEl = document.getElementById("display-pinyin");
+      const py = zhuyinToPinyin(reading.zhuyin) || reading.pinyin || "";
+      if (zEl) { zEl.textContent = reading.zhuyin || ""; zEl.style.display = mode === "pinyin" ? "none" : ""; }
+      if (pEl) { pEl.textContent = py; pEl.style.display = mode === "zhuyin" ? "none" : ""; }
+    }
+    function pinyinOfZhuyinStr(zy) {
+      return zy ? zhuyinToPinyin(zy) : null;
+    }
+    function wordPronDisplay(w) {
+      const mode = getPronMode();
+      const zy = wordZhuyinOf(w);
+      if (mode === "zhuyin") return zy;
+      let py = pinyinOfZhuyinStr(zy);
+      if (!py) {
+        const parts = [...w].map((c) => {
+          for (const z of readingsOf(c)) { const p = zhuyinToPinyin(z); if (p) return p; }
+          return null;
+        });
+        if (parts.every(Boolean)) py = parts.join(" ");
+      }
+      if (mode === "pinyin") return py;
+      if (zy && py) return zy + " " + py;
+      return zy || py;
+    }
+    function idiomPronDisplay(enc) {
+      const zy = decodeZhuyin(enc);
+      const mode = getPronMode();
+      if (mode === "zhuyin") return zy;
+      const py = zhuyinToPinyin(zy);
+      if (mode === "pinyin") return py || zy;
+      return py ? zy + "｜" + py : zy;
+    }
+    function updateEnGlossBox() {
+      const box = document.getElementById("en-gloss-box");
+      const p = document.getElementById("display-en-gloss");
+      if (!box || !p) return;
+      const gloss = (typeof CEDICT_GLOSS !== "undefined" && CEDICT_GLOSS && currentCharKey) ? CEDICT_GLOSS[currentCharKey] : null;
+      const show = (isEnGlossOn() || getUiLang() !== "zh-TW") && !!gloss;
+      if (show) { p.textContent = gloss; box.classList.remove("hidden"); }
+      else box.classList.add("hidden");
+    }
+
+    // ===== v25 拼音打字搜尋 =====
+    let _pyIndex = null;
+    function buildPinyinIndex() {
+      if (_pyIndex) return _pyIndex;
+      const exact = new Map(), fuzzy = new Map(), syllables = new Set(), fuzzySyllables = new Set();
+      const addTo = (map, key, ch) => { if (!key) return; if (!map.has(key)) map.set(key, new Set()); map.get(key).add(ch); };
+      const each = (fn) => {
+        Object.entries(OFFLINE_MOE_DB).forEach(([ch, e]) => (e.p || []).forEach((r) => fn(ch, r.z)));
+        Object.entries(CHAR_DB).forEach(([ch, e]) => e.readings.forEach((r) => fn(ch, r.zhuyin)));
+      };
+      each((ch, z) => {
+        const py = zhuyinToPinyin(z);
+        if (!py) return;
+        const tl = pinyinToneless(py);
+        syllables.add(tl);
+        addTo(exact, tl, ch);
+        const fz = pinyinFuzzy(tl);
+        fuzzySyllables.add(fz);
+        addTo(fuzzy, fz, ch);
+      });
+      _pyIndex = { exact, fuzzy, syllables, fuzzySyllables };
+      return _pyIndex;
+    }
+    let _charFreq = null;
+    function charFreqMap() {
+      if (_charFreq) return _charFreq;
+      const { words } = buildWordIndex();
+      const m = new Map();
+      for (const w of words) for (const c of w) m.set(c, (m.get(c) || 0) + 1);
+      _charFreq = m;
+      return m;
+    }
+    function sortCharsByFreq(chars) {
+      const f = charFreqMap();
+      return [...chars].sort((a, b) => (f.get(b) || 0) - (f.get(a) || 0));
+    }
+    let _pyWordIndex = null;
+    function buildPinyinWordIndex() {
+      if (_pyWordIndex) return _pyWordIndex;
+      const { words } = buildWordIndex();
+      const idx = new Map();
+      for (const w of words) {
+        if (!/^[一-鿿]{2,4}$/.test(w)) continue;
+        let combos = [[]];
+        for (const c of w) {
+          const rs = [...new Set(readingsOf(c).map((z) => { const p = zhuyinToPinyin(z); return p ? pinyinToneless(p) : null; }).filter(Boolean))];
+          if (!rs.length) { combos = []; break; }
+          combos = combos.flatMap((pre) => rs.map((r) => [...pre, r]));
+          if (combos.length > 24) combos = combos.slice(0, 24);
+        }
+        for (const combo of combos) {
+          const key = combo.join("");
+          if (!idx.has(key)) idx.set(key, []);
+          const list = idx.get(key);
+          if (!list.includes(w)) list.push(w);
+        }
+      }
+      _pyWordIndex = idx;
+      return idx;
+    }
+    function segmentWith(syllableSet, input) {
+      const res = [];
+      let i = 0;
+      while (i < input.length) {
+        let hit = null;
+        for (let len = Math.min(6, input.length - i); len >= 1; len--) {
+          const cand = input.slice(i, i + len);
+          if (syllableSet.has(cand)) { hit = cand; break; }
+        }
+        if (!hit) return null;
+        res.push(hit);
+        i += hit.length;
+      }
+      return res;
+    }
+    function normalizePinyinInput(raw) {
+      return String(raw || "").toLowerCase().replace(/u:/g, "u").replace(/ü/g, "u").replace(/v/g, "u").replace(/['\s-]+/g, "");
+    }
+    function searchPinyinExact(pyNorm) {
+      const { exact, syllables } = buildPinyinIndex();
+      const segs = segmentWith(syllables, pyNorm);
+      if (!segs || !segs.length) return null;
+      // 先試整串當詞查（nihao → 你好）
+      const wIdx = buildPinyinWordIndex();
+      const matchedWords = wIdx.get(pyNorm) || [];
+      if (matchedWords.length) {
+        const chars = [];
+        for (const w of matchedWords) for (const c of w) if (!chars.includes(c)) chars.push(c);
+        return { candidates: chars.slice(0, 12), matchedWord: matchedWords[0] };
+      }
+      const set = exact.get(segs[0]);
+      if (!set || !set.size) return null;
+      return { candidates: sortCharsByFreq(set).slice(0, 12), matchedWord: null };
+    }
+    function searchPinyinFuzzy(pyNorm) {
+      const { fuzzy, fuzzySyllables } = buildPinyinIndex();
+      const segs = segmentWith(fuzzySyllables, pyNorm);
+      if (!segs || !segs.length) return null;
+      const set = fuzzy.get(segs[0]);
+      if (!set || !set.size) return null;
+      return { candidates: sortCharsByFreq(set).slice(0, 12), matchedWord: null };
+    }
+
+    // ===== v25 英文反查中文（CC-CEDICT 反向索引）=====
+    const ENG_STOPWORDS = new Set(["the", "a", "an", "of", "to", "in", "on", "for", "and", "or", "is", "are", "be", "it", "its", "this", "that", "with", "as", "by", "at", "from"]);
+    function entryPinyin(zh) {
+      if (zh.length === 1) {
+        for (const z of readingsOf(zh)) { const p = zhuyinToPinyin(z); if (p) return p; }
+        return "";
+      }
+      const zy = wordZhuyinOf(zh);
+      if (zy) { const p = zhuyinToPinyin(zy); if (p) return p; }
+      const parts = [...zh].map((c) => {
+        for (const z of readingsOf(c)) { const p = zhuyinToPinyin(z); if (p) return p; }
+        return null;
+      });
+      return parts.every(Boolean) ? parts.join(" ") : "";
+    }
+    function searchEnglish(raw) {
+      if (typeof ENG_IDX === "undefined" || !ENG_IDX) return null;
+      const tokens = String(raw || "").toLowerCase().replace(/[^a-z\s'-]/g, " ").split(/[\s-]+/)
+        .map((s) => s.replace(/^'+|'+$/g, "")).filter((s) => s.length >= 2 && !ENG_STOPWORDS.has(s));
+      if (!tokens.length) return null;
+      const sets = [];
+      for (const tk of tokens) {
+        const v = ENG_IDX[tk];
+        if (v) sets.push(v.split(","));
+      }
+      if (!sets.length) return null;
+      let result;
+      if (sets.length === 1) result = sets[0];
+      else {
+        const counts = new Map();
+        sets.forEach((set) => new Set(set).forEach((z) => counts.set(z, (counts.get(z) || 0) + 1)));
+        result = [...counts.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]);
+      }
+      if (!result.length) return null;
+      return result.slice(0, 6).map((zh) => ({
+        zh,
+        pinyin: entryPinyin(zh),
+        gloss: (typeof CEDICT_GLOSS !== "undefined" && CEDICT_GLOSS && CEDICT_GLOSS[zh]) || "",
+      }));
+    }
+    function showEntryPicker(entries) {
+      const picker = document.getElementById("char-picker");
+      const box = document.getElementById("char-picker-buttons");
+      if (!picker || !box || !entries || !entries.length) return;
+      box.innerHTML = "";
+      entries.forEach((en) => {
+        const btn = document.createElement("button");
+        btn.className = "flex flex-col items-center gap-0.5 rounded-xl bg-white border-2 border-amber-300 hover:border-amber-500 hover:bg-amber-50 px-2 py-3 transition active:scale-95";
+        const s1 = document.createElement("span");
+        s1.className = "text-3xl font-bold text-stone-800 leading-none";
+        s1.textContent = en.zh;
+        const s2 = document.createElement("span");
+        s2.className = "text-sm font-semibold text-amber-700";
+        s2.textContent = en.pinyin || "";
+        const s3 = document.createElement("span");
+        s3.className = "text-xs text-stone-500";
+        s3.textContent = en.gloss || "";
+        btn.appendChild(s1); btn.appendChild(s2); btn.appendChild(s3);
+        btn.addEventListener("click", () => {
+          if (en.zh.length === 1) chooseChar(en.zh);
+          else {
+            chooseChar(en.zh[0]);
+            showToast(en.zh + (en.gloss ? "：" + en.gloss : ""));
+            speakText(en.zh);
+          }
+        });
+        box.appendChild(btn);
+      });
+      picker.classList.remove("hidden");
+    }
+
+    // 拉丁字母輸入總路由：拼音搜尋 / 英文反查（有處理回 true）
+    function handleLatinSearch(raw) {
+      const val = String(raw || "").trim();
+      if (!val || /[一-鿿]/.test(val) || !/[a-zA-Z]/.test(val)) return false;
+      const preferEnglish = getUiLang() !== "zh-TW" || getAsrLang() === "en-US";
+      const eng = searchEnglish(val);
+      if (preferEnglish && eng) { showEntryPicker(eng); return true; }
+      const pyNorm = normalizePinyinInput(val);
+      if (pyNorm) {
+        const r = searchPinyinExact(pyNorm);
+        if (r) { showCharPicker(r.candidates, r.matchedWord); return true; }
+      }
+      if (eng) { showEntryPicker(eng); return true; }
+      if (pyNorm) {
+        const rf = searchPinyinFuzzy(pyNorm);
+        if (rf) { showCharPicker(rf.candidates, rf.matchedWord); return true; }
+      }
+      showToast(t("not_found"));
+      return true;
+    }
+
+    // ===== v25 設定卡接線 =====
+    function refreshAfterSettingChange() {
+      applyUiLang();
+      try { selectCharacter(currentCharKey, currentReadingIdx); } catch (e) {}
+      updateEnGlossBox();
+    }
+    function initV25() {
+      const uiSel = document.getElementById("set-ui-lang");
+      const pronSel = document.getElementById("set-pron-mode");
+      const asrSel = document.getElementById("set-asr-lang");
+      const glossTgl = document.getElementById("set-en-gloss");
+      if (uiSel) {
+        uiSel.value = getUiLang();
+        uiSel.addEventListener("change", () => { lsSet(UI_LANG_LS, uiSel.value); refreshAfterSettingChange(); });
+      }
+      if (pronSel) {
+        pronSel.value = getPronMode();
+        pronSel.addEventListener("change", () => { lsSet(PRON_MODE_LS, pronSel.value); refreshAfterSettingChange(); });
+      }
+      if (asrSel) {
+        asrSel.value = getAsrLang();
+        asrSel.addEventListener("change", () => { lsSet(ASR_LANG_LS, asrSel.value); });
+      }
+      if (glossTgl) {
+        glossTgl.checked = isEnGlossOn();
+        glossTgl.addEventListener("change", () => { lsSet(EN_GLOSS_LS, glossTgl.checked ? "true" : "false"); updateEnGlossBox(); });
+      }
+      applyUiLang();
+      updateEnGlossBox();
+    }
+    // ===== v25 海外擴張第一階段 END =====
+
     // 初始化
     initAiSettings();
+    initV25();
     if (typeof lucide !== "undefined") {
       lucide.createIcons();
     }
