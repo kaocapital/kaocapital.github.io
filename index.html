@@ -9,6 +9,9 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="/hanzi-writer.min.js"></script>
   <script src="/cedict-data.js"></script>
+  <script src="/askzi_mode_manager.js"></script>
+  <script src="/askzi_flashcards.js"></script>
+  <script src="/askzi_learner_ui.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     @import url('https://fonts.googleapis.com/earlyaccess/cwtexkai.css');
@@ -97,9 +100,11 @@
       </div>
     </div>
   </header>
+  <div id="askzi-mode-switcher-mount"></div>
 
   <!-- 主內容區 -->
   <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-4 pb-24">
+    <div id="kid-mode-root">
 
     <!-- 視圖 1：語音與查字主頁 -->
     <section id="view-lookup" class="space-y-4">
@@ -537,18 +542,22 @@
       <div id="notebook-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
+    </div>
+    <div id="askzi-learner-root" style="display:none;"></div>
+
     <!-- 辭典授權標示 -->
     <p class="mt-6 text-center text-xs leading-relaxed text-stone-400">
       本程式字詞資料取自中華民國教育部《國語辭典簡編本》<br>
       （<a href="https://dict.concised.moe.edu.tw/" target="_blank" rel="noopener" class="underline">dict.concised.moe.edu.tw</a>），依創用 CC「姓名標示-禁止改作 3.0 臺灣」授權條款使用。<br>
       筆順資料：AnimCJK（Arphic Public License）／筆順引擎：Hanzi Writer（MIT License）<br>
       <span data-i18n="license_cedict">英文釋義與英文反查：CC-CEDICT（MDBG 發布），依 CC BY-SA 4.0 授權使用</span><br>
+      雙語例句：Tatoeba（<a href="https://tatoeba.org" target="_blank" rel="noopener" class="underline">tatoeba.org</a>），依 CC BY 2.0 FR 授權使用
       <a href="/privacy-policy.html" class="underline">隱私權政策</a>
     </p>
   </main>
 
   <!-- 底部 App 導覽列 -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200">
+  <nav id="app-bottom-nav" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200">
     <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
       <button data-nav="lookup" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-600 font-semibold">
         <i data-lucide="mic" class="w-5 h-5"></i>
@@ -5467,6 +5476,138 @@ const AskziStrokeLoader = (() => {
     if (!guideSeen) openGuide(false);
     selectCharacter("龜");
     loadQuiz();
+  </script>
+  <script>
+    // ===== v27 學習者模式整合（93 對接 39 模組；adapter 對照見 apply-v27.py）=====
+    (function () {
+      "use strict";
+      function glossOf(w) {
+        return (typeof CEDICT_GLOSS !== "undefined" && CEDICT_GLOSS && CEDICT_GLOSS[w]) || "";
+      }
+      // 三合一反查：漢字（整詞優先、逐字補充）／英文（CEDICT 反查優先）／拼音（精確→模糊）
+      function learnerUnifiedSearch(raw) {
+        var val = String(raw || "").trim();
+        if (!val) return [];
+        var out = [], seen = {};
+        function push(word, pinyin, en) {
+          if (!word || seen[word]) return;
+          seen[word] = 1;
+          out.push({ char: word.charAt(0), word: word, pinyin: pinyin || "", en: en || "" });
+        }
+        function pushKnown(w) { push(w, entryPinyin(w), glossOf(w)); }
+        if (/[\u4e00-\u9fff]/.test(val)) {
+          if (val.length > 1) pushKnown(val);
+          for (var c of val) pushKnown(c);
+          return out.filter(function (e) { return e.pinyin || e.en; }).slice(0, 12);
+        }
+        var eng = (typeof searchEnglish === "function") ? searchEnglish(val) : null;
+        if (eng) eng.forEach(function (e) { push(e.zh, e.pinyin, e.gloss); });
+        var pyNorm = (typeof normalizePinyinInput === "function") ? normalizePinyinInput(val) : "";
+        if (pyNorm && typeof searchPinyinExact === "function") {
+          var r = searchPinyinExact(pyNorm) || searchPinyinFuzzy(pyNorm);
+          if (r) {
+            if (r.matchedWord) pushKnown(r.matchedWord);
+            (r.candidates || []).forEach(pushKnown);
+          }
+        }
+        return out.slice(0, 12);
+      }
+      // 筆順練習：比照國語模式 startHwQuiz 的 HanziWriter 參數，掛到學習者容器；
+      // 不在 500 字筆順包內的字給大字形 + 英文說明，不假裝能練。
+      function learnerMountStrokeTrainer(containerEl, ch) {
+        if (!containerEl || !ch) return;
+        containerEl.innerHTML = "";
+        var bigChar = '<div style="font-size:64px;font-weight:900;color:#0f172a;line-height:1.2;">' + ch + "</div>";
+        if (typeof HanziWriter === "undefined" || typeof AskziStrokeLoader === "undefined") {
+          containerEl.innerHTML = bigChar;
+          return;
+        }
+        AskziStrokeLoader.hasStrokeData(ch).then(function (has) {
+          if (!has) {
+            containerEl.innerHTML = '<div style="text-align:center;">' + bigChar +
+              '<div style="font-size:12px;color:#94a3b8;margin-top:6px;">Stroke-order practice for this character is coming soon.</div></div>';
+            return;
+          }
+          try {
+            var size = Math.min(containerEl.clientWidth || 240, 260);
+            var writer = HanziWriter.create(containerEl, ch, {
+              width: size, height: size, padding: 8,
+              showOutline: true, showCharacter: false,
+              strokeColor: "#111827", outlineColor: "#d6d3d1", drawingWidth: 18,
+              charDataLoader: AskziStrokeLoader.charDataLoader,
+              onLoadCharDataError: function () { containerEl.innerHTML = bigChar; }
+            });
+            writer.quiz({ showHintAfterMisses: 3, highlightOnComplete: true });
+          } catch (e) {
+            containerEl.innerHTML = bigChar;
+          }
+        }).catch(function () { containerEl.innerHTML = bigChar; });
+      }
+      // 語音反查：獨立辨識實例（國語 toggleVoiceSearch 綁國語 UI 與 applyLookup，不共用）。
+      // 語系：尊重既有 ASR 設定；若設定為 zh-TW（國語預設），學習者模式改用 en-US。
+      function learnerVoiceLookup(callback) {
+        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) return;
+        try {
+          var rec = new SpeechRec();
+          var asr = (typeof getAsrLang === "function") ? getAsrLang() : "en-US";
+          rec.lang = (asr && asr !== "zh-TW") ? asr : "en-US";
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          rec.onresult = function (ev) {
+            var text = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : "";
+            if (text) callback(text);
+          };
+          rec.start();
+        } catch (e) {}
+      }
+      var learnerMounted = false;
+      function applyModeView(mode) {
+        var kidRoot = document.getElementById("kid-mode-root");
+        var learnerRoot = document.getElementById("askzi-learner-root");
+        var nav = document.getElementById("app-bottom-nav");
+        if (mode === AskziModeManager.MODE_LEARNER) {
+          if (kidRoot) kidRoot.style.display = "none";
+          if (nav) nav.style.display = "none";
+          if (learnerRoot) {
+            learnerRoot.style.display = "block";
+            if (!learnerMounted && window.AskziLearnerUI) {
+              learnerMounted = true;
+              Promise.all([
+                fetch("./tatoeba_short_pack.json").then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
+                fetch("./hsk_1_3.json").then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
+              ]).then(function (res) {
+                AskziLearnerUI.mount(learnerRoot, {
+                  searchUnified: learnerUnifiedSearch,
+                  mountStrokeTrainer: learnerMountStrokeTrainer,
+                  triggerVoiceLookup: learnerVoiceLookup,
+                  tatoebaItems: (res[0] && res[0].items) || [],
+                  hskItems: (res[1] && res[1].items) || []
+                });
+              });
+            }
+          }
+        } else {
+          if (learnerRoot) learnerRoot.style.display = "none";
+          if (kidRoot) kidRoot.style.display = "block";
+          if (nav) nav.style.display = "";
+        }
+      }
+      function initV27() {
+        if (!window.AskziModeManager) return;
+        AskziModeManager.onModeChange(applyModeView);
+        AskziModeManager.ensureOnboardingChoice(applyModeView);
+      }
+      window.AskziLearnerAdapters = {
+        searchUnified: learnerUnifiedSearch,
+        mountStrokeTrainer: learnerMountStrokeTrainer,
+        triggerVoiceLookup: learnerVoiceLookup,
+        applyModeView: applyModeView
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initV27);
+      else initV27();
+    })();
+    // ===== v27 學習者模式整合 END =====
   </script>
   <script>
     if ('serviceWorker' in navigator) {
