@@ -2417,8 +2417,15 @@
     const AI_KEY_LS = "xiaosheng_gemini_api_key_v1";
     const AI_ENABLED_LS = "xiaosheng_ai_assist_enabled_v1";
     const AI_CACHE_LS = "xiaosheng_ai_cache_v1";
-    const AI_MODEL = "gemini-2.5-flash";
-    const AI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/" + AI_MODEL + ":generateContent";
+    // 模型 fallback 鏈：Google 會淘汰舊模型（gemini-2.5-flash 已於 2026-11-02 下架；
+    // 2026-09-18 起 2.5 系列只給既有使用者，新申請的金鑰呼叫舊模型直接回 404 model not found，
+    // 2026-12-15 老闆真機實測）。改依序嘗試多個模型，遇到 404 / model not found 自動換下一個；
+    // 成功後記住可用模型（_aiWorkingModel），同一 session 不再每次從頭試。
+    const AI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"];
+    function aiEndpointFor(model) {
+      return "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+    }
+    let _aiWorkingModel = "";
     let AI_TIMEOUT_MS = 6000;
     const AI_SYSTEM_PROMPT = "你是一位熟悉台灣國小國語課的老師，正在幫小朋友用語音查國字。小朋友用講的查字，語音辨識常把同音字聽錯（例如想查「斗篷」的「斗」，辨識結果卻變成「抖蓬」）。請根據整句話的語意與前後文，推測小朋友真正想查的詞，以及詞裡面他想查的那個字。優先從提供的候選字清單裡選一個；如果真正想查的字不在清單裡，也請直接回傳你判斷的那個字。只回傳 JSON，不要加任何說明文字。";
 
@@ -2504,7 +2511,8 @@
       return {
         systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
         contents: [{ role: "user", parts: [{ text: buildAiPromptText(transcripts, res) }] }],
-        generationConfig: { temperature: 0.1, responseMimeType: "application/json" },
+        // 不帶 temperature/topP/topK：3.5 Flash-Lite 起的新模型忽略取樣參數，未來世代會直接回 400
+        generationConfig: { responseMimeType: "application/json" },
       };
     }
 
@@ -2532,24 +2540,55 @@
       } catch (e) { return null; }
     }
 
-    async function askGemini(apiKey, transcripts, res) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS);
-      try {
-        const resp = await fetch(AI_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify(buildAiPayload(transcripts, res)),
-          signal: ctrl.signal,
-        });
-        if (!resp || !resp.ok) return null;
-        const data = await resp.json();
-        return parseAiResponse(data);
-      } catch (e) {
-        return null;
-      } finally {
-        clearTimeout(timer);
+    // 呼叫 Gemini generateContent，帶模型 fallback 鏈。
+    // 回傳 { ok, status, data, errorMessage, model, networkError }。
+    // 只有 404 或錯誤訊息顯示 model not found 才換下一個模型；
+    // 其他錯誤（400 金鑰無效、403、429 額度、5xx）與網路錯誤直接回傳，呼叫端照原邏輯處理，不換模型。
+    async function callGeminiGenerate(apiKey, payload, timeoutMs) {
+      const startIdx = Math.max(0, AI_MODELS.indexOf(_aiWorkingModel));
+      let last = { ok: false, status: 0, data: null, errorMessage: "", model: "", networkError: false };
+      for (let i = startIdx; i < AI_MODELS.length; i++) {
+        const model = AI_MODELS[i];
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const resp = await fetch(aiEndpointFor(model), {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify(payload),
+            signal: ctrl.signal,
+          });
+          if (resp && resp.ok) {
+            _aiWorkingModel = model;
+            let data = null;
+            try { data = await resp.json(); } catch (e) { data = null; }
+            return { ok: true, status: resp.status, data, errorMessage: "", model, networkError: false };
+          }
+          let errMsg = "";
+          try {
+            const ed = await resp.json();
+            if (ed && ed.error && typeof ed.error.message === "string") errMsg = ed.error.message;
+          } catch (e) {}
+          last = { ok: false, status: resp ? resp.status : 0, data: null, errorMessage: errMsg, model, networkError: false };
+          const modelGone = (resp && resp.status === 404) ||
+            (/model/i.test(errMsg) && /not found|not supported|unsupported/i.test(errMsg));
+          if (!modelGone) return last;
+          // 這個模型不存在或已下架，換下一個再試
+        } catch (e) {
+          return { ok: false, status: 0, data: null, errorMessage: "", model, networkError: true };
+        } finally {
+          clearTimeout(timer);
+        }
       }
+      // 整條鏈都找不到可用模型：忘掉記住的模型，下次從鏈頭重新試
+      _aiWorkingModel = "";
+      return last;
+    }
+
+    async function askGemini(apiKey, transcripts, res) {
+      const r = await callGeminiGenerate(apiKey, buildAiPayload(transcripts, res), AI_TIMEOUT_MS);
+      if (!r.ok || !r.data) return null;
+      return parseAiResponse(r.data);
     }
 
     async function askBuiltinAi(transcripts, res) {
@@ -2692,28 +2731,22 @@
         return false;
       }
       if (btn) { btn.disabled = true; btn.textContent = "測試中…"; }
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 10000);
       try {
-        const resp = await fetch(AI_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: "請只回傳這個 JSON，不要加其他文字：{\"ok\":true}" }] }],
-            generationConfig: { temperature: 0, responseMimeType: "application/json" },
-          }),
-          signal: ctrl.signal,
-        });
-        if (resp && resp.ok) {
+        const r = await callGeminiGenerate(key, {
+          contents: [{ role: "user", parts: [{ text: "請只回傳這個 JSON，不要加其他文字：{\"ok\":true}" }] }],
+          generationConfig: { responseMimeType: "application/json" },
+        }, 10000);
+        if (r.ok) {
           show(opts.oneTap ? "設定完成，AI 聰明查字已啟用" : "連線成功！這組金鑰可以用，記得按「儲存」。", true);
           return true;
         }
-        else if (resp && (resp.status === 400 || resp.status === 401 || resp.status === 403)) show("連線失敗：金鑰好像不正確，請檢查有沒有貼完整，或重新申請一組再試一次。", false);
-        else show("連線失敗（錯誤代碼 " + (resp ? resp.status : "?") + "），請稍後再試一次。", false);
-      } catch (e) {
-        show("連線失敗：連不上 Google，請檢查網路後再試。", false);
+        // 失敗訊息帶上 Google 回傳的 error.message 重點（截短顯示），不要只剩錯誤代碼，方便日後除錯
+        const detail = r.errorMessage ? "：" + r.errorMessage.slice(0, 120) : "";
+        if (r.networkError) show("連線失敗：連不上 Google，請檢查網路後再試。", false);
+        else if (r.status === 400 || r.status === 401 || r.status === 403) show("連線失敗：金鑰好像不正確，請檢查有沒有貼完整，或重新申請一組再試一次" + detail, false);
+        else show("連線失敗（錯誤代碼 " + (r.status || "?") + "）" + (detail || "，請稍後再試一次。"), false);
+        return false;
       } finally {
-        clearTimeout(timer);
         if (btn) { btn.disabled = false; btn.textContent = "測試連線"; }
       }
     }
