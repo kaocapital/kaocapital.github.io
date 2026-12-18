@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>長輩有伴 隱私權政策</title>
+<title>長輩有伴 隱私權政策 / Elder Companion Privacy Policy</title>
 <style>
   body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; line-height: 1.8; color: #1a1a2e; max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; background: #ffffff; }
   h1 { font-size: 1.7rem; color: #0F1E3E; border-bottom: 3px solid #0F1E3E; padding-bottom: 10px; }
@@ -11,34 +11,77 @@
   p, li { font-size: 1rem; }
   .meta { color: #555; font-size: 0.95rem; }
   a { color: #1565c0; }
+  hr.lang { margin: 3.5em 0 2em; border: none; border-top: 1px solid #ccc; }
 </style>
 </head>
 <body>
 <h1>長輩有伴 隱私權政策</h1>
-<p class="meta">最後更新日期：2026 年 12 月 17 日</p>
+<p class="meta">最後更新日期：2026 年 12 月 18 日</p>
 
-<p>「長輩有伴」（以下稱「本 App」）重視您的隱私。本政策說明本 App 如何處理您在使用過程中產生的資料。簡單來說：本 App 的訊息與紀錄存放在<strong>您自己的</strong> Google 雲端硬碟，我們不設伺服器蒐集這些內容。</p>
+<p>「長輩有伴」（以下稱「本 App」）重視您的隱私。簡單來說：本 App 用<strong>您自己設定的專用信箱</strong>收發家人的訊息，開發者<strong>不設伺服器、不蒐集、不保存</strong>您的訊息內容與個人資料。本政策說明本 App 如何處理您在使用過程中產生的資料。</p>
 
-<h2>一、家人與長輩之間的傳話內容</h2>
-<p>本 App 供家人在自己的手機與長輩的裝置之間傳遞文字訊息、語音訊息、生活照片與每日簽到紀錄。這些內容是透過<strong>使用者自行部署的 Google Apps Script 傳話服務</strong>傳送，並存放在<strong>使用者自己的 Google 雲端硬碟</strong>中。本 App 的開發者不設伺服器接收、蒐集或保存這些傳話內容。</p>
+<h2>一、專用信箱與訊息傳送</h2>
+<p>本 App 在長輩的裝置上運作，使用者需自行準備一個專用信箱（例如新申請的 Gmail），並在 App 內設定一次。本 App 透過標準的 IMAP 收取信件、SMTP 寄出信件。家人不需要安裝本 App，只要用自己平常的郵件軟體寫信到這個專用信箱，長輩打開 App 就看得到。</p>
+<p>本 App 只顯示<strong>家人名單（白名單）</strong>內寄件者的來信，其他信件不會顯示。所有訊息都是在您的裝置與<strong>您自己的信箱服務商</strong>（例如 Google）之間傳送與保存，其處理方式依該服務商的隱私權政策辦理。開發者不會收到、蒐集或保存這些訊息。</p>
 
-<h2>二、語音理解功能</h2>
-<p>本 App 的語音理解功能（例如將長輩的語音轉換為文字）使用<strong>使用者自行輸入的 Google Gemini API 金鑰</strong>運作。您送出的語音資料會傳送至 Google Gemini 進行處理，其處理方式依 <a href="https://policies.google.com/privacy">Google 隱私權政策</a>辦理。開發者不會取得您的 API 金鑰，亦不會經手您的語音資料。</p>
+<h2>二、信箱應用程式密碼的保存</h2>
+<p>連接專用信箱所需的應用程式密碼，只會以加密方式保存在您的裝置內（Android Keystore），不會傳送給開發者，也不會傳送到信箱服務商以外的任何地方。</p>
 
-<h2>三、影片播放功能</h2>
-<p>本 App 內的影片功能透過 YouTube 播放，適用 <a href="https://www.youtube.com/t/privacy">YouTube</a> 與 Google 的隱私權政策。</p>
+<h2>三、寄給家人的郵件</h2>
+<p>長輩在本 App 內的留言（文字或語音錄音）、定時問答的回答、每晚的日報，以及緊急按鈕的通知，都是從專用信箱以普通電子郵件寄到家人名單中的信箱。這些郵件的保存與刪除，由您與家人的信箱服務商帳號管理。</p>
 
-<h2>四、儲存在裝置本機的資料</h2>
-<p>本 App 的各項設定（例如稱呼、頻道清單、關心語）與部分使用紀錄（例如麻將累計分數、已接收留言的本機備份）僅儲存在您的裝置本機，不會傳送給開發者。</p>
+<h2>四、語音留言與朗讀</h2>
+<p>語音留言是直接錄成聲音檔案，隨郵件寄給家人；留言的朗讀使用裝置內建的語音合成，在裝置上完成。若您選擇自行輸入 Google Gemini API 金鑰啟用語音轉文字，語音資料會傳送至 Google Gemini 處理（依 <a href="https://policies.google.com/privacy">Google 隱私權政策</a>辦理）；金鑰只保存在您的裝置，開發者不會取得您的金鑰，也不會經手您的語音資料。未輸入自己的金鑰時，本 App 不會使用任何開發者的金鑰。</p>
 
-<h2>五、廣告與追蹤</h2>
+<h2>五、儲存在裝置本機的資料</h2>
+<p>本 App 的設定（例如家人名單、稱呼、定時問答內容、相簿連結）與遊戲紀錄（台灣麻將累計分數、四款益智遊戲的紀錄）僅儲存在您的裝置本機，不會傳送給開發者。</p>
+
+<h2>六、相簿與影片連結</h2>
+<p>家人可預先設定相簿或影片的連結，長輩點按後會以裝置的瀏覽器或對應 App 開啟該連結，適用該網站或服務的隱私權政策。</p>
+
+<h2>七、廣告與追蹤</h2>
 <p>本 App <strong>沒有廣告</strong>，不含任何第三方分析或廣告追蹤工具，也<strong>不會出售您的個人資料</strong>給任何第三方。</p>
 
-<h2>六、資料的刪除</h2>
-<p>您可以隨時自行刪除您的資料：傳話內容與紀錄可於您自己的 Google 雲端硬碟中刪除；裝置本機的設定與紀錄可於 App 內清除，或解除安裝 App 後移除。</p>
+<h2>八、資料的刪除</h2>
+<p>您可以隨時自行刪除您的資料：郵件內容可在您自己的信箱中刪除；裝置本機的設定與紀錄可在 App 內清除，或解除安裝 App 後移除；專用信箱的應用程式密碼可隨時在信箱帳號的安全設定中撤銷。</p>
 
-<h2>七、聯絡我們</h2>
+<h2>九、聯絡我們</h2>
 <p>若您對本隱私權政策有任何問題，歡迎來信聯絡：<a href="mailto:kao93@muse.ai">kao93@muse.ai</a></p>
+
+<hr class="lang">
+
+<h1>Elder Companion Privacy Policy</h1>
+<p class="meta">Last updated: December 18, 2026</p>
+
+<p>"Elder Companion" (the "App") respects your privacy. In short: the App sends and receives family messages through <strong>a dedicated mailbox that you set up yourself</strong>. The developer <strong>operates no server and does not collect or store</strong> your messages or personal data. This policy explains how the App handles data created while you use it.</p>
+
+<h2>1. The Dedicated Mailbox and Message Delivery</h2>
+<p>The App runs on the senior's device. You prepare a dedicated email mailbox (for example, a new Gmail account) and configure it in the App once. The App receives mail via standard IMAP and sends mail via SMTP. Family members do not need to install the App: they simply write to this mailbox from their usual email app, and the senior sees the messages when opening the App.</p>
+<p>The App only displays mail from senders on the <strong>family list (allowlist)</strong>; all other mail is not shown. All messages travel between your device and <strong>your own email provider</strong> (such as Google) and are stored by that provider, subject to its privacy policy. The developer never receives, collects, or stores these messages.</p>
+
+<h2>2. Storage of the Mailbox App Password</h2>
+<p>The app password used to connect to the dedicated mailbox is stored only on your device, encrypted in the Android Keystore. It is never sent to the developer or to any party other than your email provider.</p>
+
+<h2>3. Email Sent to Family Members</h2>
+<p>Messages the senior leaves in the App (text or voice recordings), answers to the scheduled check-in questions, the nightly daily report, and emergency-button alerts are all sent as ordinary email from the dedicated mailbox to the addresses on the family list. Retention and deletion of these emails are managed in your and your family members' own mailbox accounts.</p>
+
+<h2>4. Voice Messages and Read-Aloud</h2>
+<p>Voice messages are recorded as audio files and sent to family members as email attachments. Read-aloud uses the device's built-in text-to-speech and runs entirely on the device. If you choose to enter your own Google Gemini API key to enable speech-to-text, audio data is sent to Google Gemini for processing (subject to the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>); the key is stored only on your device, and the developer never receives your key or your audio. If you do not enter your own key, the App does not use any developer key.</p>
+
+<h2>5. Data Stored on the Device</h2>
+<p>App settings (such as the family list, forms of address, scheduled check-in questions, and album links) and game records (cumulative Taiwanese Mahjong score and records for the four puzzle games) are stored only on your device and are never sent to the developer.</p>
+
+<h2>6. Album and Video Links</h2>
+<p>Family members may preset links to photo albums or videos. When the senior taps one, it opens in the device's browser or the corresponding app, subject to that website's or service's privacy policy.</p>
+
+<h2>7. Advertising and Tracking</h2>
+<p>The App contains <strong>no advertising</strong>, includes no third-party analytics or advertising trackers, and <strong>never sells your personal data</strong> to any third party.</p>
+
+<h2>8. Deleting Your Data</h2>
+<p>You can delete your data at any time: emails can be deleted in your own mailbox; on-device settings and records can be cleared in the App or removed by uninstalling it; and the dedicated mailbox's app password can be revoked at any time in the mailbox account's security settings.</p>
+
+<h2>9. Contact Us</h2>
+<p>If you have any questions about this privacy policy, please contact us at <a href="mailto:kao93@muse.ai">kao93@muse.ai</a></p>
 
 </body>
 </html>
