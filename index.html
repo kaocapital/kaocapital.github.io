@@ -412,6 +412,11 @@
             <span class="text-base font-bold text-stone-700" data-i18n="set_gloss">顯示英文釋義</span>
             <input id="set-en-gloss" type="checkbox" class="w-5 h-5 accent-amber-600" />
           </label>
+          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v29%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
+            <i data-lucide="mail" class="w-5 h-5"></i>
+            <span class="text-base font-bold" data-i18n="report_problem">問題回報</span>
+          </a>
+          <p class="text-xs text-stone-400 leading-relaxed" data-i18n="report_problem_hint">使用上遇到問題，或有想建議的功能，點上面的按鈕寄信給我們，我們會盡快回覆。</p>
         </div>
       </div>
     </section>
@@ -4721,6 +4726,8 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">Step 5:</strong> Tap <strong>“Test connection”</strong>; when it says the connection works, tap <strong>“Save”</strong> and make sure the “Enable AI Smart Lookup” switch below is <strong>on</strong>. Done!",
         guide_s4_note: "Note: your key stays on your own phone and uses your own free quota — it is never sent anywhere else. <strong>It's totally fine not to set this up</strong>; the app keeps looking up characters the usual way.",
         guide_footer: "You can reopen this guide any time with the “Guide” button at the top of the app.",
+        report_problem: "Report a problem",
+        report_problem_hint: "Found a bug or have a suggestion? Tap the button above to email us — we'll take a look and reply as soon as we can.",
         guide_s5_title: "5. Two modes: homework mode & learner mode",
         guide_s5_1: "<strong class=\"text-amber-700\">The first time you open the app</strong>, it asks how you'll use it: “幫小孩查功課” (homework help for kids) or “I'm learning Chinese”. Pick once — it won't ask again.",
         guide_s5_2: "You can switch any time with the <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> switch at the top of the screen. Each mode has its own screens and tools, and switching needs no setup.",
@@ -4831,6 +4838,8 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">Bước 5:</strong> Chạm <strong>“Kiểm tra kết nối”</strong>; khi báo kết nối thành công, chạm <strong>“Lưu”</strong> và chắc chắn công tắc “Bật tra cứu thông minh bằng AI” ở dưới đang <strong>bật</strong>. Xong!",
         guide_s4_note: "Lưu ý: khóa chỉ lưu trên điện thoại của bạn và dùng hạn mức miễn phí của chính bạn — không gửi đi nơi nào khác. <strong>Không cài đặt cũng hoàn toàn không sao</strong>; ứng dụng vẫn tra chữ theo cách thông thường.",
         guide_footer: "Bạn có thể mở lại hướng dẫn này bất cứ lúc nào bằng nút “Hướng dẫn” ở đầu ứng dụng.",
+        report_problem: "Báo cáo sự cố",
+        report_problem_hint: "Gặp sự cố khi dùng, hoặc có tính năng muốn đề xuất? Nhấn nút phía trên để gửi email cho chúng tôi, chúng tôi sẽ phản hồi sớm nhất có thể.",
         guide_s5_title: "5. Hai chế độ: chế độ bài tập & chế độ học viên",
         guide_s5_1: "<strong class=\"text-amber-700\">Lần đầu mở ứng dụng</strong>, bạn sẽ được hỏi cách dùng: “幫小孩查功課” (giúp trẻ làm bài tập) hoặc “I'm learning Chinese”. Chọn một lần là xong, ứng dụng sẽ không hỏi lại.",
         guide_s5_2: "Sau đó, bạn có thể chuyển đổi bất cứ lúc nào bằng công tắc <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> ở phía trên màn hình. Mỗi chế độ có màn hình và công cụ riêng, chuyển đổi không cần cài đặt lại.",
@@ -4941,6 +4950,8 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">ステップ5：</strong><strong>「接続テスト」</strong>をタップし、接続OKと表示されたら<strong>「保存」</strong>をタップ。下の「AIスマート検索を有効化」スイッチが<strong>オン</strong>になっていることを確認してください。完了です！",
         guide_s4_note: "注意：キーはあなたのスマホの中だけに保存され、あなた自身の無料枠を使います。他へ送られることはありません。<strong>設定しなくてもまったく問題ありません</strong>。アプリは通常どおり漢字を検索します。",
         guide_footer: "このガイドは、アプリ上部の「使い方」ボタンからいつでも開き直せます。",
+        report_problem: "問題を報告",
+        report_problem_hint: "不具合や、あったらいいなと思う機能があれば、上のボタンからメールでお知らせください。できるだけ早く返信します。",
         guide_s5_title: "5. 2つのモード：宿題モードと学習モード",
         guide_s5_1: "<strong class=\"text-amber-700\">アプリを初めて開くと</strong>、使い方を選ぶ画面が出ます：「幫小孩查功課」（子どもの宿題用）か「I'm learning Chinese」か。一度選べば、もう聞かれることはありません。",
         guide_s5_2: "その後はいつでも、画面上部の<strong class=\"text-amber-700\">「國語功課 ⇄ Learn Chinese」</strong>スイッチで切り替えられます。モードごとに画面と機能が違い、切り替えに再設定は不要です。",
@@ -5051,6 +5062,8 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">5단계:</strong> <strong>“연결 테스트”</strong>를 누르고, 연결이 된다고 나오면 <strong>“저장”</strong>을 누른 뒤 아래의 “AI 스마트 검색 켜기” 스위치가 <strong>켜짐</strong> 상태인지 확인하세요. 끝!",
         guide_s4_note: "참고: 키는 본인 휴대폰에만 저장되고 본인의 무료 사용량을 씁니다. 다른 곳으로 전송되지 않아요. <strong>설정하지 않아도 전혀 괜찮아요</strong>. 앱은 평소 방식대로 글자를 찾아요.",
         guide_footer: "이 사용법은 앱 위쪽의 “사용법” 버튼으로 언제든 다시 열 수 있어요.",
+        report_problem: "문제 신고",
+        report_problem_hint: "사용 중 문제가 있거나 제안하고 싶은 기능이 있으면 위 버튼을 눌러 이메일로 알려 주세요. 최대한 빨리 답장드리겠습니다.",
         guide_s5_title: "5. 두 가지 모드: 숙제 모드 & 학습 모드",
         guide_s5_1: "<strong class=\"text-amber-700\">앱을 처음 열면</strong> 사용 방법을 묻습니다: “幫小孩查功課”(아이 숙제용) 또는 “I'm learning Chinese”. 한 번만 고르면 다시 묻지 않습니다.",
         guide_s5_2: "이후에는 화면 상단의 <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> 스위치로 언제든 전환할 수 있습니다. 모드마다 화면과 도구가 다르고, 전환에 별도 설정은 필요 없습니다.",
@@ -5161,6 +5174,8 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">ขั้นตอนที่ 5:</strong> แตะ <strong>“ทดสอบการเชื่อมต่อ”</strong> เมื่อแจ้งว่าเชื่อมต่อได้ ให้แตะ <strong>“บันทึก”</strong> และตรวจดูว่าสวิตช์ “เปิดใช้ค้นหาอัจฉริยะด้วย AI” ด้านล่าง <strong>เปิดอยู่</strong> เสร็จเรียบร้อย!",
         guide_s4_note: "หมายเหตุ: คีย์ของคุณจะอยู่แค่ในโทรศัพท์ของคุณและใช้โควตาฟรีของคุณเอง ไม่ถูกส่งไปที่อื่นเลย <strong>ไม่ตั้งค่าก็ไม่เป็นไรเลย</strong> แอปจะค้นหาตัวอักษรด้วยวิธีปกติต่อไป",
         guide_footer: "เปิดคู่มือนี้อีกครั้งได้ทุกเมื่อด้วยปุ่ม “วิธีใช้” ที่ด้านบนของแอป",
+        report_problem: "รายงานปัญหา",
+        report_problem_hint: "ใช้งานแล้วพบปัญหา หรือมีฟีเจอร์ที่อยากแนะนำ? แตะปุ่มด้านบนเพื่อส่งอีเมลหาเรา เราจะตอบกลับโดยเร็วที่สุด",
         guide_s5_title: "5. สองโหมด: โหมดการบ้าน & โหมดผู้เรียน",
         guide_s5_1: "<strong class=\"text-amber-700\">ครั้งแรกที่เปิดแอป</strong> แอปจะถามว่าคุณจะใช้แบบไหน: “幫小孩查功課” (ช่วยเด็กทำการบ้าน) หรือ “I'm learning Chinese” เลือกเพียงครั้งเดียว แอปจะไม่ถามอีก",
         guide_s5_2: "หลังจากนั้นสลับได้ทุกเมื่อด้วยสวิตช์ <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> ที่ด้านบนของหน้าจอ แต่ละโหมดมีหน้าจอและเครื่องมือของตัวเอง สลับแล้วไม่ต้องตั้งค่าใหม่",
@@ -5271,6 +5286,8 @@ const AskziStrokeLoader = (() => {
         guide_s4_5: "<strong class=\"text-amber-700\">Langkah 5:</strong> Ketuk <strong>“Uji koneksi”</strong>; saat dinyatakan koneksi berhasil, ketuk <strong>“Simpan”</strong> dan pastikan sakelar “Aktifkan Pencarian Cerdas AI” di bawahnya <strong>aktif</strong>. Selesai!",
         guide_s4_note: "Catatan: kuncimu hanya tersimpan di ponselmu sendiri dan memakai kuota gratis milikmu sendiri — tidak pernah dikirim ke mana pun. <strong>Tidak memasangnya juga tidak apa-apa</strong>; aplikasi tetap mencari karakter dengan cara biasa.",
         guide_footer: "Kamu bisa membuka panduan ini lagi kapan saja dengan tombol “Panduan” di bagian atas aplikasi.",
+        report_problem: "Laporkan masalah",
+        report_problem_hint: "Menemukan masalah saat memakai, atau punya usulan fitur? Ketuk tombol di atas untuk mengirim email kepada kami — kami akan membalas secepatnya.",
         guide_s5_title: "5. Dua mode: mode PR & mode pelajar",
         guide_s5_1: "<strong class=\"text-amber-700\">Saat pertama kali membuka aplikasi</strong>, Anda akan ditanya cara menggunakannya: “幫小孩查功課” (membantu anak mengerjakan PR) atau “I'm learning Chinese”. Cukup pilih sekali — aplikasi tidak akan bertanya lagi.",
         guide_s5_2: "Setelah itu Anda bisa beralih kapan saja dengan sakelar <strong class=\"text-amber-700\">“國語功課 ⇄ Learn Chinese”</strong> di bagian atas layar. Setiap mode punya layar dan alatnya sendiri, dan beralih tidak perlu pengaturan ulang.",
