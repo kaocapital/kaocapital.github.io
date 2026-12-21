@@ -169,6 +169,16 @@
           <div id="char-picker-buttons" class="grid grid-cols-3 gap-2"></div>
         </div>
 
+        <!-- 注音模糊查字（v31）：只打聲母找到的詞，列出來讓小朋友自己點 -->
+        <div id="fuzzy-picker" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-bold text-amber-800" data-i18n="picker_title">你要查哪一個？點一點</span>
+            <button id="btn-fuzzy-close" class="text-sm font-semibold text-amber-700 underline" data-i18n="not_now">先不要</button>
+          </div>
+          <div id="fuzzy-picker-list" class="space-y-2"></div>
+          <p id="fuzzy-picker-more" class="hidden text-sm font-medium text-amber-700" data-i18n="fuzzy_more_hint">候補太多了，再多打一個注音會更準喔</p>
+        </div>
+
         <!-- AI 聰明查字思考中提示 -->
         <div id="ai-status" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800 flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
@@ -268,22 +278,15 @@
         </div>
 
         <!-- 造詞與例句 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 gap-3">
           <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-4 space-y-2.5">
             <h3 class="text-base font-bold text-stone-600 flex items-center gap-1.5">
               <i data-lucide="layers" class="w-5 h-5 text-amber-600"></i>
               <span data-i18n="words_title">常用造詞（點擊可朗讀）</span>
             </h3>
-            <div id="display-words" class="flex flex-wrap gap-2.5"></div>
+            <div id="display-words" class="flex flex-wrap gap-3"></div>
           </div>
 
-          <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-4 space-y-2.5">
-            <h3 class="text-base font-bold text-stone-600 flex items-center gap-1.5">
-              <i data-lucide="message-square-quote" class="w-5 h-5 text-amber-600"></i>
-              <span data-i18n="example_title">換你造句（自己練習）</span>
-            </h3>
-            <p id="display-example" class="text-lg text-stone-700 leading-relaxed"></p>
-          </div>
         </div>
 
 
@@ -422,7 +425,7 @@
             <span class="text-base font-bold text-stone-700" data-i18n="set_gloss">顯示英文釋義</span>
             <input id="set-en-gloss" type="checkbox" class="w-5 h-5 accent-amber-600" />
           </label>
-          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v30%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
+          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v31%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
             <i data-lucide="mail" class="w-5 h-5"></i>
             <span class="text-base font-bold" data-i18n="report_problem">問題回報</span>
           </a>
@@ -2928,6 +2931,181 @@ const AskziStrokeLoader = (() => {
       else if (wordChars.length === 1) targetChar = wordChars[0];
       return { word: top.word, targetChar, wordChars, score: top.score, margin };
     }
+    // ===== 注音模糊查字（v31）：只打聲母也能找詞 =====
+    // 小學生打字找不到字、語音怎麼問都不對時，可以只打每個字的第一個注音符號
+    // （聲母骨架）找詞：想找「伸長」打 ㄕㄔ（ㄕㄣ＋ㄔㄤˊ 的聲母）就列出骨架
+    // 相同的詞，顯示「詞＋完整注音」讓小朋友自己認、自己點，絕不自動斷定單一答案。
+    const ZY_INITIALS = new Set([..."ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ"]);
+    const ZY_MEDIALS = new Set([..."ㄧㄨㄩ"]);
+    const ZY_FINALS = new Set([..."ㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ"]);
+    const ZY_TONE_MARKS = new Set([..."ˊˇˋ˙"]);
+    // 把連打的注音符號切成音節：聲母開新音節，介音/韻母接在後面
+    function parseZhuyinSyllables(symbols) {
+      const syllables = [];
+      let cur = null;
+      const flush = () => { if (cur) { syllables.push(cur); cur = null; } };
+      for (const s of symbols) {
+        if (ZY_INITIALS.has(s)) {
+          flush();
+          cur = { initial: s, medial: "", final: "", raw: s };
+        } else if (ZY_MEDIALS.has(s)) {
+          if (!cur || cur.medial || cur.final) { flush(); cur = { initial: "", medial: s, final: "", raw: s }; }
+          else { cur.medial = s; cur.raw += s; }
+        } else {
+          if (!cur || cur.final) { flush(); cur = { initial: "", medial: "", final: s, raw: s }; }
+          else { cur.final = s; cur.raw += s; }
+        }
+      }
+      flush();
+      return syllables.length ? syllables : null;
+    }
+    // 輸入是不是「純注音」（只有注音符號＋聲調＋空白）？是的話回傳符號陣列，不是回 null
+    function zhuyinSymbolsOf(raw) {
+      const text = (raw || "").replace(/\s+/g, "");
+      if (!text) return null;
+      const symbols = [];
+      for (const ch of text) {
+        if (ZY_TONE_MARKS.has(ch)) continue;
+        if (!ZY_INITIALS.has(ch) && !ZY_MEDIALS.has(ch) && !ZY_FINALS.has(ch)) return null;
+        symbols.push(ch);
+      }
+      return symbols.length ? symbols : null;
+    }
+    function parseZhuyinInput(raw) {
+      const symbols = zhuyinSymbolsOf(raw);
+      return symbols ? parseZhuyinSyllables(symbols) : null;
+    }
+    // 列舉所有合法切分：介音（如 ㄧ）可以接前一音節當介音，也可以自己開一個
+    // 無聲母音節——兩種切法都查，避免「ㄒㄆㄧ」只切成 ㄒ｜ㄆㄧ 而漏掉
+    // 「小朋友」（ㄒ｜ㄆ｜ㄧ）。切分上限 16 種，輸入短所以夠用。
+    function segmentZhuyinAll(symbols) {
+      const results = [];
+      const seen = new Set();
+      const walk = (i, cur, done) => {
+        if (results.length >= 16) return;
+        if (i >= symbols.length) {
+          const all = cur ? [...done, cur] : done;
+          if (all.length) {
+            const key = all.map((s) => s.raw).join("|");
+            if (!seen.has(key)) { seen.add(key); results.push(all); }
+          }
+          return;
+        }
+        const s = symbols[i];
+        if (ZY_INITIALS.has(s)) {
+          walk(i + 1, { initial: s, medial: "", final: "", raw: s }, cur ? [...done, cur] : done);
+          return;
+        }
+        if (ZY_MEDIALS.has(s)) {
+          if (cur && cur.initial && !cur.medial && !cur.final) {
+            walk(i + 1, { ...cur, medial: s, raw: cur.raw + s }, done);
+          }
+          walk(i + 1, { initial: "", medial: s, final: "", raw: s }, cur ? [...done, cur] : done);
+          return;
+        }
+        if (cur && !cur.final) {
+          walk(i + 1, { ...cur, final: s, raw: cur.raw + s }, done);
+        } else {
+          walk(i + 1, { initial: "", medial: "", final: s, raw: s }, cur ? [...done, cur] : done);
+        }
+      };
+      walk(0, null, []);
+      return results;
+    }
+    function syllableSkeleton(syl) {
+      return syl.initial || syl.medial || syl.final || "";
+    }
+    // 一個讀音的聲母骨架：去聲調後的第一個符號（無聲母的字如 ㄢ 就用 ㄢ）
+    function zhuyinSkeletonOf(z) {
+      const s = stripTone(z || "");
+      return s ? s.charAt(0) : "";
+    }
+    function charStrokeCount(ch) {
+      const e1 = CHAR_DB[ch];
+      if (e1 && typeof e1.strokes === "number") return e1.strokes;
+      const e2 = OFFLINE_MOE_DB[ch];
+      if (e2 && typeof e2.s === "number") return e2.s;
+      return 999;
+    }
+    function wordStrokeTotal(w) {
+      let n = 0;
+      for (const c of w) n += charStrokeCount(c);
+      return n;
+    }
+    let _skeletonIndex = null;
+    // 聲母骨架索引：骨架序列 -> Map(詞 -> 對上骨架的那組完整注音，帶聲調、空格分隔)
+    function buildSkeletonIndex() {
+      if (_skeletonIndex) return _skeletonIndex;
+      const { words } = buildWordIndex();
+      const idx = new Map();
+      for (const w of words) {
+        if (!/^[一-鿿]{2,4}$/.test(w)) continue;
+        let combos = [[]];
+        for (const c of w) {
+          const rs = readingsOf(c);
+          if (!rs.length) { combos = []; break; }
+          combos = combos.flatMap((pre) => rs.map((r) => [...pre, r]));
+          if (combos.length > 32) combos = combos.slice(0, 32);
+        }
+        for (const combo of combos) {
+          const skels = combo.map(zhuyinSkeletonOf);
+          if (skels.some((s) => !s)) continue;
+          const key = skels.join("|");
+          if (!idx.has(key)) idx.set(key, new Map());
+          const m = idx.get(key);
+          if (!m.has(w)) m.set(w, combo.join(" "));
+        }
+      }
+      _skeletonIndex = idx;
+      return idx;
+    }
+    const FUZZY_WORD_LIMIT = 20;
+    // 純注音輸入（2 個以上音節）-> 骨架相同的詞候選；不是注音輸入或音節不足回 null
+    function fuzzyZhuyinWordMatches(raw) {
+      const symbols = zhuyinSymbolsOf(raw);
+      if (!symbols) return null;
+      const segmentations = segmentZhuyinAll(symbols).filter((segs) => segs.length >= 2);
+      if (!segmentations.length) return null;
+      const idx = buildSkeletonIndex();
+      const merged = new Map();
+      for (const segs of segmentations) {
+        const m = idx.get(segs.map(syllableSkeleton).join("|"));
+        if (!m) continue;
+        m.forEach((zhuyin, word) => { if (!merged.has(word)) merged.set(word, zhuyin); });
+      }
+      if (!merged.size) return { words: [], truncated: false, total: 0 };
+      const all = [...merged.entries()].map(([word, zhuyin]) => ({ word, zhuyin }));
+      // 排序：常用詞優先（wordTier），再來總筆畫少的、字數少的
+      all.sort((a, b) =>
+        wordTier(a.word) - wordTier(b.word) ||
+        wordStrokeTotal(a.word) - wordStrokeTotal(b.word) ||
+        a.word.length - b.word.length
+      );
+      return { words: all.slice(0, FUZZY_WORD_LIMIT), truncated: all.length > FUZZY_WORD_LIMIT, total: all.length };
+    }
+    // 只打一個音節時的救援：先用完整注音（去聲調）找同音字；
+    // 只有單一聲母（如只打 ㄕ）時，退而用骨架找字。一律回候選，不自動選字。
+    function fuzzyZhuyinCharMatches(raw) {
+      const syllables = parseZhuyinInput(raw);
+      if (!syllables || syllables.length !== 1) return null;
+      const syl = syllables[0];
+      const plain = syl.raw;
+      const skel = syllableSkeleton(syl);
+      const exact = [];
+      const bySkeleton = [];
+      const chars = new Set([...Object.keys(CHAR_DB), ...Object.keys(OFFLINE_MOE_DB)]);
+      for (const ch of chars) {
+        const rs = readingsOf(ch);
+        if (!rs.length) continue;
+        if (rs.some((z) => stripTone(z) === plain)) exact.push(ch);
+        else if (plain.length === 1 && rs.some((z) => zhuyinSkeletonOf(z) === skel)) bySkeleton.push(ch);
+      }
+      const byStrokes = (a, b) => charStrokeCount(a) - charStrokeCount(b);
+      if (exact.length) return { candidates: exact.sort(byStrokes).slice(0, 12), via: "exact" };
+      if (bySkeleton.length) return { candidates: bySkeleton.sort(byStrokes).slice(0, 12), via: "skeleton" };
+      return { candidates: [], via: null };
+    }
+
     // ===== 智慧選字 RESOLVER END =====
 
     // 教育部《國語辭典簡編本》離線單字庫（6027 字）
@@ -3086,7 +3264,6 @@ const AskziStrokeLoader = (() => {
       document.getElementById("display-grade").textContent = entry.grade;
       document.getElementById("display-meaning").textContent = reading.meaning;
       updateEnGlossBox();
-      document.getElementById("display-example").textContent = reading.example;
       document.getElementById("display-confusing").textContent = entry.confusing;
 
       // 破音字列
@@ -3117,7 +3294,7 @@ const AskziStrokeLoader = (() => {
       wordsBox.innerHTML = "";
       reading.words.forEach((w) => {
         const chip = document.createElement("button");
-        chip.className = "px-4 py-2.5 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-xl font-bold text-stone-700 flex items-center gap-1.5 transition";
+        chip.className = "px-5 py-3 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-2xl font-bold text-stone-700 flex items-center gap-2 transition";
         chip.innerHTML = `<span>${w}</span>`;
         chip.addEventListener("click", () => speakText(w));
         wordsBox.appendChild(chip);
@@ -3143,10 +3320,10 @@ const AskziStrokeLoader = (() => {
         for (const w of extraWords) {
           if (totalWords >= 10) break;
           const chip = document.createElement("button");
-          chip.className = "px-4 py-2.5 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-xl font-bold text-stone-700 flex items-center gap-1.5 transition";
+          chip.className = "px-5 py-3 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-2xl font-bold text-stone-700 flex items-center gap-2 transition";
           const zy = wordPronDisplay(w);
           chip.innerHTML = zy
-            ? `<span>${w}</span><span class="text-sm text-amber-600 font-semibold">${zy}</span>`
+            ? `<span>${w}</span><span class="text-lg text-amber-600 font-semibold">${zy}</span>`
             : `<span>${w}</span>`;
           chip.addEventListener("click", () => speakText(w));
           wordsBox.appendChild(chip);
@@ -3677,6 +3854,7 @@ const AskziStrokeLoader = (() => {
     function hideCharPicker() {
       const picker = document.getElementById("char-picker");
       if (picker) picker.classList.add("hidden");
+      hideFuzzyPicker();
       hideDidYouMean();
     }
 
@@ -3688,6 +3866,56 @@ const AskziStrokeLoader = (() => {
       speakText(`${entry.char}，${entry.readings[0].words[0] || ""}`);
     }
 
+    function hideFuzzyPicker() {
+      const el = document.getElementById("fuzzy-picker");
+      if (el) el.classList.add("hidden");
+    }
+
+    // 注音模糊查字：列出「詞＋完整注音」讓小朋友自己認、自己點；
+    // 點了詞再進既有的選字介面挑字，絕不自動斷定是哪個字
+    function showFuzzyWordPicker(matches, truncated) {
+      const picker = document.getElementById("fuzzy-picker");
+      const list = document.getElementById("fuzzy-picker-list");
+      const more = document.getElementById("fuzzy-picker-more");
+      if (!picker || !list) return;
+      list.innerHTML = "";
+      matches.forEach(({ word, zhuyin }) => {
+        const btn = document.createElement("button");
+        btn.className = "w-full flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 px-3.5 py-2.5 rounded-xl bg-white border-2 border-amber-300 hover:border-amber-500 hover:bg-amber-50 text-left transition active:scale-[0.99]";
+        btn.innerHTML = `<span class="text-2xl font-bold text-stone-800 tracking-wide">${word}</span><span class="text-base font-semibold text-amber-700">${zhuyin}</span>`;
+        btn.addEventListener("click", () => {
+          hideFuzzyPicker();
+          showCharPicker(wordKnownChars(word), word);
+        });
+        list.appendChild(btn);
+      });
+      if (more) more.classList.toggle("hidden", !truncated);
+      picker.classList.remove("hidden");
+    }
+
+    // 打字查字的最後救援：輸入是純注音、又沒被一般流程解析到時才接手，不搶正常流程。
+    // 有接手（不管有沒有找到）回 true；不是注音輸入回 false，交回原本的提示。
+    function handleZhuyinInitialSearch(raw) {
+      let wordRes = null;
+      let charRes = null;
+      try { wordRes = fuzzyZhuyinWordMatches(raw); } catch (e) { wordRes = null; }
+      if (wordRes && wordRes.words.length) {
+        hideCharPicker();
+        showFuzzyWordPicker(wordRes.words, wordRes.truncated);
+        return true;
+      }
+      try { charRes = fuzzyZhuyinCharMatches(raw); } catch (e) { charRes = null; }
+      if (charRes && charRes.candidates.length) {
+        showCharPicker(charRes.candidates, null);
+        return true;
+      }
+      if (wordRes || charRes) {
+        showToast(t("not_found"));
+        return true;
+      }
+      return false;
+    }
+
     // 有多個可能時不亂猜，秀出大按鈕（字＋注音＋組詞）讓小朋友自己點
     function showCharPicker(candidates, matchedWord) {
       const picker = document.getElementById("char-picker");
@@ -3696,6 +3924,7 @@ const AskziStrokeLoader = (() => {
         chooseChar(candidates[0]);
         return;
       }
+      hideFuzzyPicker();
       box.innerHTML = "";
       candidates.slice(0, 6).forEach((ch) => {
         const entry = getCharEntry(ch);
@@ -4191,6 +4420,7 @@ const AskziStrokeLoader = (() => {
       const val = document.getElementById("search-input").value;
       if (handleLatinSearch(val)) return;
       if (!applyLookup(resolveCandidates(val), [val])) {
+        if (handleZhuyinInitialSearch(val)) return;
         showToast("請輸入或說出至少一個中文字喔！");
       }
     }
@@ -4281,6 +4511,7 @@ const AskziStrokeLoader = (() => {
     // 事件綁定
     document.getElementById("btn-search-submit").addEventListener("click", handleSearchSubmit);
     document.getElementById("btn-picker-close").addEventListener("click", hideCharPicker);
+    document.getElementById("btn-fuzzy-close").addEventListener("click", hideFuzzyPicker);
     document.getElementById("btn-didyoumean").addEventListener("click", applyDidYouMean);
     document.getElementById("btn-didyoumean-close").addEventListener("click", hideDidYouMean);
     document.getElementById("search-input").addEventListener("keydown", (e) => {
@@ -4723,6 +4954,7 @@ const AskziStrokeLoader = (() => {
       bookmark_add: "加入生字本", bookmark_added: "已收錄生字本", hide_ghost: "隱藏底字", show_ghost: "顯示底字",
       dictation_start: "開始考前聽寫", dictation_busy: "聽寫中…", mode_stroke: "筆順練習", mode_trace: "描紅練習",
       not_found: "找不到這個字，換個說法再試試",
+      fuzzy_more_hint: "候補太多了，再多打一個注音會更準喔",
       asr_lang_hint: "這個語言的語音查字還沒準備好，先用打字查中文字、拼音或英文試試",
     };
     const I18N = {
@@ -4733,7 +4965,7 @@ const AskziStrokeLoader = (() => {
         voice_btn: "Hold to speak", voice_listening: "Listening…", voice_stop: "Stop",
         voice_status: "Listening… say the character or word you want",
         dym_title: "Did you mean", dym_hint: "Tap to look it up", not_now: "Not now",
-        picker_title: "Which one? Tap it", ai_thinking: "AI is thinking…", hot_chars: "Tricky ones: ",
+        picker_title: "Which one? Tap it", fuzzy_more_hint: "Too many matches — type one more zhuyin symbol to narrow it down", ai_thinking: "AI is thinking…", hot_chars: "Tricky ones: ",
         poly_label: "Readings: ", go_write: "Practice writing",
         explain_title: "In plain words", speak_explain: "Read aloud",
         words_title: "Words (tap to hear)", example_title: "Your turn: make a sentence",
@@ -4817,7 +5049,7 @@ const AskziStrokeLoader = (() => {
         dym_title: "Có phải bạn muốn tra",
         dym_hint: "Chạm để tra cứu",
         not_now: "Để sau",
-        picker_title: "Bạn muốn tra chữ nào? Chạm vào nhé",
+        picker_title: "Bạn muốn tra chữ nào? Chạm vào nhé", fuzzy_more_hint: "Nhiều kết quả quá — gõ thêm một ký hiệu chú âm nữa sẽ chính xác hơn",
         ai_thinking: "AI đang suy nghĩ…",
         hot_chars: "Chữ dễ nhầm: ",
         poly_label: "Các cách đọc: ",
@@ -4929,7 +5161,7 @@ const AskziStrokeLoader = (() => {
         dym_title: "もしかして",
         dym_hint: "タップすると調べられます",
         not_now: "今はしない",
-        picker_title: "どれですか？タップしてね",
+        picker_title: "どれですか？タップしてね", fuzzy_more_hint: "候補が多すぎます — 注音をもう1つ打つと絞り込めます",
         ai_thinking: "AIが考え中…",
         hot_chars: "間違えやすい漢字：",
         poly_label: "読み方：",
@@ -5041,7 +5273,7 @@ const AskziStrokeLoader = (() => {
         dym_title: "이걸 찾으셨나요",
         dym_hint: "누르면 바로 찾아요",
         not_now: "다음에",
-        picker_title: "어느 글자인가요? 눌러 보세요",
+        picker_title: "어느 글자인가요? 눌러 보세요", fuzzy_more_hint: "후보가 너무 많아요 — 주음을 하나 더 입력하면 좁혀져요",
         ai_thinking: "AI가 생각 중…",
         hot_chars: "헷갈리는 글자: ",
         poly_label: "다른 읽기: ",
@@ -5153,7 +5385,7 @@ const AskziStrokeLoader = (() => {
         dym_title: "คุณหมายถึงอันนี้ไหม",
         dym_hint: "แตะเพื่อค้นหาเลย",
         not_now: "ไว้ก่อน",
-        picker_title: "ตัวไหนเอ่ย? แตะเลย",
+        picker_title: "ตัวไหนเอ่ย? แตะเลย", fuzzy_more_hint: "ตัวเลือกเยอะเกินไป — พิมพ์จู้อินเพิ่มอีกหนึ่งตัวจะแม่นขึ้น",
         ai_thinking: "AI กำลังคิด…",
         hot_chars: "ตัวที่มักสับสน: ",
         poly_label: "เสียงอ่านอื่น: ",
@@ -5265,7 +5497,7 @@ const AskziStrokeLoader = (() => {
         dym_title: "Maksudmu ini?",
         dym_hint: "Ketuk untuk mencarinya",
         not_now: "Nanti saja",
-        picker_title: "Yang mana? Ketuk saja",
+        picker_title: "Yang mana? Ketuk saja", fuzzy_more_hint: "Terlalu banyak pilihan — ketik satu simbol zhuyin lagi agar lebih tepat",
         ai_thinking: "AI sedang berpikir…",
         hot_chars: "Yang sering keliru: ",
         poly_label: "Bacaan lain: ",
