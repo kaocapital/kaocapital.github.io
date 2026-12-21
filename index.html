@@ -426,7 +426,7 @@
             <span class="text-base font-bold text-stone-700" data-i18n="set_gloss">顯示英文釋義</span>
             <input id="set-en-gloss" type="checkbox" class="w-5 h-5 accent-amber-600" />
           </label>
-          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v33%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
+          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v34%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
             <i data-lucide="mail" class="w-5 h-5"></i>
             <span class="text-base font-bold" data-i18n="report_problem">問題回報</span>
           </a>
@@ -3287,10 +3287,15 @@ const AskziStrokeLoader = (() => {
           }`;
           b.textContent = pronLabel(r);
           b.addEventListener("click", () => {
-            // 切換讀音顯示（既有行為）＋唸出來：比照「唸給我聽」的講法，
-            // 用「字＋該讀音的第一個造詞」讓 TTS 在詞裡唸對讀音；speakText 先 cancel 不疊音
+            // 切換讀音顯示（既有行為）＋唸出來：只唸這個讀音的代表詞
+            // （第一個造詞，如 ㄐㄩㄣ 唸「龜裂」），詞的上下文會讓 TTS 選對讀音；
+            // 千萬不要唸單字本身——TTS 會自己挑常用讀音，選哪個破音都唸一樣
+            // （老闆 2026-12-22 真機抓到：按 ㄐㄩㄣ 卻唸出 ㄍㄨㄟ）。
+            // 沒詞例才退例句（字在句中讀音也對），再沒有才唸單字。
+            // speakText 先 cancel 不疊音。
             selectCharacter(target, idx);
-            speakText(`${target}，${(r.words && r.words[0]) || ""}`);
+            const speakWord = (r.words && r.words[0]) || "";
+            speakText(speakWord || r.example || target);
             const nb = polyBtns.children[idx];
             if (nb) {
               nb.classList.add("is-speaking");
