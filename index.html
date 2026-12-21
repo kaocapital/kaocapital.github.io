@@ -426,7 +426,7 @@
             <span class="text-base font-bold text-stone-700" data-i18n="set_gloss">顯示英文釋義</span>
             <input id="set-en-gloss" type="checkbox" class="w-5 h-5 accent-amber-600" />
           </label>
-          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v34%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
+          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v35%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
             <i data-lucide="mail" class="w-5 h-5"></i>
             <span class="text-base font-bold" data-i18n="report_problem">問題回報</span>
           </a>
@@ -3152,6 +3152,63 @@ const AskziStrokeLoader = (() => {
       return parts.join("");
     }
 
+    // ===== v35 破音字同音錨點：先唸錨點字、再唸代表詞 =====
+    // speechSynthesis 不能指定注音，單唸目標字會被 TTS 挑預設讀音唸錯
+    // （v33 的 bug）；v34 只唸代表詞，老闆實測（2026-12-22）覺得少了單音
+    // 那一下。改法：先唸一個「主讀音正好等於目標讀音」的常用字當錨點
+    // （如 ㄏㄤˊ 唸「航」），TTS 對錨點字必唸對，再唸代表詞（如「銀行」）。
+    // 錨點由字典資料自動挑：單一讀音字優先（池A），其次第一讀音相同的
+    // 多音字（池B）；排序 CHAR_DB 精選 > 常用詞出現次數（COMMON 權重 3、
+    // EXTRA 權重 1）> 筆畫少。挑不到（輕聲、ㄦ 等）回傳 null，走 v34 講法。
+    let _anchorMap = null;
+    function buildAnchorMap() {
+      if (_anchorMap) return _anchorMap;
+      const pop = new Map();
+      COMMON_WORDS.forEach((w) => { for (const c of new Set(w)) pop.set(c, (pop.get(c) || 0) + 3); });
+      EXTRA_WORDS.forEach((w) => { for (const c of new Set(w)) pop.set(c, (pop.get(c) || 0) + 1); });
+      const strokesOf = (ch) => (CHAR_DB[ch] ? CHAR_DB[ch].strokes : OFFLINE_MOE_DB[ch] ? OFFLINE_MOE_DB[ch].s : 99);
+      const rankCmp = (a, b) => {
+        const ka = CHAR_DB[a] ? 0 : 1, kb = CHAR_DB[b] ? 0 : 1;
+        if (ka !== kb) return ka - kb;
+        const pa = pop.get(a) || 0, pb = pop.get(b) || 0;
+        if (pa !== pb) return pb - pa;
+        return strokesOf(a) - strokesOf(b) || a.codePointAt(0) - b.codePointAt(0);
+      };
+      const poolA = new Map(), poolB = new Map();
+      const addCand = (map, zy, ch) => { if (!map.has(zy)) map.set(zy, []); map.get(zy).push(ch); };
+      const allChars = new Set([...Object.keys(CHAR_DB), ...Object.keys(OFFLINE_MOE_DB)]);
+      allChars.forEach((ch) => {
+        const zs = CHAR_DB[ch] ? CHAR_DB[ch].readings.map((r) => r.zhuyin) : OFFLINE_MOE_DB[ch].p.map((r) => r.z);
+        if (!zs.length) return;
+        if (zs.length === 1) addCand(poolA, zs[0], ch);
+        else addCand(poolB, zs[0], ch);
+      });
+      [poolA, poolB].forEach((m) => m.forEach((arr, zy) => m.set(zy, arr.sort(rankCmp).slice(0, 5))));
+      _anchorMap = { poolA, poolB };
+      return _anchorMap;
+    }
+    function findAnchorChar(zhuyin, selfCh) {
+      const { poolA, poolB } = buildAnchorMap();
+      for (const c of poolA.get(zhuyin) || []) if (c !== selfCh) return c;
+      for (const c of poolB.get(zhuyin) || []) if (c !== selfCh) return c;
+      return null;
+    }
+    // 連唸兩段：先 cancel 一次不疊音，兩句排隊播出，中間自然停頓；語速沿用設定
+    function speakTextSeq(texts) {
+      if (!("speechSynthesis" in window)) {
+        showToast("目前瀏覽器不支援語音朗讀功能");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      texts.filter(Boolean).forEach((t) => {
+        const utter = new SpeechSynthesisUtterance(t);
+        utter.lang = "zh-TW";
+        utter.rate = speechRate;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
     function getCharEntry(ch) {
       if (CHAR_DB[ch]) return CHAR_DB[ch];
       const moe = OFFLINE_MOE_DB[ch];
@@ -3287,19 +3344,22 @@ const AskziStrokeLoader = (() => {
           }`;
           b.textContent = pronLabel(r);
           b.addEventListener("click", () => {
-            // 切換讀音顯示（既有行為）＋唸出來：只唸這個讀音的代表詞
-            // （第一個造詞，如 ㄐㄩㄣ 唸「龜裂」），詞的上下文會讓 TTS 選對讀音；
-            // 千萬不要唸單字本身——TTS 會自己挑常用讀音，選哪個破音都唸一樣
-            // （老闆 2026-12-22 真機抓到：按 ㄐㄩㄣ 卻唸出 ㄍㄨㄟ）。
+            // 切換讀音顯示（既有行為）＋唸出來（v35）：先唸同音錨點字、再唸代表詞
+            // （如 ㄏㄤˊ 先唸「航」、再唸「銀行」）。錨點字只有這個讀音，
+            // TTS 必唸對；千萬不要單唸目標字本身——TTS 會自己挑常用讀音，
+            // 選哪個破音都唸一樣（老闆 2026-12-22 真機抓到：按 ㄐㄩㄣ 卻唸 ㄍㄨㄟ）。
+            // 挑不到錨點（輕聲、ㄦ 等）或沒有真詞例時，退回 v34 講法只唸代表詞；
             // 沒詞例才退例句（字在句中讀音也對），再沒有才唸單字。
-            // speakText 先 cancel 不疊音。
             selectCharacter(target, idx);
             const speakWord = (r.words && r.words[0]) || "";
-            speakText(speakWord || r.example || target);
+            const realWord = speakWord && speakWord !== `${target}字練習` ? speakWord : "";
+            const anchor = realWord ? findAnchorChar(r.zhuyin, target) : null;
+            if (anchor) speakTextSeq([anchor, realWord]);
+            else speakText(speakWord || r.example || target);
             const nb = polyBtns.children[idx];
             if (nb) {
               nb.classList.add("is-speaking");
-              setTimeout(() => nb.classList.remove("is-speaking"), 1600);
+              setTimeout(() => nb.classList.remove("is-speaking"), anchor ? 2400 : 1600);
             }
           });
           polyBtns.appendChild(b);
