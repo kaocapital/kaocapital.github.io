@@ -426,7 +426,7 @@
             <span class="text-base font-bold text-stone-700" data-i18n="set_gloss">顯示英文釋義</span>
             <input id="set-en-gloss" type="checkbox" class="w-5 h-5 accent-amber-600" />
           </label>
-          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v35%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
+          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v36%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
             <i data-lucide="mail" class="w-5 h-5"></i>
             <span class="text-base font-bold" data-i18n="report_problem">問題回報</span>
           </a>
@@ -1792,6 +1792,7 @@ const AskziStrokeLoader = (() => {
         return;
       }
       window.speechSynthesis.cancel();
+      cancelPendingSeq();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "zh-TW";
       utter.rate = speechRate;
@@ -1813,6 +1814,7 @@ const AskziStrokeLoader = (() => {
         return;
       }
       window.speechSynthesis.cancel();
+      cancelPendingSeq();
       clearSpeakingSentence();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "zh-TW";
@@ -3160,6 +3162,18 @@ const AskziStrokeLoader = (() => {
     // 錨點由字典資料自動挑：單一讀音字優先（池A），其次第一讀音相同的
     // 多音字（池B）；排序 CHAR_DB 精選 > 常用詞出現次數（COMMON 權重 3、
     // EXTRA 權重 1）> 筆畫少。挑不到（輕聲、ㄦ 等）回傳 null，走 v34 講法。
+    // v36 錨點黑名單（39 諮詢結論）：變調字（一、不、七、八，單唸聲調會變）
+    // 與語氣詞/結構助詞不當錨點——單獨唸的音不穩或根本不是目標音（離線
+    // 掃描證實 v35 曾選到：地->˙ㄉㄜ（單唸其實是 ㄉㄧˋ）、啊->ㄚ、哪->ㄋㄚˇ、
+    // 一->ㄧ、七->ㄑㄧ 等）。清單依「實際進過候選池 top5」的字列全；
+    // 建池時直接排除，讓 top5 補進次佳的正常字。池A/池B 演算法不變。
+    const ANCHOR_BLACKLIST = new Set([
+      "一", "不", "七", "八",
+      "啊", "呀", "哪", "吧", "嗎", "呢", "啦", "喔", "哦", "嗯",
+      "唉", "哎", "喲", "嘿", "哈", "嘛", "咧", "囉", "唷", "耶",
+      "呦", "哼", "呵", "嗨", "欸", "咯", "唄", "哩",
+      "的", "了", "著", "過", "地", "得", "麼", "們", "個", "罷", "那",
+    ]);
     let _anchorMap = null;
     function buildAnchorMap() {
       if (_anchorMap) return _anchorMap;
@@ -3178,6 +3192,7 @@ const AskziStrokeLoader = (() => {
       const addCand = (map, zy, ch) => { if (!map.has(zy)) map.set(zy, []); map.get(zy).push(ch); };
       const allChars = new Set([...Object.keys(CHAR_DB), ...Object.keys(OFFLINE_MOE_DB)]);
       allChars.forEach((ch) => {
+        if (ANCHOR_BLACKLIST.has(ch)) return;
         const zs = CHAR_DB[ch] ? CHAR_DB[ch].readings.map((r) => r.zhuyin) : OFFLINE_MOE_DB[ch].p.map((r) => r.z);
         if (!zs.length) return;
         if (zs.length === 1) addCand(poolA, zs[0], ch);
@@ -3193,20 +3208,74 @@ const AskziStrokeLoader = (() => {
       for (const c of poolB.get(zhuyin) || []) if (c !== selfCh) return c;
       return null;
     }
-    // 連唸兩段：先 cancel 一次不疊音，兩句排隊播出，中間自然停頓；語速沿用設定
-    function speakTextSeq(texts) {
+    // v36（39 諮詢結論）：錨點序列分兩句唸，中間停頓約 400ms——第一句
+    // onend 後才 setTimeout 排第二句，不再兩句同時排隊（v35 兩句間隔太短、
+    // 幾乎連在一起）。parts 元素可為字串（用目前語速）或 {text, rate}
+    // （錨點句帶較慢 rate）。連點或改唸別的內容時，除了 cancel，還要清掉
+    // 待播第二句的 timer 並以 token 作廢舊序列，殘留的第二句絕不能播出
+    // （speakText / speakSentence 也會呼叫 cancelPendingSeq）。
+    const SEQ_PAUSE_MS = 400;
+    let _seqTimer = null;
+    let _seqToken = 0;
+    function cancelPendingSeq() {
+      _seqToken++;
+      if (_seqTimer !== null) {
+        clearTimeout(_seqTimer);
+        _seqTimer = null;
+      }
+    }
+    function speakTextSeq(parts) {
       if (!("speechSynthesis" in window)) {
         showToast("目前瀏覽器不支援語音朗讀功能");
         return;
       }
       window.speechSynthesis.cancel();
-      texts.filter(Boolean).forEach((t) => {
-        const utter = new SpeechSynthesisUtterance(t);
+      cancelPendingSeq();
+      const token = _seqToken;
+      const list = (parts || [])
+        .map((p) => (typeof p === "string" ? { text: p } : p))
+        .filter((p) => p && p.text);
+      if (!list.length) return;
+      const speakPart = (i) => {
+        if (token !== _seqToken || i >= list.length) return;
+        const utter = new SpeechSynthesisUtterance(list[i].text);
         utter.lang = "zh-TW";
-        utter.rate = speechRate;
+        utter.rate = list[i].rate || speechRate;
         utter.pitch = 1.05;
+        if (i < list.length - 1) {
+          let advanced = false;
+          const advance = () => {
+            if (advanced || token !== _seqToken) return;
+            advanced = true;
+            _seqTimer = setTimeout(() => {
+              _seqTimer = null;
+              speakPart(i + 1);
+            }, SEQ_PAUSE_MS);
+          };
+          utter.onend = advance;
+          utter.onerror = advance;
+        }
         window.speechSynthesis.speak(utter);
-      });
+      };
+      speakPart(0);
+    }
+    // 破音讀音發聲（v36 抽共用：破音 chip 與主喇叭鈕 btn-speak-char 共用，
+    // 保證兩邊行為一致）：有真詞例且挑得到錨點 -> 錨點序列（錨點 rate
+    // = 語速設定 - 0.1、下限 0.7；代表詞用設定值）；否則 fallback 只唸
+    // 代表詞/例句/單字（v34 講法）。回傳是否有錨點（呼叫端決定高亮時長）。
+    function speakReadingAloud(target, r) {
+      const speakWord = (r.words && r.words[0]) || "";
+      const realWord = speakWord && speakWord !== `${target}字練習` ? speakWord : "";
+      const anchor = realWord ? findAnchorChar(r.zhuyin, target) : null;
+      if (anchor) {
+        speakTextSeq([
+          { text: anchor, rate: Math.max(0.7, speechRate - 0.1) },
+          { text: realWord, rate: speechRate },
+        ]);
+        return true;
+      }
+      speakText(speakWord || r.example || target);
+      return false;
     }
 
     function getCharEntry(ch) {
@@ -3344,22 +3413,17 @@ const AskziStrokeLoader = (() => {
           }`;
           b.textContent = pronLabel(r);
           b.addEventListener("click", () => {
-            // 切換讀音顯示（既有行為）＋唸出來（v35）：先唸同音錨點字、再唸代表詞
-            // （如 ㄏㄤˊ 先唸「航」、再唸「銀行」）。錨點字只有這個讀音，
-            // TTS 必唸對；千萬不要單唸目標字本身——TTS 會自己挑常用讀音，
-            // 選哪個破音都唸一樣（老闆 2026-12-22 真機抓到：按 ㄐㄩㄣ 卻唸 ㄍㄨㄟ）。
-            // 挑不到錨點（輕聲、ㄦ 等）或沒有真詞例時，退回 v34 講法只唸代表詞；
-            // 沒詞例才退例句（字在句中讀音也對），再沒有才唸單字。
+            // 切換讀音顯示（既有行為）＋唸出來：走 speakReadingAloud
+            // （v35 起：先唸同音錨點字、再唸代表詞；v36：兩句間停頓
+            // 400ms、錨點略慢、黑名單收緊）。千萬不要單唸目標字本身——
+            // TTS 會自己挑常用讀音，選哪個破音都唸一樣（老闆 2026-12-22
+            // 真機抓到：按 ㄐㄩㄣ 卻唸 ㄍㄨㄟ）。
             selectCharacter(target, idx);
-            const speakWord = (r.words && r.words[0]) || "";
-            const realWord = speakWord && speakWord !== `${target}字練習` ? speakWord : "";
-            const anchor = realWord ? findAnchorChar(r.zhuyin, target) : null;
-            if (anchor) speakTextSeq([anchor, realWord]);
-            else speakText(speakWord || r.example || target);
+            const hadAnchor = speakReadingAloud(target, r);
             const nb = polyBtns.children[idx];
             if (nb) {
               nb.classList.add("is-speaking");
-              setTimeout(() => nb.classList.remove("is-speaking"), anchor ? 2400 : 1600);
+              setTimeout(() => nb.classList.remove("is-speaking"), hadAnchor ? 2900 : 1600);
             }
           });
           polyBtns.appendChild(b);
@@ -4608,7 +4672,12 @@ const AskziStrokeLoader = (() => {
     document.getElementById("btn-speak-char").addEventListener("click", () => {
       const entry = getCharEntry(currentCharKey);
       const r = entry.readings[currentReadingIdx];
-      speakText(`${entry.char}，${r.words[0] || ""}`);
+      // v36：破音字跟著目前選定讀音走錨點序列（與破音 chip 一致）。
+      // 舊講法「單字，造詞」合成一句，單字會被 TTS 唸成預設音（老闆
+      // 2026-12-22 截圖：長選 ㄓㄤˇ 按主喇叭鈕卻唸 ㄔㄤˊ 的長）。
+      // 單一讀音字維持舊講法不變。
+      if (entry.readings.length > 1) speakReadingAloud(currentCharKey, r);
+      else speakText(`${entry.char}，${r.words[0] || ""}`);
     });
     document.getElementById("btn-speak-explain").addEventListener("click", () => {
       const entry = getCharEntry(currentCharKey);
