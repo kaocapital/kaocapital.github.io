@@ -38,6 +38,7 @@
     .sentence-item:hover { border-color: #fbbf24; background-color: #fffbeb; }
     .sentence-item:active { background-color: #fef3c7; }
     .sentence-item.is-speaking { background-color: #fef3c7; border-color: #f59e0b; }
+    .poly-btn.is-speaking { box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.55); }
     .sentence-item .sentence-speaker { color: #d97706; }
     .sentence-item.is-speaking .sentence-speaker { color: #b45309; }
     .tian-grid {
@@ -232,9 +233,9 @@
               </div>
 
               <!-- 破音字切換列 -->
-              <div id="polyphone-bar" class="hidden flex-wrap items-center gap-1.5">
-                <span class="text-xs text-stone-400" data-i18n="poly_label">破音字：</span>
-                <div id="polyphone-buttons" class="flex flex-wrap gap-1"></div>
+              <div id="polyphone-bar" class="hidden flex-wrap items-center gap-2">
+                <span class="text-base font-semibold text-stone-500" data-i18n="poly_label">破音字：</span>
+                <div id="polyphone-buttons" class="flex flex-wrap gap-2"></div>
               </div>
             </div>
           </div>
@@ -425,7 +426,7 @@
             <span class="text-base font-bold text-stone-700" data-i18n="set_gloss">顯示英文釋義</span>
             <input id="set-en-gloss" type="checkbox" class="w-5 h-5 accent-amber-600" />
           </label>
-          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v32%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
+          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v33%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
             <i data-lucide="mail" class="w-5 h-5"></i>
             <span class="text-base font-bold" data-i18n="report_problem">問題回報</span>
           </a>
@@ -618,6 +619,7 @@
           <li data-i18n="guide_s1_1"><strong class="text-amber-700">按住「按住說話」按鈕</strong>，說出想查的字，例如：「斗篷的斗怎麼寫？」或「飽餐一頓的飽」，放開按鈕就會查。</li>
           <li data-i18n="guide_s1_2">也可以直接在上方輸入框<strong>打字查詢</strong>（打國字或注音都可以），或點字卡上的字來看說明。</li>
           <li data-i18n="guide_s1_3">如果語音把同音字聽錯，畫面會跳出<strong>「你要查哪一個？」</strong>的候選字，點正確的那一個就好，不會直接給錯字。</li>
+          <li data-i18n="guide_s1_4"><strong class="text-amber-700">只打注音的開頭也可以查</strong>：小朋友還打不出完整的詞時，在輸入框只打每個字的第一個注音符號也可以。例如想找「伸長」，打「ㄕㄔ」就會跳出帶著完整注音的詞，讓他自己點、自己選。</li>
         </ol>
       </section>
 
@@ -632,6 +634,8 @@
           <li data-i18n="guide_s2_2"><strong class="text-amber-700">造詞</strong>：這個字可以組成的詞語，幫小朋友把字和詞連起來記。</li>
           <li data-i18n="guide_s2_3"><strong class="text-amber-700">成語</strong>：含有這個字的成語，點了還可以聽朗讀（不是每個字都有成語）。</li>
           <li data-i18n="guide_s2_4"><strong class="text-amber-700">造句</strong>：教育部的例句，看這個字在句子裡實際怎麼用。</li>
+          <li data-i18n="guide_s2_5"><strong class="text-amber-700">破音字</strong>：有的字有好幾種唸法，字卡上方會出現大大的讀音按鈕，點一下就切換到那個唸法，還會唸給你聽，可以順便看那個唸法的意思和造詞。</li>
+          <li data-i18n="guide_s2_6"><strong class="text-amber-700">點了就會唸</strong>：造詞卡、成語、造句都可以點，點下去就會唸出來。造句會整句一起唸，唸的時候句子會亮起來。</li>
         </ul>
       </section>
 
@@ -707,6 +711,7 @@
           <li data-i18n="guide_s6_2"><strong class="text-amber-700">打拼音也能查</strong>：在輸入框打拼音，例如 laoshi，就會找到「老師」；聲調不用打，捲舌音打不準也沒關係，App 會找接近的給你選。</li>
           <li data-i18n="guide_s6_3"><strong class="text-amber-700">打英文也能查</strong>：輸入英文單字（例如 water），會跳出對應的中文字讓你點；在同一張設定卡片打開<strong>「顯示英文釋義」</strong>，字卡上還會多一行英文意思。</li>
           <li data-i18n="guide_s6_4"><strong class="text-amber-700">語音也能換語言</strong>：在同一張卡片改「語音辨識語言」；選「普通话（中國大陸）」，講到的簡體字會自動轉成繁體再查；選 English，直接講英文單字就能用意思查字。</li>
+          <li data-i18n="guide_s6_5"><strong class="text-amber-700">有問題告訴我們</strong>：同一張卡片最下面有「問題回報」按鈕，點了會打開你的寄信畫面，把遇到的問題寄給我們，我們會盡快看。</li>
         </ul>
       </section>
 
@@ -3275,13 +3280,23 @@ const AskziStrokeLoader = (() => {
         polyBtns.innerHTML = "";
         entry.readings.forEach((r, idx) => {
           const b = document.createElement("button");
-          b.className = `px-2.5 py-1 rounded-md text-sm font-semibold transition ${
+          b.className = `poly-btn px-4 py-2 rounded-lg text-xl font-bold transition active:scale-[0.97] ${
             idx === currentReadingIdx
               ? "bg-amber-600 text-white"
               : "bg-stone-100 hover:bg-stone-200 text-stone-700"
           }`;
           b.textContent = pronLabel(r);
-          b.addEventListener("click", () => selectCharacter(target, idx));
+          b.addEventListener("click", () => {
+            // 切換讀音顯示（既有行為）＋唸出來：比照「唸給我聽」的講法，
+            // 用「字＋該讀音的第一個造詞」讓 TTS 在詞裡唸對讀音；speakText 先 cancel 不疊音
+            selectCharacter(target, idx);
+            speakText(`${target}，${(r.words && r.words[0]) || ""}`);
+            const nb = polyBtns.children[idx];
+            if (nb) {
+              nb.classList.add("is-speaking");
+              setTimeout(() => nb.classList.remove("is-speaking"), 1600);
+            }
+          });
           polyBtns.appendChild(b);
         });
       } else {
@@ -5004,11 +5019,14 @@ const AskziStrokeLoader = (() => {
         guide_s1_1: "<strong class=\"text-amber-700\">Hold the “Hold to speak” button</strong> and say the character, e.g. “How do you write the ‘dou’ in ‘doupeng’?” — then let go to search.",
         guide_s1_2: "You can also <strong>type</strong> in the box above (characters, zhuyin, pinyin, or an English word like “apple”), or tap a character on its card to see more.",
         guide_s1_3: "If voice search picks a sound-alike by mistake, a <strong>“Which one?”</strong> list pops up — just tap the right one. It never hands you a wrong character on purpose.",
+        guide_s1_4: "<strong class=\"text-amber-700\">Typing just the first zhuyin symbols works too</strong>: if your child can't type a whole word yet, they can type only the first zhuyin symbol of each character in the search box. For example, to find 伸長, type “ㄕㄔ” and matching words appear with their full zhuyin, ready to tap and choose.",
         guide_s2_title: "2. Reading the result card",
         guide_s2_1: "<strong class=\"text-amber-700\">Big grid character</strong>: the character is shown in a big writing grid so you can see where every stroke goes. Buttons under the card open tracing practice and the listening quiz.",
         guide_s2_2: "<strong class=\"text-amber-700\">Words</strong>: words built from this character, so the character and its words are learned together.",
         guide_s2_3: "<strong class=\"text-amber-700\">Idioms</strong>: idioms containing this character — tap to hear them read aloud (not every character has idioms).",
         guide_s2_4: "<strong class=\"text-amber-700\">Sentences</strong>: example sentences from the Ministry of Education, showing the character in real use.",
+        guide_s2_5: "<strong class=\"text-amber-700\">Multiple readings</strong>: some characters can be read in more than one way. Big reading buttons appear above the card — tap one to switch to that reading and hear it read aloud, then check that reading's meaning and words below.",
+        guide_s2_6: "<strong class=\"text-amber-700\">Tap anything to hear it</strong>: word cards, idioms and example sentences can all be tapped to hear them read aloud. Sentences are read as a whole and light up while playing.",
         guide_s3_title: "3. My Words (save characters to review)",
         guide_s3_1: "Found a character worth reviewing? Tap <strong class=\"text-amber-700\">“Save to My Words”</strong> on its card.",
         guide_s3_2: "Open the <strong>“My Words”</strong> tab at the bottom to see everything you saved and review it any time.",
@@ -5033,6 +5051,7 @@ const AskziStrokeLoader = (() => {
         guide_s6_2: "<strong class=\"text-amber-700\">Type pinyin</strong>: type pinyin in the search box, e.g. laoshi finds 老師. Tones are optional, and near-miss spellings are fine — the app suggests close matches.",
         guide_s6_3: "<strong class=\"text-amber-700\">Type English</strong>: type an English word (e.g. water) and pick from the matching Chinese characters. Turn on <strong>“Show English meanings”</strong> in the same settings card to add an English meaning line to every character card.",
         guide_s6_4: "<strong class=\"text-amber-700\">Voice works in other languages too</strong>: change “Voice recognition language” in the same card. Pick Mandarin (Mainland) and simplified characters are converted to traditional before lookup; pick English and just say an English word to search by meaning.",
+        guide_s6_5: "<strong class=\"text-amber-700\">Tell us about a problem</strong>: at the bottom of the same settings card there's a “Report a problem” button. Tapping it opens your mail app so you can send us what went wrong, and we'll look into it soon.",
         guide_s7_title: "7. Learner mode: how it works (for Chinese learners)",
         guide_s7_1: "<strong class=\"text-amber-700\">One search box, three ways in</strong>: type an English word, pinyin, or a Chinese character — e.g. “water”, “shui”, or 水 — and tap a result to open its card.",
         guide_s7_2: "<strong class=\"text-amber-700\">The result card teaches, not just tells</strong>: pinyin with tone marks on top, listen at normal or slow speed, a plain English meaning, stroke-order writing practice, and bilingual example sentences (Chinese + pinyin + English).",
@@ -5116,11 +5135,14 @@ const AskziStrokeLoader = (() => {
         guide_s1_1: "<strong class=\"text-amber-700\">Giữ nút “Giữ để nói”</strong> rồi nói chữ muốn tra, ví dụ “Chữ ‘dou’ trong ‘doupeng’ viết thế nào?” — thả tay ra là tra ngay.",
         guide_s1_2: "Bạn cũng có thể <strong>gõ</strong> vào ô phía trên (chữ Hán, zhuyin, pinyin, hoặc từ tiếng Anh như “apple”), hoặc chạm vào một chữ trên thẻ để xem thêm.",
         guide_s1_3: "Nếu giọng nói nghe nhầm sang chữ đồng âm, danh sách <strong>“Bạn muốn tra chữ nào?”</strong> sẽ hiện ra — chỉ cần chạm vào chữ đúng. Ứng dụng không bao giờ cố tình đưa chữ sai.",
+        guide_s1_4: "<strong class=\"text-amber-700\">Chỉ gõ ký hiệu chú âm đầu tiên cũng tìm được</strong>: nếu bé chưa gõ được cả từ, chỉ cần gõ ký hiệu chú âm đầu tiên của mỗi chữ vào ô tìm kiếm. Ví dụ muốn tìm 伸長, gõ “ㄕㄔ” sẽ hiện các từ kèm chú âm đầy đủ để bé tự chạm và chọn.",
         guide_s2_title: "2. Đọc thẻ kết quả",
         guide_s2_1: "<strong class=\"text-amber-700\">Chữ lớn trong ô kẻ</strong>: chữ được hiện to trong ô tập viết để bạn thấy rõ từng nét đi đâu. Các nút dưới thẻ mở phần luyện tô chữ và trắc nghiệm nghe.",
         guide_s2_2: "<strong class=\"text-amber-700\">Từ ghép</strong>: các từ được tạo thành từ chữ này, để học chữ và từ cùng nhau.",
         guide_s2_3: "<strong class=\"text-amber-700\">Thành ngữ</strong>: thành ngữ có chứa chữ này — chạm để nghe đọc to (không phải chữ nào cũng có thành ngữ).",
         guide_s2_4: "<strong class=\"text-amber-700\">Câu ví dụ</strong>: câu ví dụ từ Bộ Giáo dục, cho thấy chữ được dùng trong thực tế như thế nào.",
+        guide_s2_5: "<strong class=\"text-amber-700\">Chữ đa âm</strong>: một số chữ có nhiều cách đọc. Các nút cách đọc lớn sẽ hiện phía trên thẻ chữ — chạm vào để chuyển sang cách đọc đó và nghe đọc to, rồi xem nghĩa và từ vựng của cách đọc đó ở bên dưới.",
+        guide_s2_6: "<strong class=\"text-amber-700\">Chạm là nghe đọc</strong>: thẻ từ, thành ngữ và câu ví dụ đều chạm được để nghe đọc. Câu ví dụ được đọc cả câu và sẽ sáng lên khi đang đọc.",
         guide_s3_title: "3. Sổ chữ của tôi (lưu chữ để ôn tập)",
         guide_s3_1: "Thấy chữ nào đáng ôn lại? Chạm <strong class=\"text-amber-700\">“Lưu vào Sổ chữ của tôi”</strong> trên thẻ của chữ đó.",
         guide_s3_2: "Mở thẻ <strong>“Sổ chữ của tôi”</strong> ở phía dưới để xem tất cả chữ đã lưu và ôn lại bất cứ lúc nào.",
@@ -5145,6 +5167,7 @@ const AskziStrokeLoader = (() => {
         guide_s6_2: "<strong class=\"text-amber-700\">Gõ pinyin để tra</strong>: gõ pinyin vào ô tìm kiếm, ví dụ laoshi sẽ tìm thấy 老師. Không cần gõ dấu thanh, viết gần đúng cũng được — ứng dụng sẽ gợi ý các kết quả gần nhất.",
         guide_s6_3: "<strong class=\"text-amber-700\">Gõ tiếng Anh để tra</strong>: gõ một từ tiếng Anh (ví dụ water) rồi chọn trong các chữ Hán tương ứng. Bật <strong>“Hiển thị nghĩa tiếng Anh”</strong> trong cùng thẻ cài đặt để mỗi thẻ chữ có thêm một dòng nghĩa tiếng Anh.",
         guide_s6_4: "<strong class=\"text-amber-700\">Giọng nói cũng dùng được nhiều ngôn ngữ</strong>: đổi “Ngôn ngữ nhận dạng giọng nói” trong cùng thẻ. Chọn tiếng Quan Thoại (Trung Quốc đại lục) thì chữ giản thể sẽ được chuyển thành phồn thể trước khi tra; chọn English thì chỉ cần nói một từ tiếng Anh để tra theo nghĩa.",
+        guide_s6_5: "<strong class=\"text-amber-700\">Có vấn đề hãy cho chúng tôi biết</strong>: ở cuối thẻ cài đặt này có nút “Báo cáo sự cố”. Chạm vào sẽ mở ứng dụng thư của bạn để gửi vấn đề cho chúng tôi, chúng tôi sẽ xem xét sớm nhất.",
         guide_s7_title: "7. Chế độ học viên: cách sử dụng (dành cho người học tiếng Trung)",
         guide_s7_1: "<strong class=\"text-amber-700\">Một ô tìm kiếm, ba cách tra</strong>: gõ từ tiếng Anh, pinyin hoặc chữ Hán — ví dụ “water”, “shui” hoặc 水 — rồi chạm vào kết quả để mở thẻ chữ.",
         guide_s7_2: "<strong class=\"text-amber-700\">Thẻ kết quả để học, không chỉ để xem đáp án</strong>: pinyin có dấu thanh ở trên cùng, nghe phát âm ở tốc độ thường hoặc chậm, nghĩa tiếng Anh dễ hiểu, luyện viết theo thứ tự nét, và câu ví dụ song ngữ (chữ Hán + pinyin + tiếng Anh).",
@@ -5228,11 +5251,14 @@ const AskziStrokeLoader = (() => {
         guide_s1_1: "<strong class=\"text-amber-700\">「押しながら話す」ボタンを押し続けて</strong>、調べたい漢字を言ってください。例：「『ドウペン』の『ドウ』はどう書くの？」— 指を離すと検索します。",
         guide_s1_2: "上の欄に<strong>入力</strong>することもできます（漢字・注音・ピンイン・「apple」のような英単語）。カードの漢字をタップすると、さらに詳しく見られます。",
         guide_s1_3: "音声検索が同音の別の字を拾ってしまったら、<strong>「どれですか？」</strong>リストが出るので、正しい字をタップしてください。わざと間違った字を出すことはありません。",
+        guide_s1_4: "<strong class=\"text-amber-700\">注音の最初の記号だけでも探せます</strong>：お子さんが単語を全部打てないときは、検索欄に各字の最初の注音記号だけを打てばOK。たとえば「伸長」を探すなら「ㄕㄔ」と打つと、注音付きの単語が出てきて、自分でタップして選べます。",
         guide_s2_title: "2. 結果カードの見方",
         guide_s2_1: "<strong class=\"text-amber-700\">大きなマス目の漢字</strong>：漢字が大きな練習マスの中に表示され、一画一画の位置が分かります。カード下のボタンから、なぞり書き練習と聞き取りクイズが開きます。",
         guide_s2_2: "<strong class=\"text-amber-700\">言葉</strong>：この漢字で作られる言葉。漢字と一緒に覚えられます。",
         guide_s2_3: "<strong class=\"text-amber-700\">成語</strong>：この漢字を含む成語。タップすると読み上げます（成語がない漢字もあります）。",
         guide_s2_4: "<strong class=\"text-amber-700\">例文</strong>：教育部の例文で、実際の使い方を見られます。",
+        guide_s2_5: "<strong class=\"text-amber-700\">多音字</strong>：読み方が何通りもある字は、カードの上に大きな読み方ボタンが出ます。タップするとその読み方に切り替わり、読み上げもするので、その読み方の意味や造詞を下で確認できます。",
+        guide_s2_6: "<strong class=\"text-amber-700\">タップすると読み上げ</strong>：造詞カード、成語、例文はどれもタップすると読み上げます。例文は文全体を読み上げ、再生中は文が光ります。",
         guide_s3_title: "3. マイ単語帳（漢字を保存して復習）",
         guide_s3_1: "復習したい漢字があったら、カードの<strong class=\"text-amber-700\">「マイ単語帳に保存」</strong>をタップ。",
         guide_s3_2: "下の<strong>「マイ単語帳」</strong>タブを開くと、保存した漢字をいつでも復習できます。",
@@ -5257,6 +5283,7 @@ const AskziStrokeLoader = (() => {
         guide_s6_2: "<strong class=\"text-amber-700\">ピンインで検索</strong>：検索ボックスにピンインを入力。例えば laoshi で「老師」が見つかります。声調は入力しなくてOK、多少つづりが違っても近い候補を提案します。",
         guide_s6_3: "<strong class=\"text-amber-700\">英語で検索</strong>：英単語（例：water）を入力すると、対応する漢字の候補から選べます。同じ設定カードで<strong>「英語の意味を表示」</strong>をオンにすると、字カードに英語の意味が一行追加されます。",
         guide_s6_4: "<strong class=\"text-amber-700\">音声も言語を変えられます</strong>：同じカードで「音声認識の言語」を変更。普通話（中国大陸）を選ぶと簡体字は繁体字に変換してから検索し、English を選ぶと英単語を話すだけで意味から検索できます。",
+        guide_s6_5: "<strong class=\"text-amber-700\">問題があったら教えてください</strong>：同じ設定カードの一番下に「問題を報告」ボタンがあります。タップするとメールアプリが開くので、困ったことを送ってください。早めに確認します。",
         guide_s7_title: "7. 学習モードの使い方（中国語を学ぶ方へ）",
         guide_s7_1: "<strong class=\"text-amber-700\">検索ボックス1つで3通りの調べ方</strong>：英単語・ピンイン・漢字のどれでも入力できます（例：「water」「shui」「水」）。結果をタップすると字カードが開きます。",
         guide_s7_2: "<strong class=\"text-amber-700\">結果カードは「答え」ではなく「学び」のため</strong>：一番上に声調付きピンイン、通常速度とゆっくり速度の発音再生、わかりやすい英語の意味、書き順の練習、そしてバイリンガル例文（漢字＋ピンイン＋英語）まで。",
@@ -5340,11 +5367,14 @@ const AskziStrokeLoader = (() => {
         guide_s1_1: "<strong class=\"text-amber-700\">“누르고 말하기” 버튼을 누른 채로</strong> 찾고 싶은 글자를 말해 보세요. 예: “‘더우펑’의 ‘더우’는 어떻게 써요?” — 손을 떼면 검색합니다.",
         guide_s1_2: "위 입력란에 <strong>직접 입력</strong>할 수도 있어요 (한자, 주음 부호, 병음, 또는 “apple” 같은 영어 단어). 카드의 한자를 누르면 더 자세히 볼 수 있어요.",
         guide_s1_3: "음성 검색이 발음이 같은 다른 글자로 잘못 찾으면 <strong>“어느 글자인가요?”</strong> 목록이 뜨니, 맞는 글자를 누르기만 하면 돼요. 일부러 틀린 글자를 주는 일은 없어요.",
+        guide_s1_4: "<strong class=\"text-amber-700\">주음 첫 기호만 입력해도 찾을 수 있어요</strong>: 아이가 단어를 전부 입력하지 못할 때는 검색창에 각 글자의 첫 주음 기호만 입력하면 돼요. 예를 들어 '伸長'을 찾으려면 'ㄕㄔ'를 입력하면 주음이 붙은 단어가 나와서 아이가 직접 눌러 고를 수 있어요.",
         guide_s2_title: "2. 결과 카드 읽는 법",
         guide_s2_1: "<strong class=\"text-amber-700\">큰 칸 속 한자</strong>: 한자가 큰 쓰기 칸 안에 표시되어 획이 어디에 가는지 한눈에 보여요. 카드 아래 버튼으로 따라 쓰기 연습과 듣기 퀴즈를 열 수 있어요.",
         guide_s2_2: "<strong class=\"text-amber-700\">단어</strong>: 이 한자로 만드는 단어들이에요. 한자와 단어를 함께 익힐 수 있어요.",
         guide_s2_3: "<strong class=\"text-amber-700\">성어</strong>: 이 한자가 들어간 성어예요. 누르면 읽어 줘요 (모든 한자에 성어가 있는 건 아니에요).",
         guide_s2_4: "<strong class=\"text-amber-700\">예문</strong>: 교육부 예문으로 실제 쓰임을 볼 수 있어요.",
+        guide_s2_5: "<strong class=\"text-amber-700\">다음자</strong>: 읽는 법이 여러 가지인 글자는 카드 위에 큰 발음 버튼이 나타나요. 누르면 그 발음으로 바뀌고 소리 내어 읽어 주니, 아래에서 그 발음의 뜻과 단어를 확인할 수 있어요.",
+        guide_s2_6: "<strong class=\"text-amber-700\">누르면 읽어 줘요</strong>: 단어 카드, 성어, 예문은 모두 누르면 소리 내어 읽어 줘요. 예문은 문장 전체를 읽어 주고, 읽는 동안 문장이 밝게 표시돼요.",
         guide_s3_title: "3. 내 단어장 (글자 저장하고 복습하기)",
         guide_s3_1: "복습하고 싶은 글자를 찾았나요? 카드에서 <strong class=\"text-amber-700\">“내 단어장에 저장”</strong>을 누르세요.",
         guide_s3_2: "아래의 <strong>“내 단어장”</strong> 탭을 열면 저장한 글자를 모두 보고 언제든 복습할 수 있어요.",
@@ -5369,6 +5399,7 @@ const AskziStrokeLoader = (() => {
         guide_s6_2: "<strong class=\"text-amber-700\">병음으로 입력해 찾기</strong>: 검색창에 병음을 입력하세요. 예를 들어 laoshi를 입력하면 老師가 나옵니다. 성조는 입력하지 않아도 되고, 철자가 조금 달라도 가까운 후보를 제안합니다.",
         guide_s6_3: "<strong class=\"text-amber-700\">영어로 입력해 찾기</strong>: 영어 단어(예: water)를 입력하고 맞는 한자를 고르세요. 같은 설정 카드에서 <strong>“영어 뜻 표시”</strong>를 켜면 모든 글자 카드에 영어 뜻이 한 줄 추가됩니다.",
         guide_s6_4: "<strong class=\"text-amber-700\">음성도 언어를 바꿀 수 있어요</strong>: 같은 카드에서 “음성 인식 언어”를 변경하세요. 보통화(중국 대륙)를 고르면 간체자가 번체자로 변환된 뒤 검색하고, English를 고르면 영어 단어를 말하는 것만으로 뜻으로 검색할 수 있습니다.",
+        guide_s6_5: "<strong class=\"text-amber-700\">문제가 있으면 알려 주세요</strong>: 같은 설정 카드 맨 아래에 '문제 신고' 버튼이 있어요. 누르면 메일 앱이 열리니 겪은 문제를 보내 주세요. 빨리 확인할게요.",
         guide_s7_title: "7. 학습 모드 사용법 (중국어를 배우는 분께)",
         guide_s7_1: "<strong class=\"text-amber-700\">검색창 하나로 세 가지 방법</strong>: 영어 단어, 병음, 한자 중 무엇이든 입력하세요. 예: “water”, “shui”, 水. 결과를 탭하면 글자 카드가 열립니다.",
         guide_s7_2: "<strong class=\"text-amber-700\">결과 카드는 답만 알려주는 게 아니라 가르쳐 줍니다</strong>: 맨 위에 성조 표시가 있는 병음, 보통 속도와 느린 속도로 듣기, 쉬운 영어 뜻, 획순 쓰기 연습, 이중 언어 예문(한자 + 병음 + 영어)까지.",
@@ -5452,11 +5483,14 @@ const AskziStrokeLoader = (() => {
         guide_s1_1: "<strong class=\"text-amber-700\">กดปุ่ม “กดค้างแล้วพูด” ค้างไว้</strong> แล้วพูดตัวอักษรที่อยากรู้ เช่น “ตัว ‘โต่ว’ ใน ‘โต่วเผิง’ เขียนยังไง?” — แล้วปล่อยมือเพื่อค้นหา",
         guide_s1_2: "หรือ <strong>พิมพ์</strong> ในช่องด้านบนก็ได้ (ตัวอักษรจีน จู้อิน พินอิน หรือคำภาษาอังกฤษอย่าง “apple”) หรือแตะตัวอักษรบนการ์ดเพื่อดูเพิ่มเติม",
         guide_s1_3: "ถ้าเสียงพูดทำให้เจอตัวที่เสียงเหมือนกันโดยไม่ตั้งใจ รายการ <strong>“ตัวไหนเอ่ย?”</strong> จะเด้งขึ้นมา — แตะตัวที่ถูกต้องได้เลย แอปจะไม่ตั้งใจให้ตัวที่ผิดเด็ดขาด",
+        guide_s1_4: "<strong class=\"text-amber-700\">พิมพ์แค่สัญลักษณ์จู้อินตัวแรกก็หาเจอ</strong>: ถ้าน้องยังพิมพ์ทั้งคำไม่เป็น พิมพ์แค่สัญลักษณ์จู้อินตัวแรกของแต่ละตัวอักษรในช่องค้นหาก็พอ เช่น อยากหา 伸長 ให้พิมพ์ “ㄕㄔ” จะมีคำพร้อมจู้อินเต็ม ๆ ขึ้นมาให้แตะเลือกเอง",
         guide_s2_title: "2. อ่านการ์ดผลลัพธ์",
         guide_s2_1: "<strong class=\"text-amber-700\">ตัวอักษรใหญ่ในช่องตาราง</strong>: ตัวอักษรจะแสดงในตารางเขียนตัวใหญ่ เห็นชัดว่าทุกขีดอยู่ตรงไหน ปุ่มใต้การ์ดเปิดการฝึกคัดลายมือและแบบทดสอบฟังเสียง",
         guide_s2_2: "<strong class=\"text-amber-700\">คำศัพท์</strong>: คำที่สร้างจากตัวอักษรนี้ จะได้เรียนตัวอักษรไปพร้อมกับคำศัพท์",
         guide_s2_3: "<strong class=\"text-amber-700\">สำนวน</strong>: สำนวนที่มีตัวอักษรนี้ — แตะเพื่อฟังเสียงอ่าน (ไม่ใช่ทุกตัวจะมีสำนวน)",
         guide_s2_4: "<strong class=\"text-amber-700\">ประโยคตัวอย่าง</strong>: ประโยคตัวอย่างจากกระทรวงศึกษาธิการ แสดงการใช้จริงของตัวอักษร",
+        guide_s2_5: "<strong class=\"text-amber-700\">ตัวอักษรหลายเสียง</strong>: บางตัวอักษรอ่านได้หลายแบบ จะมีปุ่มเสียงอ่านใหญ่ ๆ ขึ้นด้านบนการ์ด แตะเพื่อสลับไปเสียงอ่านนั้น เครื่องจะอ่านให้ฟัง แล้วดูความหมายกับคำศัพท์ของเสียงอ่านนั้นด้านล่างได้เลย",
+        guide_s2_6: "<strong class=\"text-amber-700\">แตะแล้วอ่านให้ฟัง</strong>: การ์ดคำศัพท์ สำนวน และประโยคตัวอย่าง แตะแล้วจะอ่านออกเสียงให้ฟัง ประโยคจะอ่านทั้งประโยคและสว่างขึ้นขณะอ่าน",
         guide_s3_title: "3. สมุดคำของฉัน (บันทึกตัวอักษรไว้ทบทวน)",
         guide_s3_1: "เจอตัวอักษรที่อยากทบทวนไหม? แตะ <strong class=\"text-amber-700\">“บันทึกในสมุดคำของฉัน”</strong> บนการ์ดของตัวนั้น",
         guide_s3_2: "เปิดแท็บ <strong>“สมุดคำของฉัน”</strong> ด้านล่างเพื่อดูตัวอักษรที่บันทึกไว้ทั้งหมดและทบทวนได้ทุกเมื่อ",
@@ -5481,6 +5515,7 @@ const AskziStrokeLoader = (() => {
         guide_s6_2: "<strong class=\"text-amber-700\">พิมพ์พินอินเพื่อค้นหา</strong>: พิมพ์พินอินในช่องค้นหา เช่น laoshi จะเจอ 老師 ไม่ต้องพิมพ์วรรณยุกต์ และสะกดใกล้เคียงก็ไม่เป็นไร แอปจะแนะนำตัวที่ใกล้ที่สุด",
         guide_s6_3: "<strong class=\"text-amber-700\">พิมพ์ภาษาอังกฤษเพื่อค้นหา</strong>: พิมพ์คำภาษาอังกฤษ (เช่น water) แล้วเลือกจากตัวอักษรจีนที่ตรงกัน เปิด <strong>“แสดงความหมายภาษาอังกฤษ”</strong> ในการ์ดตั้งค่าเดียวกัน เพื่อเพิ่มบรรทัดความหมายภาษาอังกฤษในทุกการ์ดตัวอักษร",
         guide_s6_4: "<strong class=\"text-amber-700\">เสียงพูดก็เปลี่ยนภาษาได้</strong>: เปลี่ยน “ภาษาสำหรับการรู้จำเสียง” ในการ์ดเดียวกัน หากเลือกภาษาจีนกลาง (จีนแผ่นดินใหญ่) ตัวอักษรตัวย่อจะถูกแปลงเป็นตัวเต็มก่อนค้นหา หากเลือก English ก็เพียงพูดคำภาษาอังกฤษเพื่อค้นหาตามความหมาย",
+        guide_s6_5: "<strong class=\"text-amber-700\">เจอปัญหา บอกเราได้</strong>: ด้านล่างของการ์ดตั้งค่าใบเดียวกันมีปุ่ม “แจ้งปัญหา” แตะแล้วจะเปิดแอปอีเมลของคุณ ส่งปัญหาที่เจอมาให้เรา เราจะรีบดูให้",
         guide_s7_title: "7. โหมดผู้เรียน: วิธีใช้งาน (สำหรับผู้เรียนภาษาจีน)",
         guide_s7_1: "<strong class=\"text-amber-700\">ช่องค้นหาเดียว ค้นได้สามแบบ</strong>: พิมพ์คำภาษาอังกฤษ พินอิน หรือตัวอักษรจีน — เช่น “water” “shui” หรือ 水 — แล้วแตะผลลัพธ์เพื่อเปิดการ์ดตัวอักษร",
         guide_s7_2: "<strong class=\"text-amber-700\">การ์ดผลลัพธ์มีไว้สอน ไม่ใช่แค่บอกคำตอบ</strong>: ด้านบนสุดคือพินอินพร้อมวรรณยุกต์ ฟังเสียงได้ทั้งความเร็วปกติและช้า ความหมายภาษาอังกฤษที่เข้าใจง่าย ฝึกเขียนตามลำดับขีด และประโยคตัวอย่างสองภาษา (ตัวอักษรจีน + พินอิน + ภาษาอังกฤษ)",
@@ -5564,11 +5599,14 @@ const AskziStrokeLoader = (() => {
         guide_s1_1: "<strong class=\"text-amber-700\">Tahan tombol “Tahan untuk bicara”</strong> lalu ucapkan karakternya, misalnya “Karakter ‘dou’ pada ‘doupeng’ ditulis bagaimana?” — lalu lepaskan untuk mencari.",
         guide_s1_2: "Kamu juga bisa <strong>mengetik</strong> di kotak di atas (karakter, zhuyin, pinyin, atau kata bahasa Inggris seperti “apple”), atau ketuk karakter pada kartunya untuk melihat lebih lanjut.",
         guide_s1_3: "Kalau pencarian suara salah mengambil karakter yang bunyinya mirip, daftar <strong>“Yang mana?”</strong> akan muncul — ketuk saja yang benar. Aplikasi tidak pernah sengaja memberikan karakter yang salah.",
+        guide_s1_4: "<strong class=\"text-amber-700\">Cukup simbol zhuyin pertama juga bisa</strong>: kalau anak belum bisa mengetik kata lengkap, ketik saja simbol zhuyin pertama dari tiap karakter di kotak pencarian. Misalnya untuk mencari 伸長, ketik “ㄕㄔ”, nanti muncul kata-kata lengkap dengan zhuyin-nya untuk diketuk dan dipilih sendiri.",
         guide_s2_title: "2. Membaca kartu hasil",
         guide_s2_1: "<strong class=\"text-amber-700\">Karakter besar dalam kotak</strong>: karakter ditampilkan dalam kotak tulis besar supaya terlihat setiap goresan berada di mana. Tombol di bawah kartu membuka latihan menjiplak dan kuis mendengarkan.",
         guide_s2_2: "<strong class=\"text-amber-700\">Kata</strong>: kata-kata yang dibentuk dari karakter ini, supaya karakter dan katanya dipelajari bersama.",
         guide_s2_3: "<strong class=\"text-amber-700\">Idiom</strong>: idiom yang mengandung karakter ini — ketuk untuk mendengar bacaannya (tidak semua karakter punya idiom).",
         guide_s2_4: "<strong class=\"text-amber-700\">Kalimat</strong>: contoh kalimat dari Kementerian Pendidikan, menunjukkan pemakaian karakter yang sebenarnya.",
+        guide_s2_5: "<strong class=\"text-amber-700\">Karakter multi-bacaan</strong>: sebagian karakter punya beberapa cara baca. Tombol bacaan besar akan muncul di atas kartu — ketuk untuk beralih ke bacaan itu dan mendengarnya dibacakan, lalu lihat arti dan kata-kata dari bacaan tersebut di bawah.",
+        guide_s2_6: "<strong class=\"text-amber-700\">Ketuk untuk mendengar</strong>: kartu kata, idiom, dan kalimat contoh semuanya bisa diketuk untuk dibacakan. Kalimat dibacakan utuh dan akan menyala saat diputar.",
         guide_s3_title: "3. Kata Saya (simpan karakter untuk diulang)",
         guide_s3_1: "Menemukan karakter yang layak diulang? Ketuk <strong class=\"text-amber-700\">“Simpan ke Kata Saya”</strong> pada kartunya.",
         guide_s3_2: "Buka tab <strong>“Kata Saya”</strong> di bagian bawah untuk melihat semua yang tersimpan dan mengulanginya kapan saja.",
@@ -5593,6 +5631,7 @@ const AskziStrokeLoader = (() => {
         guide_s6_2: "<strong class=\"text-amber-700\">Ketik pinyin untuk mencari</strong>: ketik pinyin di kotak pencarian, misalnya laoshi akan menemukan 老師. Nada tidak wajib diketik, dan ejaan yang sedikit meleset tidak masalah — aplikasi akan menyarankan yang paling dekat.",
         guide_s6_3: "<strong class=\"text-amber-700\">Ketik bahasa Inggris untuk mencari</strong>: ketik kata bahasa Inggris (misalnya water) lalu pilih dari aksara Tionghoa yang cocok. Aktifkan <strong>“Tampilkan arti bahasa Inggris”</strong> di kartu pengaturan yang sama untuk menambahkan satu baris arti bahasa Inggris di setiap kartu aksara.",
         guide_s6_4: "<strong class=\"text-amber-700\">Suara juga bisa ganti bahasa</strong>: ubah “Bahasa pengenalan suara” di kartu yang sama. Pilih Mandarin (Tiongkok Daratan) dan aksara sederhana akan dikonversi ke tradisional sebelum pencarian; pilih English dan cukup ucapkan kata bahasa Inggris untuk mencari berdasarkan arti.",
+        guide_s6_5: "<strong class=\"text-amber-700\">Ada masalah? Beri tahu kami</strong>: di bagian bawah kartu pengaturan yang sama ada tombol “Laporkan masalah”. Mengetuknya akan membuka aplikasi email kamu untuk mengirimkan masalahnya ke kami, dan kami akan segera memeriksanya.",
         guide_s7_title: "7. Mode pelajar: cara pakainya (untuk pelajar bahasa Mandarin)",
         guide_s7_1: "<strong class=\"text-amber-700\">Satu kotak pencarian, tiga cara masuk</strong>: ketik kata bahasa Inggris, pinyin, atau aksara Tionghoa — misalnya “water”, “shui”, atau 水 — lalu ketuk hasil untuk membuka kartunya.",
         guide_s7_2: "<strong class=\"text-amber-700\">Kartu hasil mengajar, bukan sekadar memberi jawaban</strong>: pinyin dengan tanda nada di paling atas, dengarkan dengan kecepatan normal atau lambat, arti bahasa Inggris yang sederhana, latihan menulis urutan goresan, dan kalimat contoh dwibahasa (aksara + pinyin + bahasa Inggris).",
