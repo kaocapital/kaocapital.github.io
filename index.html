@@ -30,6 +30,16 @@
     .cq { container-type: inline-size; }
 
     /* 田字格背景 */
+    .sentence-item {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .sentence-item:hover { border-color: #fbbf24; background-color: #fffbeb; }
+    .sentence-item:active { background-color: #fef3c7; }
+    .sentence-item.is-speaking { background-color: #fef3c7; border-color: #f59e0b; }
+    .sentence-item .sentence-speaker { color: #d97706; }
+    .sentence-item.is-speaking .sentence-speaker { color: #b45309; }
     .tian-grid {
       background-color: #FFFDF9;
       background-image:
@@ -203,8 +213,8 @@
                       <i data-lucide="volume-2" class="w-4 h-4"></i>
                     </button>
                   </div>
-                  <div class="flex flex-wrap gap-1.5 text-sm text-stone-500">
-                    <span id="display-radical" class="px-2 py-0.5 rounded-md bg-stone-100">龜部</span>
+                  <div class="flex flex-wrap items-center gap-1.5 text-sm text-stone-500">
+                    <span id="display-radical" class="px-3 py-1 rounded-lg bg-stone-100 text-2xl font-bold text-stone-700 leading-none">龜部</span>
                     <span id="display-strokes" class="px-2 py-0.5 rounded-md bg-stone-100">16 畫</span>
                     <span id="display-grade" class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-medium">國小常見</span>
                   </div>
@@ -264,7 +274,7 @@
               <i data-lucide="layers" class="w-5 h-5 text-amber-600"></i>
               <span data-i18n="words_title">常用造詞（點擊可朗讀）</span>
             </h3>
-            <div id="display-words" class="flex flex-wrap gap-2"></div>
+            <div id="display-words" class="flex flex-wrap gap-2.5"></div>
           </div>
 
           <div class="rounded-xl bg-stone-50 border border-stone-200/70 p-4 space-y-2.5">
@@ -292,7 +302,7 @@
             <i data-lucide="pen-line" class="w-5 h-5 text-amber-600"></i>
             <span data-i18n="sentences_title">例句參考（教育部例句）</span>
           </h3>
-          <div id="display-sentences" class="space-y-2"></div>
+          <div id="display-sentences" class="space-y-2.5"></div>
         </div>
         <!-- 易混淆字比較 -->
         <div id="confusing-box" class="rounded-xl bg-rose-50/60 border border-rose-200/70 p-4 space-y-2">
@@ -412,7 +422,7 @@
             <span class="text-base font-bold text-stone-700" data-i18n="set_gloss">顯示英文釋義</span>
             <input id="set-en-gloss" type="checkbox" class="w-5 h-5 accent-amber-600" />
           </label>
-          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v29%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
+          <a href="mailto:kao93@muse.ai?subject=%E5%B0%8F%E8%81%B2%E6%9F%A5%E5%AD%97%20%E5%95%8F%E9%A1%8C%E5%9B%9E%E5%A0%B1%EF%BC%88v30%EF%BC%89&body=%E8%AB%8B%E6%8F%8F%E8%BF%B0%E4%BD%A0%E9%81%87%E5%88%B0%E7%9A%84%E5%95%8F%E9%A1%8C%EF%BC%9A%0A" class="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white px-3.5 py-3.5 transition">
             <i data-lucide="mail" class="w-5 h-5"></i>
             <span class="text-base font-bold" data-i18n="report_problem">問題回報</span>
           </a>
@@ -1781,6 +1791,35 @@ const AskziStrokeLoader = (() => {
       window.speechSynthesis.speak(utter);
     }
 
+    // 造句點擊朗讀（v30）：整句播放、播放中高亮、重複點按先 cancel 不疊音
+    let speakingSentenceEl = null;
+    function clearSpeakingSentence() {
+      if (speakingSentenceEl) {
+        speakingSentenceEl.classList.remove("is-speaking");
+        speakingSentenceEl = null;
+      }
+    }
+    function speakSentence(el, text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("目前瀏覽器不支援語音朗讀功能");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      clearSpeakingSentence();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "zh-TW";
+      utter.rate = speechRate;
+      utter.pitch = 1.05;
+      speakingSentenceEl = el;
+      el.classList.add("is-speaking");
+      const done = () => {
+        if (speakingSentenceEl === el) clearSpeakingSentence();
+      };
+      utter.onend = done;
+      utter.onerror = done;
+      window.speechSynthesis.speak(utter);
+    }
+
     // 從整句話擷取想查的單字（舊介面，改走智慧選字解析，取第一個候選）
     function extractTargetChar(raw) {
       const res = resolveCandidates(raw);
@@ -3078,7 +3117,7 @@ const AskziStrokeLoader = (() => {
       wordsBox.innerHTML = "";
       reading.words.forEach((w) => {
         const chip = document.createElement("button");
-        chip.className = "px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-base font-semibold text-stone-700 flex items-center gap-1 transition";
+        chip.className = "px-4 py-2.5 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-xl font-bold text-stone-700 flex items-center gap-1.5 transition";
         chip.innerHTML = `<span>${w}</span>`;
         chip.addEventListener("click", () => speakText(w));
         wordsBox.appendChild(chip);
@@ -3104,10 +3143,10 @@ const AskziStrokeLoader = (() => {
         for (const w of extraWords) {
           if (totalWords >= 10) break;
           const chip = document.createElement("button");
-          chip.className = "px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-base font-semibold text-stone-700 flex items-center gap-1 transition";
+          chip.className = "px-4 py-2.5 rounded-xl bg-white border border-stone-200 hover:border-amber-400 hover:bg-amber-50 text-xl font-bold text-stone-700 flex items-center gap-1.5 transition";
           const zy = wordPronDisplay(w);
           chip.innerHTML = zy
-            ? `<span>${w}</span><span class="text-xs text-amber-600 font-medium">${zy}</span>`
+            ? `<span>${w}</span><span class="text-sm text-amber-600 font-semibold">${zy}</span>`
             : `<span>${w}</span>`;
           chip.addEventListener("click", () => speakText(w));
           wordsBox.appendChild(chip);
@@ -3142,15 +3181,37 @@ const AskziStrokeLoader = (() => {
       if (sentIdx.length) {
         sentBox.classList.remove("hidden");
         sentIdx.forEach((i) => {
+          const fullText = SENT_LIST[i];
           const p = document.createElement("p");
-          p.className = "text-lg text-stone-700 leading-relaxed bg-white rounded-xl border border-stone-200/70 px-3.5 py-2.5";
-          SENT_LIST[i].split(target).forEach((seg, j, arr) => {
-            if (seg) p.appendChild(document.createTextNode(seg));
+          p.className = "sentence-item text-xl text-stone-700 leading-relaxed bg-white rounded-xl border border-stone-200/70 px-4 py-3 flex items-start gap-2";
+          p.setAttribute("role", "button");
+          p.setAttribute("tabindex", "0");
+          const textSpan = document.createElement("span");
+          textSpan.className = "flex-1";
+          fullText.split(target).forEach((seg, j, arr) => {
+            if (seg) textSpan.appendChild(document.createTextNode(seg));
             if (j < arr.length - 1) {
               const b = document.createElement("span");
               b.className = "font-bold text-amber-700";
               b.textContent = target;
-              p.appendChild(b);
+              textSpan.appendChild(b);
+            }
+          });
+          p.appendChild(textSpan);
+          const icon = document.createElement("span");
+          icon.className = "sentence-speaker shrink-0 mt-1";
+          icon.setAttribute("aria-hidden", "true");
+          icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+          p.appendChild(icon);
+          p.addEventListener("click", (e) => {
+            e.stopPropagation();
+            speakSentence(p, fullText);
+          });
+          p.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.stopPropagation();
+              speakSentence(p, fullText);
             }
           });
           sentWrap.appendChild(p);
